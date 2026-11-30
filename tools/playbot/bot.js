@@ -1,0 +1,149 @@
+// 플레이봇 — 사람처럼 화면 단추만 눌러 게임을 진행하며 매 걸음을 기록한다.
+// 쓰임: node tools/playbot/bot.js --lg KR --persona lazy|manager|explorer --seasons 1 [--team 0] [--seed 24680] [--w 390 --h 844] [--out out/playbot/이름] [--max 4000]
+//  - 시험 옵션 없는 주소(stoveleague.html) · 새 게임 세 걸음(리그 → 구단 → 시작)부터
+//  - 누를 때는 실제 좌표를 누름(page.mouse) — 단추 가운데가 다른 것에 가려져 있으면 「가려진 단추」로 기록
+//  - 성향: lazy(노란 단추 · 계속만) · manager(할 일 처리 · 결정 답 · 코치 추천 · 한 시즌 한 경기 직접 보기) · explorer(시점마다 모든 화면 · 선수 카드 열기)
+// 결과: <out>/log.json + 문제 장면 사진(<out>/shots/*.jpg) → judge.js가 보고서로 만든다.
+const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
+const A=(k,d)=>{const i=process.argv.indexOf('--'+k);return i>0?process.argv[i+1]:d;};
+const LG=A('lg','KR'),PER=A('persona','lazy'),SEASONS=+A('seasons',1),TEAM=+A('team',0),SEED=+A('seed',24680),W=+A('w',390),H=+A('h',844),MAX=+A('max',5000);
+const OUT=path.resolve(A('out',`out/playbot/${LG}_${PER}`));fs.mkdirSync(path.join(OUT,'shots'),{recursive:true});
+const FILE='file://'+path.resolve(__dirname,'../../stoveleague.html');
+const BAD_ACT=/방출|보내기|해지|삭제|포기|은퇴|해임|사퇴|초기화|새 게임|불러오기|닫기 전|저장 지우기/;
+const log={lg:LG,persona:PER,seed:SEED,w:W,h:H,start:new Date().toISOString(),ver:null,steps:[],issues:[],seasons:[],chains:[],errs:[],screens:[]};
+const seenIssue=new Set();let shotN=0;
+(async()=>{
+const b=await chromium.launch();const ctx=await b.newContext(W<700?{viewport:{width:W,height:H},isMobile:true,hasTouch:true}:{viewport:{width:W,height:H}});const p=await ctx.newPage();
+p.on('pageerror',e=>log.errs.push({step:log.steps.length,msg:e.message.slice(0,240)}));
+p.on('console',m=>{if(m.type()==='error'&&!/favicon|net::|Failed to load resource/.test(m.text()))log.errs.push({step:log.steps.length,msg:'console: '+m.text().slice(0,200)});});
+await p.goto(FILE);await p.waitForTimeout(700);
+// ---------- 관찰: 화면 한 장을 읽고 문제를 찾는다
+const look=()=>p.evaluate(()=>{
+  const v=e=>!!e&&e.offsetParent!==null&&getComputedStyle(e).visibility!=='hidden';const S=window.SL&&SL.state&&SL.state();
+  const m=document.querySelector('#modal .modal');const root=m||document.querySelector('#app')||document.body;
+  const vw=innerWidth,vh=innerHeight;
+  document.querySelectorAll('[data-pb]').forEach(e=>e.removeAttribute('data-pb'));
+  const yellowBg=e=>{const mm=getComputedStyle(e).backgroundColor.match(/[\d.]+/g);return !!mm&&+mm[0]>200&&+mm[1]>150&&+mm[2]<120&&(mm[3]===undefined||+mm[3]>.5);};
+  const btns=[...root.querySelectorAll('button,.prow[onclick],.hubt,[role=button]')].filter(e=>v(e)&&!e.disabled).slice(0,80).map((e,i)=>{e.setAttribute('data-pb',i);const r=e.getBoundingClientRect();
+    return {i,t:e.textContent.replace(/\s+/g,' ').trim().slice(0,40),c:String(e.className||'').slice(0,40),y:yellowBg(e),bar:!!e.closest('.shbar,.gobar,.mbtns,.btns'),tut:!!e.closest('.tut,#tourtip'),on:(e.getAttribute('onclick')||'').slice(0,60),x:Math.round(r.left+r.width/2),yy:Math.round(r.top+r.height/2),w:Math.round(r.width),h:Math.round(r.height)};});
+  // 문제 찾기(화면 한 장)
+  const iss=[];const txt=(root.innerText||'').replace(/\s+/g,' ');
+  const bad=txt.match(/(NaN|undefined|\[object [A-Za-z]+\]|Infinity|null원|null명|null경기)/);if(bad)iss.push({k:'숫자 이상',d:`「${bad[0]}」 · ${txt.slice(Math.max(0,bad.index-30),bad.index+30)}`});
+  const tot=S?{KR:144,JP:143,TW:120,US:162}[SL.userTeam().league]||162:162;for(const mt of txt.matchAll(/(\d[\d,]*)경기/g)){const n=+mt[1].replace(/,/g,'');if(n>tot&&!/통산|누적|개인 통산|커리어/.test(txt.slice(Math.max(0,mt.index-12),mt.index))){iss.push({k:'숫자 이상',d:`「${mt[0]}」 — 한 시즌 ${tot}경기보다 많음 · ${txt.slice(Math.max(0,mt.index-30),mt.index+20)}`});break;}}
+  if(/연봉 0원[^\d]*여유 0원/.test(txt))iss.push({k:'숫자 이상',d:'「연봉 0원 / 여유 0원」'});
+  const yEl=[...root.querySelectorAll('[data-pb]')].filter(e=>yellowBg(e)&&!e.closest('#tourtip,.tut'));const rs=yEl.map(e=>e.getBoundingClientRect()).sort((a,b)=>a.top-b.top||a.left-b.left);let grpN=0,pr=null;for(const r of rs){if(!pr||Math.abs((r.top+r.bottom)/2-(pr.top+pr.bottom)/2)>8||r.left-pr.right>16)grpN++;pr=r;}if(grpN>1)iss.push({k:'노랑 여러 개',d:yEl.map(e=>e.textContent.replace(/\s+/g,' ').trim().slice(0,14)).join(' │ ')});
+  const sc=document.scrollingElement;if(sc.scrollWidth>vw+2)iss.push({k:'가로 넘침',d:`화면 폭 ${vw} · 내용 ${sc.scrollWidth}`});
+  // 문장(대사 · 「」 · "" 인용 · 협상 말풍선 · 중계 기록 제외)
+  const sents=[];const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=tw.nextNode()){const pe=n.parentElement;if(!pe||!v(pe)||pe.closest('script,style,.chat,.bub,.cquote,q,.cmlog,.plog,.newsl,.nwi'))continue;let t=n.textContent.replace(/\s+/g,' ').trim();t=t.replace(/「[^」]*」|“[^”]*”|"[^"]*"/g,'');if(t.length<4)continue;
+    if(/[가-힣](습니다|입니다|됩니다|합니다|하세요|세요|해요|에요|예요|까요|하죠|이죠|네요|군요|어요|아요|십시오)[.?!]?$/.test(t))sents.push(t.slice(0,80));}
+  if(sents.length)iss.push({k:'문장',d:sents.slice(0,3).join(' │ ')});
+  // 작은 글자(실제 그려진 크기 10px 미만)
+  let tiny=0,tinyEx='';for(const e of root.querySelectorAll('*')){if(e.children.length||!v(e))continue;const t=e.textContent.trim();if(!t)continue;const z=parseFloat(getComputedStyle(document.body).zoom)||1;const fs=parseFloat(getComputedStyle(e).fontSize)*z;if(fs<10&&!e.closest('svg,.fdf,.sprh,i.as,.srt')){tiny++;if(!tinyEx)tinyEx=`${t.slice(0,16)} ${fs.toFixed(1)}px`;}}
+  if(tiny)iss.push({k:'작은 글자',d:`${tiny}곳 · 예: ${tinyEx}`});
+  // 창 높이 · 아래로 밀린 주 단추
+  if(m){const r=m.getBoundingClientRect();const pri=[...m.querySelectorAll('.shbar button,button.primary')].filter(v);for(const e of pri){const q=e.getBoundingClientRect();if(q.bottom>vh+2||q.top<-2){iss.push({k:'화면 밖 단추',d:`「${e.textContent.trim().slice(0,16)}」 위치 ${Math.round(q.top)}~${Math.round(q.bottom)} · 화면 ${vh}`});break;}}}
+  const title=m?((m.querySelector('h3,.shh,.mh,.skch,b')||{}).textContent||'').trim().slice(0,30):'';
+  const tabOn=(document.querySelector('button.on[onclick^="UI.navTap"]')||{}).getAttribute?.('onclick')||'';
+  const ut=S&&SL.userTeam&&SL.userTeam();
+  return {season:S&&S.season,phase:S&&S.phase,day:S&&S.day,week:S&&S.week,post:!!(S&&S.post),live:!!(S&&S.liveGame)||document.body.classList.contains('ingame'),title:!!document.querySelector('.title,.ngst'),
+    modal:!!m,mt:title,mtext:m?m.innerText.replace(/\s+/g,' ').slice(0,240):'',tab:(tabOn.match(/'(\w+)'/)||[])[1]||'',sub:(window.ui&&ui.sub)||'',
+    toast:[...document.querySelectorAll('.toast')].filter(v).map(x=>x.innerText.trim()).join(' / ').slice(0,120),tut:!!document.querySelector('.tut')&&v(document.querySelector('.tut')),
+    btns,iss,rec:ut&&ut.rec?{w:ut.rec.w,l:ut.rec.l,d:ut.rec.d||0}:null,cash:ut&&ut.cash,sacked:!!(S&&S.mgr&&S.mgr.sacked&&!S.mgr.sacked.done),ver:window.SL&&SL.GAME_VER,
+    hist:document.scrollingElement.scrollHeight,vh,sig:(root.innerText||'').replace(/\s+/g,' ').slice(0,160)};});
+// 화면이 멈출 때까지 기다림(자동 진행 · 창 뜨는 중에 판단하지 않게)
+const settle=async(max=3000)=>{let a='',t0=Date.now();while(Date.now()-t0<max){const b2=await p.evaluate(()=>{const m=document.querySelector('#modal .modal');return (m?'M':'')+(document.body.innerText||'').length+'|'+document.querySelectorAll('button').length;});if(b2===a)return;a=b2;await p.waitForTimeout(160);}};
+// ---------- 누르기: 실제 좌표 → 가려졌으면 기록 후 대신 누름
+const tap=async(s,bt,why)=>{if(!bt)return false;const sel=`[data-pb="${bt.i}"]`;
+  const inView=await p.evaluate(sel=>{const e=document.querySelector(sel);if(!e)return null;e.scrollIntoView({block:'center',inline:'center'});const r=e.getBoundingClientRect();const x=r.left+r.width/2,y=r.top+r.height/2;const h=document.elementFromPoint(x,y);return {x,y,ok:!!h&&(h===e||e.contains(h)),hit:h?((h.className&&String(h.className))||h.tagName).slice(0,30)+' '+(h.textContent||'').trim().slice(0,16):'없음'};},sel);
+  if(!inView)return false;
+  if(!inView.ok){await settle();const again=await p.evaluate(sel=>{const e=document.querySelector(sel);if(!e)return null;const r=e.getBoundingClientRect();const x=r.left+r.width/2,y=r.top+r.height/2;const h=document.elementFromPoint(x,y);return {x,y,ok:!!h&&(h===e||e.contains(h))};},sel);if(!again)return 'stale';if(again.ok){Object.assign(inView,again);}}
+  if(!inView.ok){await issue(s,'가려진 단추',`「${bt.t.slice(0,20)}」 가운데를 「${inView.hit}」이 덮음`);await p.evaluate(sel=>{const e=document.querySelector(sel);e&&e.click();},sel);}
+  else await p.mouse.click(inView.x,inView.y);
+  log.steps.push({i:log.steps.length,s:s.season,ph:s.phase,d:s.day,wk:s.week,at:where(s),act:bt.t.slice(0,30),y:bt.y?1:0,why,sg:(s.sig||'').slice(0,60)});cur.taps++;if(/^(계속|다음|확인|닫기|넘기고|시즌 계속|다음 주|다음 경기|7경기|시즌 끝까지)/.test(bt.t))cur.cont++;
+  await p.waitForTimeout(80);await settle();return true;};
+const where=s=>s.live?'경기 화면':s.modal?`창:${s.mt||s.mtext.slice(0,20)}`:s.tab==='home'||!s.tab?'감독실':`${s.tab}${s.sub?'/'+s.sub:''}`;
+const issue=async(s,k,d)=>{const key=k+'|'+where(s)+'|'+d.replace(/\d[\d.,]*/g,'#').slice(0,60);const first=!seenIssue.has(key);seenIssue.add(key);
+  const it=log.issues.find(x=>x.key===key);if(it){it.n++;return;}const o={key,k,at:where(s),d,n:1,step:log.steps.length,s:s.season,ph:s.phase,day:s.day,wk:s.week};log.issues.push(o);
+  if(first&&shotN<60){const f=`shots/${String(++shotN).padStart(2,'0')}.jpg`;try{await p.screenshot({path:path.join(OUT,f),type:'jpeg',quality:62});o.shot=f;}catch(e){}}};
+// ---------- 시즌 기록
+let cur=null;const season=s=>{cur={s:s.season,taps:0,cont:0,modals:0,mnames:{},stops:{},autoRuns:0,decisions:0,winterTaps:0,live:0,rec:null,start:log.steps.length};log.seasons.push(cur);};
+const pick=(bs,re,not)=>bs.find(x=>re.test(x.t)&&!(not&&not.test(x.t))&&!BAD_ACT.test(x.t));
+// ---------- 새 게임 세 걸음
+let s=await look();
+const ng=async re=>{s=await look();const bt=pick(s.btns,re);if(!bt){await issue(s,'막힘',`새 게임: ${re} 단추 없음`);return false;}const sel=`[data-pb="${bt.i}"]`;const r=await p.evaluate(sel=>{const e=document.querySelector(sel);e.scrollIntoView({block:'center'});const q=e.getBoundingClientRect();return {x:q.left+q.width/2,y:q.top+q.height/2};},sel);await p.mouse.click(r.x,r.y);await p.waitForTimeout(250);return true;};
+const LGN={KR:/^한국/,JP:/^일본/,TW:/^대만/,US:/^미국/}[LG];
+await ng(LGN);s=await look();
+// 구단 고르기: 구단 카드(누르면 다음 걸음) — TEAM번째
+cur={taps:0,cont:0};const ngTaps0=log.steps.length;
+{const ts=s.btns.filter(x=>/pickTeam/.test(x.on));const bt=ts[TEAM]||ts[0];if(bt)await tap(s,bt,'새 게임 구단');else await issue(s,'막힘','새 게임: 구단 단추 없음');}
+await p.evaluate(sd=>{try{UI.setSeed&&UI.setSeed(sd);}catch(e){}},SEED);
+s=await look();{const bt=s.btns.find(x=>/ngStep\(3\)/.test(x.on));if(bt)await tap(s,bt,'새 게임 다음');else await issue(s,'막힘','새 게임: 구단 고르기 ▶ 단추 없음');}
+s=await look();{const bt=pick(s.btns,/감독으로 시작|시작하기|게임 시작|시작 ▶/);if(bt)await tap(s,bt,'새 게임 시작');else await issue(s,'막힘','새 게임: 시작 단추 없음 · '+s.btns.map(x=>x.t.slice(0,10)).join('|'));}
+await p.waitForTimeout(600);s=await look();log.ver=s.ver;log.newGameTaps=log.steps.length-ngTaps0+1;season(s);log.steps.length=0;
+if(A('ff','')==='winter'){log.ff='시즌을 엔진으로 건너뜀(겨울만 봄)';await p.evaluate(()=>{const S=SL.state();let n=0;while(S.phase==='season'&&n++<500){SL.playDayAuto();if(SL.halfSeen)SL.halfSeen();for(const o of [...S.market.offers])SL.respondOffer(o.id,'reject');}if(SL.finishPost)SL.finishPost();UI.closeModal();UI.navTap('home');});await settle();s=await look();}
+// ---------- 탐험: 모든 화면 열기(시점마다 한 번)
+const sweepDone=new Set();
+const sweep=async tag=>{if(sweepDone.has(tag))return;sweepDone.add(tag);
+  const list=await p.evaluate(()=>{const out=[['home','']];try{for(const sec of UI.allScreens())for(const r of sec.rows)for(const it of r.items)out.push([sec.key,it.k]);}catch(e){}return out;});
+  for(const [sec,k] of list){await p.evaluate(([a,b])=>{try{UI.closeModal();UI.go(a,b||undefined);}catch(e){}},[sec,k]);await p.waitForTimeout(140);const q=await look();q.sub=k;q.tab=sec;
+    log.screens.push({tag,sec,k,iss:q.iss.map(x=>x.k),h:Math.round(q.hist/q.vh*100)/100,yel:q.btns.filter(x=>x.y).length,btn:q.btns.length});for(const x of q.iss)await issue(q,x.k,x.d);}
+  // 선수 카드 3개 × 탭
+  const ids=await p.evaluate(()=>{const ut=SL.userTeam();return ut.roster.slice(0,2).concat(Object.values(SL.state().players).filter(x=>x.teamId!=null&&x.teamId!==ut.id).slice(0,1).map(x=>x.id));});
+  for(const id of ids){await p.evaluate(id=>{UI.closeModal();UI.openPlayer(id);},id);await p.waitForTimeout(150);let q=await look();for(const x of q.iss)await issue(q,x.k,x.d);
+    const tabs=q.btns.filter(x=>/pcTab|pTab/.test(x.on));for(const t of tabs.slice(0,3)){await tap(q,t,'카드 탭');q=await look();for(const x of q.iss)await issue(q,x.k,x.d);}}
+  await p.evaluate(()=>{UI.closeModal();UI.navTap('home');});await p.waitForTimeout(200);};
+// ---------- 한 걸음 고르기
+let last='',same=0,chain=null,liveSeen=new Set(),mgrWeek=new Set(),avoid=new Set(),avoidChain=false,avoidKey='';
+const home=async()=>{await p.evaluate(()=>{const b=document.querySelector('button[onclick^="UI.navTap(\'home\')"]');if(b&&!b.classList.contains('on'))b.click();});await p.waitForTimeout(150);};
+for(let step=0;step<MAX;step++){
+  s=await look();if(s.season&&cur.s!==s.season){cur.rec=log.seasons.length?cur.rec:null;season(s);}
+  if(s.season>SEASONS)break;
+  if(s.rec)cur.rec=s.rec;
+  for(const x of s.iss)await issue(s,x.k,x.d);
+  if(s.toast){const k=s.toast.replace(/\d[\d.,]*/g,'#');cur.toasts=cur.toasts||{};cur.toasts[k]=(cur.toasts[k]||0)+1;}
+  const fp=[s.season,s.phase,s.day,s.week,s.modal,s.mt,s.tab,s.sub,s.sig].join('|');
+  if(fp===last){if(++same>=6){await issue(s,'막힘',`같은 화면에서 6번 눌러도 그대로 · ${where(s)} · ${s.mtext.slice(0,60)}`);same=0;await p.evaluate(()=>{try{UI.closeModal();}catch(e){}});await home();continue;}}else{last=fp;same=0;}
+  {const L=log.steps.slice(-12).map(x=>x.at+'>'+x.act),LS=log.steps.slice(-12).map(x=>x.at+'>'+x.act+'#'+(x.sg||''));for(const n of [2,3,4]){if(L.length<n*4)continue;const c=L.slice(-n).join('»'),cs=LS.slice(-n).join('»');let rep=1;for(let k=2;k<=4;k++)if(LS.slice(-n*k,-n*(k-1)).join('»')===cs)rep++;if(rep>=4){await issue(s,'같은 일 반복',`${c} — ${rep}번 넘게 되풀이`);for(const x of L.slice(-n))avoid.add(x);avoidChain=true;await p.evaluate(()=>{try{UI.closeModal();}catch(e){}});await home();log.steps.push({i:log.steps.length,s:s.season,ph:s.phase,at:'봇',act:'반복 끊기',why:'반복'});break;}}}
+  if(s.tut){const tb=s.btns.filter(x=>x.tut);const bt=pick(tb,/건너뛰기|닫기|시작|확인|다음/)||tb[0];if(await tap(s,bt,'안내'))continue;}
+  // 탐험형: 시점마다 모든 화면
+  if(PER==='explorer'&&!s.modal&&!s.live){const tag=s.phase==='season'?(s.day<=2?'시즌 첫날':(s.day>=60&&s.day<=70?'시즌 중반':'')):(s.phase==='offseason'?`겨울 ${s.week}주`:'');if(tag&&/첫날|중반|겨울 1주|겨울 3주/.test(tag)&&!sweepDone.has(s.season+tag)){await sweep(s.season+tag);continue;}}
+  // 창
+  if(s.modal){cur.modals++;const mk=(s.mt||s.mtext.slice(0,18)).replace(/\d[\d.,]*/g,'#');cur.mnames[mk]=(cur.mnames[mk]||0)+1;
+    let bt=null;const bs=s.btns;
+    if(PER==='manager'){bt=bs.find(x=>/decAns|pevAns|pevAnswer|grievAns|griev\(|answer/.test(x.on)&&!BAD_ACT.test(x.t));if(bt)cur.decisions++;}
+    if(!bt&&PER!=='lazy'&&/써 보기/.test(s.mtext))bt=pick(bs,/써 보기/);
+    if(!bt&&PER==='lazy')bt=pick(bs,/결과만|이 경기 자동|자동/);
+    const okY=x=>x.y&&!BAD_ACT.test(x.t)&&!(PER==='lazy'&&/경기 보기|직접|경기 시작/.test(x.t))&&!avoid.has(where(s)+'>'+x.t);
+    if(!bt)bt=bs.find(x=>okY(x)&&x.bar)||bs.find(okY)||pick(bs,/^(계속|다음|확인|넘기고|시즌 계속|감독실|건너뛰)/);
+    if(!bt){bt=pick(bs,/동계훈련|잔류|거절|유지|나중에|그대로|기본/);if(bt)await issue(s,'기본 선택 없음',`할 일 창에 노란 단추 없음 · 「${bt.t.slice(0,16)}」 골라 넘어감`);}
+    if(!bt)bt=pick(bs,/닫기|✕|×/);
+    if(bt&&/결정 \d|답/.test(s.mtext)&&/계속|넘기고/.test(bt.t))cur.skippedDec=(cur.skippedDec||0)+1;
+    if(!await tap(s,bt,'창')){await issue(s,'막힘',`창에 누를 단추 없음 · ${s.mt}`);await p.evaluate(()=>UI.closeModal());}
+    if(chain)chain.taps++;continue;}
+  // 경기 화면
+  if(s.live){cur.live++;const bt=pick(s.btns,/경기 끝까지|끝까지 ▶|이닝 끝까지/)||s.btns.find(x=>x.y)||pick(s.btns,/감독실|계속|▶/);if(!await tap(s,bt,'경기')){await issue(s,'막힘','경기 화면 진행 단추 없음');await p.evaluate(()=>{try{UI.closeModal();UI.navTap('home');}catch(e){}});}continue;}
+  // 감독실이 아닌 화면: 할 일 화면이면 노란 단추 하나, 아니면 감독실로
+  if(s.tab&&s.tab!=='home'){const bt=s.btns.find(x=>x.y&&!BAD_ACT.test(x.t));if(chain&&bt&&chain.at!==where(s)+bt.t){chain.at=where(s)+bt.t;chain.taps++;await tap(s,bt,'할 일 화면');continue;}
+    if(chain&&!bt)await issue(s,'막다른 화면',`하나씩 처리로 왔는데 노란 단추 없음 · ${where(s)}`);
+    if(chain){chain.done=1;log.chains.push(chain);chain=null;}await home();continue;}
+  // 감독실
+  if(chain){chain.done=1;log.chains.push(chain);chain=null;}
+  const bs=s.btns;let bt=null,why='';
+  if(PER!=='lazy'&&s.phase==='season'&&!s.post&&!liveSeen.has(s.season)&&s.day>=3){bt=pick(bs,/경기 보기|직접 보기/);if(bt){liveSeen.add(s.season);why='한 경기 직접';}}
+  if(!bt&&PER==='manager'){bt=bs.find(x=>/decAns|pevAns/.test(x.on)&&!BAD_ACT.test(x.t));if(bt){why='결정 답';cur.decisions++;}}
+  if(!bt&&PER==='manager'){const wk=s.phase==='season'?`${s.season}-${Math.floor((s.day||0)/7)}`:`${s.season}-w${s.week}`;if(!mgrWeek.has(wk)){mgrWeek.add(wk);bt=bs.find(x=>/recDo/.test(x.on)&&!BAD_ACT.test(x.t));if(bt){why='코치 추천';chain={kind:'rec',s:s.season,ph:s.phase,wk:s.week,day:s.day,taps:0,start:log.steps.length,t:bt.t};}}}
+  const wkKey=s.phase+s.season+'-'+(s.phase==='season'?s.day:s.week);if(avoidChain&&avoidKey!==wkKey){if(avoidKey)avoidChain=false;avoidKey=wkKey;}
+  if(!bt&&!avoidChain){bt=pick(bs,/하나씩 처리/);if(bt){chain={s:s.season,ph:s.phase,wk:s.week,day:s.day,taps:0,start:log.steps.length};why='하나씩 처리';}}
+  if(!bt&&s.phase==='season'&&!s.post){bt=pick(bs,/7경기 자동|시즌 끝까지|이 경기 자동|다음 경기 ▶|자동/,/경기 보기/);if(bt){cur.autoRuns++;why='자동 진행';}}
+  if(!bt&&s.phase==='season'&&s.post){bt=pick(bs,/포스트시즌 끝까지|우리 경기까지|다음 경기|자동|계속/);why='가을야구';}
+  if(!bt&&s.phase!=='season'){bt=pick(bs,/^다음 주|시즌 개막|개막 ▶|일정 진행/,/개막까지/)||(avoidChain?pick(bs,/개막까지/):null);if(bt){cur.winterTaps++;why='겨울 진행';}}
+  if(!bt&&s.sacked){bt=pick(bs,/^부임/);why='새 구단';}
+  if(!bt){bt=bs.find(x=>x.y&&!BAD_ACT.test(x.t)&&!/경기 보기/.test(x.t));why='노란 단추';}
+  if(!bt){bt=pick(bs,/지명 안 함|건너뛰기|나중에|그대로|돌아가기/);if(bt){why='기본 선택';await issue(s,'기본 선택 없음',`노란 단추 없음(흐린 단추뿐) · 「${bt.t.slice(0,16)}」 골라 넘어감`);}}
+  if(!await tap(s,bt,why)){await issue(s,'막힘',`감독실에 누를 단추 없음 · ${s.phase} ${s.phase==='season'?s.day+'일':s.week+'주'}`);await p.evaluate(()=>{try{SL.state().phase==='season'?UI.autoDays(1):UI.advanceWeek();}catch(e){}});}
+  if(s.phase==='season'&&!s.post&&why==='자동 진행'){/* 멈춘 이유는 다음 걸음 창 제목으로 */}
+}
+s=await look();log.end=new Date().toISOString();log.final={season:s.season,phase:s.phase,day:s.day,week:s.week,rec:s.rec};
+fs.writeFileSync(path.join(OUT,'log.json'),JSON.stringify(log,null,1));
+console.log(`끝 · ${LG} ${PER} · 걸음 ${log.steps.length} · 문제 ${log.issues.length}종 · 오류 ${log.errs.length} · ${OUT}`);
+await b.close();})();

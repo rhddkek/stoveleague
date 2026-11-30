@@ -11,6 +11,7 @@
    - **매 버전: 관련 검사만** — 새 검사 + 바꾼 함수 · 클래스 · 문구 이름으로 `test/`를 grep해 걸리는 검사 + `ui_layout.js`. 떨어지면 고치고 그 검사들만 다시.
    - **전체(`node test/all.js`, 약 35분)는 이때만**: 엔진 계산 · 경기 결과 · 저장 형식(`VERSION` · `migrate()`)을 건드린 버전, 또는 마지막 전체 검사 뒤 3버전째. 마지막 전체 검사 버전은 `review/STATUS.md` 머리에 적는다.
    - 수정기록에 그 버전이 「관련 검사 n개」인지 「전체」인지 적는다.
+   - **플레이봇**(광우, 2026-11-30 — 「플레이봇 · 평가봇 따로」): 화면을 고친 버전은 `node tools/playbot/run.js --lg KR --seasons 1`(세 성향 · 약 2 ~ 6분) → 「높음」은 그 버전에서 고치고, 보고서 `review/플레이봇/<버전>_<리그>.md`를 커밋 · 사진 보고서 `out/playbot/<버전>_<리그>.html`은 아티팩트로. 규칙 · 성향은 `tools/playbot/README.md`. 봇은 재미를 못 잼 — 「멈칫」은 사람 후기로.
 5. `node build.js` → `index.html`·`stoveleague.html`·`stoveleague_artifact.html` 갱신, 아티팩트 재게시.
 6. `review/수정기록/vNN.md` 작성: 항목 | 결과(반영·부분·보류·반려) | **GPT가 확인할 방법**(주소 옵션·화면 위치·기대 문구).
 7. `review/STATUS.md` 갱신(상태·반영 버전·다음 요청 번호), 커밋, `git push origin main`.
