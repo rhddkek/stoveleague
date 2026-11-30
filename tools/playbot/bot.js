@@ -24,14 +24,14 @@ const look=()=>p.evaluate(()=>{
   const vw=innerWidth,vh=innerHeight;
   document.querySelectorAll('[data-pb]').forEach(e=>e.removeAttribute('data-pb'));
   const yellowBg=e=>{const mm=getComputedStyle(e).backgroundColor.match(/[\d.]+/g);return !!mm&&+mm[0]>200&&+mm[1]>150&&+mm[2]<120&&(mm[3]===undefined||+mm[3]>.5);};
-  const btns=[...root.querySelectorAll('button,.prow[onclick],.hubt,[role=button]')].filter(e=>v(e)&&!e.disabled).slice(0,80).map((e,i)=>{e.setAttribute('data-pb',i);const r=e.getBoundingClientRect();
+  const broot=m||document.body;const btns=[...broot.querySelectorAll('button,.prow[onclick],.hubt,[role=button],.chainpill')].filter(e=>v(e)&&!e.disabled).slice(0,80).map((e,i)=>{e.setAttribute('data-pb',i);const r=e.getBoundingClientRect();
     return {i,t:e.textContent.replace(/\s+/g,' ').trim().slice(0,40),c:String(e.className||'').slice(0,40),y:yellowBg(e),bar:!!e.closest('.shbar,.gobar,.mbtns,.btns'),tut:!!e.closest('.tut,#tourtip'),on:(e.getAttribute('onclick')||'').slice(0,60),x:Math.round(r.left+r.width/2),yy:Math.round(r.top+r.height/2),w:Math.round(r.width),h:Math.round(r.height)};});
   // 문제 찾기(화면 한 장)
   const iss=[];const txt=(root.innerText||'').replace(/\s+/g,' ');
   const bad=txt.match(/(NaN|undefined|\[object [A-Za-z]+\]|Infinity|null원|null명|null경기)/);if(bad)iss.push({k:'숫자 이상',d:`「${bad[0]}」 · ${txt.slice(Math.max(0,bad.index-30),bad.index+30)}`});
   const tot=S?{KR:144,JP:143,TW:120,US:162}[SL.userTeam().league]||162:162;for(const mt of txt.matchAll(/(\d[\d,]*)경기/g)){const n=+mt[1].replace(/,/g,'');if(n>tot&&!/통산|누적|개인 통산|커리어/.test(txt.slice(Math.max(0,mt.index-12),mt.index))){iss.push({k:'숫자 이상',d:`「${mt[0]}」 — 한 시즌 ${tot}경기보다 많음 · ${txt.slice(Math.max(0,mt.index-30),mt.index+20)}`});break;}}
   if(/연봉 0원[^\d]*여유 0원/.test(txt))iss.push({k:'숫자 이상',d:'「연봉 0원 / 여유 0원」'});
-  const yEl=[...root.querySelectorAll('[data-pb]')].filter(e=>yellowBg(e)&&!e.closest('#tourtip,.tut'));const rs=yEl.map(e=>e.getBoundingClientRect()).sort((a,b)=>a.top-b.top||a.left-b.left);let grpN=0,pr=null;for(const r of rs){if(!pr||Math.abs((r.top+r.bottom)/2-(pr.top+pr.bottom)/2)>8||r.left-pr.right>16)grpN++;pr=r;}if(grpN>1)iss.push({k:'노랑 여러 개',d:yEl.map(e=>e.textContent.replace(/\s+/g,' ').trim().slice(0,14)).join(' │ ')});
+  const yEl=[...broot.querySelectorAll('[data-pb]')].filter(e=>yellowBg(e)&&!e.closest('#tourtip,.tut'));const rs=yEl.map(e=>e.getBoundingClientRect()).sort((a,b)=>a.top-b.top||a.left-b.left);let grpN=0,pr=null;for(const r of rs){if(!pr||Math.abs((r.top+r.bottom)/2-(pr.top+pr.bottom)/2)>8||r.left-pr.right>16)grpN++;pr=r;}if(grpN>1)iss.push({k:'노랑 여러 개',d:yEl.map(e=>e.textContent.replace(/\s+/g,' ').trim().slice(0,14)).join(' │ ')});
   const sc=document.scrollingElement;if(sc.scrollWidth>vw+2)iss.push({k:'가로 넘침',d:`화면 폭 ${vw} · 내용 ${sc.scrollWidth}`});
   // 문장(대사 · 「」 · "" 인용 · 협상 말풍선 · 중계 기록 제외)
   const sents=[];const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=tw.nextNode()){const pe=n.parentElement;if(!pe||!v(pe)||pe.closest('script,style,.chat,.bub,.cquote,q,.cmlog,.plog,.newsl,.nwi'))continue;let t=n.textContent.replace(/\s+/g,' ').trim();t=t.replace(/「[^」]*」|“[^”]*”|"[^"]*"/g,'');if(t.length<4)continue;
@@ -93,7 +93,7 @@ const sweep=async tag=>{if(sweepDone.has(tag))return;sweepDone.add(tag);
     const tabs=q.btns.filter(x=>/pcTab|pTab/.test(x.on));for(const t of tabs.slice(0,3)){await tap(q,t,'카드 탭');q=await look();for(const x of q.iss)await issue(q,x.k,x.d);}}
   await p.evaluate(()=>{UI.closeModal();UI.navTap('home');});await p.waitForTimeout(200);};
 // ---------- 한 걸음 고르기
-let last='',same=0,chain=null,liveSeen=new Set(),mgrWeek=new Set(),avoid=new Set(),avoidChain=false,avoidKey='';
+let noBtn=0,last='',same=0,chain=null,liveSeen=new Set(),mgrWeek=new Set(),avoid=new Set(),avoidChain=false,avoidKey='';
 const home=async()=>{await p.evaluate(()=>{const b=document.querySelector('button[onclick^="UI.navTap(\'home\')"]');if(b&&!b.classList.contains('on'))b.click();});await p.waitForTimeout(150);};
 for(let step=0;step<MAX;step++){
   s=await look();if(s.season&&cur.s!==s.season){cur.rec=log.seasons.length?cur.rec:null;season(s);}
@@ -139,8 +139,8 @@ for(let step=0;step<MAX;step++){
   if(!bt&&s.phase!=='season'){bt=pick(bs,/^다음 주|시즌 개막|개막 ▶|일정 진행/,/개막까지/)||(avoidChain?pick(bs,/개막까지/):null);if(bt){cur.winterTaps++;why='겨울 진행';}}
   if(!bt&&s.sacked){bt=pick(bs,/^부임/);why='새 구단';}
   if(!bt){bt=bs.find(x=>x.y&&!BAD_ACT.test(x.t)&&!/경기 보기/.test(x.t));why='노란 단추';}
-  if(!bt){bt=pick(bs,/지명 안 함|건너뛰기|나중에|그대로|돌아가기/);if(bt){why='기본 선택';await issue(s,'기본 선택 없음',`노란 단추 없음(흐린 단추뿐) · 「${bt.t.slice(0,16)}」 골라 넘어감`);}}
-  if(!await tap(s,bt,why)){await issue(s,'막힘',`감독실에 누를 단추 없음 · ${s.phase} ${s.phase==='season'?s.day+'일':s.week+'주'}`);await p.evaluate(()=>{try{SL.state().phase==='season'?UI.autoDays(1):UI.advanceWeek();}catch(e){}});}
+  if(!bt){bt=pick(bs,/지명 안 함|건너뛰기|나중에|그대로|돌아가기|^‹$/);if(bt){why='기본 선택';await issue(s,'기본 선택 없음',`노란 단추 없음(흐린 단추뿐) · 「${bt.t.slice(0,16)}」 골라 넘어감`);}}
+  if(!await tap(s,bt,why)){await issue(s,'막힘',`누를 단추 없음 · ${where(s)} · ${s.phase} ${s.phase==='season'?s.day+'일':s.week+'주'}`);noBtn++;await p.evaluate(()=>{try{UI.closeModal();}catch(e){}});await home();if(noBtn>=25){log.abort=`누를 단추 없음이 ${noBtn}번 — 봇 멈춤 (${where(s)})`;break;}}else noBtn=0;
   if(s.phase==='season'&&!s.post&&why==='자동 진행'){/* 멈춘 이유는 다음 걸음 창 제목으로 */}
 }
 s=await look();log.end=new Date().toISOString();log.final={season:s.season,phase:s.phase,day:s.day,week:s.week,rec:s.rec};
