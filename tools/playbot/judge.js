@@ -34,7 +34,7 @@ const metric=L=>{const S=L.steps;const by={};for(const st of S){const k=st.s||0;
     big:S.filter(x=>x.y&&/수락|허락|재계약|영입|판매|트레이드|계약 ▶|입단/.test(x.act)).map(x=>`${x.at.replace(/^창:/,'')} → ${x.act}`)};};
 const M=runs.map(metric);
 const cnt={3:0,2:0,1:0};for(const g of issues)cnt[g.sev]++;
-const ver=runs[0].ver||'',lg=[...new Set(runs.map(r=>r.lg))].join(' · ');
+const LGKO={KR:'한국',JP:'일본',TW:'대만',US:'미국'};const ver=runs[0].ver||'',lg=[...new Set(runs.map(r=>LGKO[r.lg]||r.lg))].join(' · ');
 const today=new Date().toISOString().slice(0,10);
 // ---------- 글 보고서(md)
 const md=[];md.push(`# 플레이봇 보고서 — ${ver} · ${lg} · ${today}`,'');
@@ -82,7 +82,7 @@ details img{display:block;margin-top:8px;max-width:min(100%,390px);border-radius
 </style>
 <main>
 <header><h1>플레이봇 보고서 · ${esc(ver)} · ${esc(lg)}</h1><div class="sub">${esc(today)} · 휴대폰 ${runs[0].w}×${runs[0].h} · 시험 옵션 없는 주소 · 새 게임 세 걸음부터 화면 단추만 누름 · 성향 ${esc(M.map(m=>m.per).join(' · '))}</div></header>
-<section class="tot"><span class="h"><b>${cnt[3]}</b>높음</span><span class="m"><b>${cnt[2]}</b>보통</span><span><b>${cnt[1]}</b>낮음</span><span><b>${M.reduce((a,m)=>a+m.errs,0)}</b>페이지 오류</span></section>
+<section class="tot"><span class="h"><b>${cnt[3]}</b>높음</span><span class="m"><b>${cnt[2]}</b>보통</span><span><b>${cnt[1]}</b>낮음</span><span><b>${M.reduce((a,m)=>a+m.errs,0)}</b>오류</span></section>
 <section><h2>성향별 지표</h2><div class="tw"><table><thead><tr><th>성향</th><th>누른 수<small>시즌 · 겨울</small></th><th>뜬 창</th><th>계속만</th><th>계속 연속</th><th>결정</th><th>하나씩 처리</th><th>새 게임</th><th>마친 곳</th></tr></thead><tbody>${M.map(row).join('')}</tbody></table></div></section>
 <section><h2>문제 · 무게순</h2><div class="list">${issues.map(card).join('')||'<p class="sub">문제 없음</p>'}</div></section>
 <section><h2>노란 단추로 한 큰 결정</h2>${M.map(m=>`<p class="tops"><b>${esc(m.per)}</b> ${esc(m.big.length?m.big.slice(0,12).join(' · '):'없음')}</p>`).join('')}</section>
