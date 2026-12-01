@@ -6,7 +6,7 @@ const F='file://'+path.resolve(__dirname,'../stoveleague.html');
     await p.evaluate(()=>{UI.setSeed(24680);UI.pickLg('KR');UI.pickTeam(9);UI.newGame();UI.tutSkip&&UI.tutSkip();UI.closeModal();const S=SL.state();let n=0;while(S.phase==='season'&&n++<400){SL.playDayAuto();if(SL.halfSeen)SL.halfSeen();for(const o of [...S.market.offers])SL.respondOffer(o.id,'reject');}UI.closeModal();UI.setTab('home');});await p.waitForTimeout(300);await p.evaluate(()=>UI.closeModal());return p;};
   const look=p=>p.evaluate(()=>{UI.closeModal();UI.setTab('home');UI.closeModal();const S=SL.state();const a=document.querySelector('#app');const fill=e=>{if(!e)return false;const c=(getComputedStyle(e).backgroundColor.match(/[\d.]+/g)||[]).map(Number);return (c.length<4||c[3]>0.5)&&c[0]>200&&c[1]>150&&c[2]<140;};
     const ch=a.querySelector('.wchain'),go=a.querySelector('.gobar.wgo .mkgo'),on=a.querySelector('.stvline span.on');const must=SL.mustItems(S.week>=SL.BAL.OFFSEASON_WEEKS).length;
-    return {wk:S.week,must,todo:+(a.querySelector('.tdcnt')||{}).textContent||0,chFill:fill(ch),goFill:fill(go),onFill:fill(on),pillFill:fill(a.querySelector('.whead .wmust')),bdg:(a.querySelector('.gobar.wgo .bdg')||{}).textContent||'',diag:[...a.querySelectorAll('button')].filter(x=>x.offsetParent&&x.textContent.trim()==='전력 진단').length,
+    return {wk:S.week,must,todo:+(a.querySelector('.tdcnt')||{}).textContent||0,chFill:fill(ch),goFill:fill(go),onFill:fill(on),pillFill:fill(a.querySelector('.whead .wmust')),wdFill:fill(a.querySelector('.wdrop button')),bdg:(a.querySelector('.gobar.wgo .bdg')||{}).textContent||'',diag:[...a.querySelectorAll('button')].filter(x=>x.offsetParent&&x.textContent.trim()==='전력 진단').length,
       cut:[...a.querySelectorAll('.stvline span b')].filter(x=>x.scrollWidth>x.clientWidth+1).map(x=>x.textContent),names:[...a.querySelectorAll('.stvline span b')].map(x=>x.textContent).join('|'),h:document.documentElement.scrollHeight};});
   const next=p=>p.evaluate(()=>{const S=SL.state();if(SL.autoRun)SL.autoRun();if(SL.draftTurn&&SL.draftTurn())SL.draftAuto();SL.advanceWeek();UI.closeModal();return S.week;});
   const p=await mk(390,844);
@@ -14,7 +14,7 @@ const F='file://'+path.resolve(__dirname,'../stoveleague.html');
   {const r=await look(p);r.must>0&&r.chFill&&!r.goFill&&!r.onFill&&!r.pillFill&&r.bdg===`이번 주 마감 ${r.must}`&&r.diag<=1&&!r.cut.length&&r.h<=844*1.15?ok(`1주차(마감 ${r.must}건): 노랑 = 하나씩 처리 하나 · 다음 주 테두리 · 딱지 「${r.bdg}」 · 전력 진단 ${r.diag}곳 · 일정 띠 [${r.names}] 안 잘림`):bad('1주차 '+JSON.stringify(r));}
   // 2. 마감 없는 주(할 일은 남음): 「다음 주」만 노랑 · 딱지 없음
   {let r=null;for(let i=0;i<5;i++){await next(p);const x=await look(p);if(x.must===0&&x.todo>0){r=x;break;}}
-    if(!r)ok('마감 없이 할 일만 남은 주 없음 — 건너뜀');else r.goFill&&!r.chFill&&!r.onFill&&r.bdg===''&&r.diag<=1?ok(`${r.wk}주차(마감 0 · 할 일 ${r.todo}): 노랑 = 다음 주 하나 · 하나씩 처리 테두리 · 딱지 없음`):bad('마감 없는 주 '+JSON.stringify(r));}
+    if(!r)ok('마감 없이 할 일만 남은 주 없음 — 건너뜀');else (r.goFill!==r.wdFill)&&!r.chFill&&!r.onFill&&r.bdg===''&&r.diag<=1?ok(`${r.wk}주차(마감 0 · 할 일 ${r.todo}): 노랑 = ${r.wdFill?'겨울 하락 경고 「보강 ›」(v201)':'다음 주'} 하나 · 하나씩 처리 테두리 · 딱지 없음`):bad('마감 없는 주 '+JSON.stringify(r));}
   // 3. 2차 드래프트 보호 명단(3주차)
   {const q=await mk(390,844);await next(q);await next(q);
     const r=await q.evaluate(()=>{const S=SL.state();const D=SL.sd();if(!D||D.phase!=='protect')return {no:1,wk:S.week};UI.setTab('home');UI.sdOpen();const a=document.querySelector('#app');const ut=SL.userTeam();const tot=ut.roster.concat(ut.dev||[]).map(id=>S.players[id]).filter(x=>SL.sdElig(x)).length;const B=SL.BAL.SD;

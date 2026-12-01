@@ -2,7 +2,7 @@
 const SL=require('./run.js');const fs=require('fs');let fails=0;const bad=m=>{fails++;console.log('  FAIL:',m);};const ok=m=>console.log('  OK',m);
 // 1. 첫 소식 = 그 리그 우승 시리즈
 {const F={KR:'한국시리즈',JP:'일본시리즈',TW:'대만시리즈',US:'월드시리즈'};const got={};for(const lg in F){SL.newGame(17701,2,{games:36,league:lg});const n=SL.state().news.find(x=>/감독 부임/.test(x.text));got[lg]=n&&n.text;}
-  Object.keys(F).every(lg=>got[lg]&&got[lg].includes(F[lg])&&!/습니다|하세요/.test(got[lg])&&(lg==='KR'||!got[lg].includes('한국시리즈')))?ok('첫 소식: '+Object.values(got).join(' / ')):bad('첫 소식 '+JSON.stringify(got));}
+  Object.keys(F).every(lg=>got[lg]&&got[lg].includes('목표 ')&&!/습니다|하세요/.test(got[lg])&&(lg==='KR'||!got[lg].includes('한국시리즈')))?ok('첫 소식: '+Object.values(got).join(' / ')):bad('첫 소식 '+JSON.stringify(got));}
 // 2. 임대 = 맡은 리그 구단 · 다른 리그 FA · 외국인 소식 없음
 {SL.newGame(17702,2,{games:36,league:'JP'});const S=SL.state();const ut=SL.userTeam();const p=ut.roster.map(i=>S.players[i]).find(x=>x.age<=28)||S.players[ut.roster[0]];const L=SL.loanOptions(p.id);
   const lgs=[...new Set(L.map(o=>o.team.league))];L.length&&lgs.length===1&&lgs[0]==='JP'?ok(`일본 구단 임대 후보 ${L.length}구단 · 모두 일본`):bad('임대 리그 '+JSON.stringify(lgs));

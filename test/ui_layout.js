@@ -67,7 +67,7 @@ const path=require('path');const FILE='file://'+path.resolve(__dirname,'../stove
   {await p.evaluate(()=>UI.sheet2('detail'));const mt=await p.evaluate(()=>document.querySelector('.mu').textContent);await p.evaluate(()=>UI.closeModal());/오늘/.test(mt)&&/시즌/.test(mt)&&/컨택/.test(mt)&&/구위/.test(mt)&&/구$|·/.test(mt)?ok('경기 화면 타자·투수 카드: 오늘 기록·시즌 기록·주요 능력치'):bad('타자·투수 카드 '+mt);await over('경기 화면 타자·투수 카드');}
   await p.evaluate(()=>{UI.step('game');UI.endGame();});
   await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();const pid=ut.roster.find(id=>!ut.lineup.includes(id)&&!SL.isPitcher(S.players[id]));const b=SL.krTeams().find(t=>!t.isUser&&t.div===1);b.cash=9e6;const o={id:S.nextOfferId++,type:'buy',pid,team:b.id,fee:Math.round(SL.calcValue(S.players[pid])*1.2),max:0,expires:S.clock+3,counters:0,status:'agreed',willing:true,reasons:[]};S.market.offers.push(o);S.market.listed.push(pid);UI.respond(o.id,'accept');});
-  await p.waitForTimeout(200);await has('이적 성사');await has('떠납니다');ok('판매 성사 → 작별 카드');await p.evaluate(()=>UI.closeModal());
+  await p.waitForTimeout(200);await has('이적 성사');await has(' · 이적 · ');ok('판매 성사 → 작별 카드');await p.evaluate(()=>UI.closeModal());
   await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();const old=Object.values(S.players).find(x=>x.teamId!=null&&x.teamId!==ut.id);S.staffPool.unshift({id:99999,name:old.name,nat:'KR',age:40,dept:'bat',rating:58,trait:null,salary:2000,years:0,bio:'우리 구단 출신',alumni:old.id});UI.go('club','staff');UI.hireCoach(99999);});
   await p.waitForTimeout(200);await has('돌아온 얼굴');ok('출신 코치 영입 → 복귀 카드');await p.evaluate(()=>UI.closeModal());
   // 주전 약속 불이행 면담
