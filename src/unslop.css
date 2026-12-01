@@ -1626,3 +1626,6 @@ body:not(.ingame) .rsa small{font-size:12px}
 /* v203: 밝은 테마에서 노랑 글자 대비 — 경고 줄 굵은 글자 · 추천 딱지는 본문 색 */
 .wdrop b{color:var(--text)}
 html:root.ea[data-theme="light"] .sdrec{color:var(--text);border-color:var(--sel,#f2c94c)}
+
+/* v204: 기울임 금지 — em 기본 기울임 끔(겨울 결산 순위 글자 · 평가봇 v203) */
+body em{font-style:normal}

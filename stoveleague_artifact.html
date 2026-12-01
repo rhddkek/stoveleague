@@ -3569,6 +3569,9 @@ body:not(.ingame) .rsa small{font-size:12px}
 .wdrop b{color:var(--text)}
 html:root.ea[data-theme="light"] .sdrec{color:var(--text);border-color:var(--sel,#f2c94c)}
 
+/* v204: 기울임 금지 — em 기본 기울임 끔(겨울 결산 순위 글자 · 평가봇 v203) */
+body em{font-style:normal}
+
 </style>
 <div id="app"></div>
 <script>
@@ -3579,7 +3582,7 @@ const ASSETS={"sprites":{"bat":{"src":"data:image/png;base64,iVBORw0KGgoAAAANSUh
 const SL=(function(){
 'use strict';
 const VERSION=6;          // 저장 형식 버전 (바뀌면 migrate 필요)
-const GAME_VER='v203';     // 게임 버전 표시 (테스트 요청서에 적는 번호)
+const GAME_VER='v204';     // 게임 버전 표시 (테스트 요청서에 적는 번호)
 // ---------- 밸런스 상수 (여기서만 수정) ----------
 const BAL={
   // v101 (R084) 돈 규모 현실화: 내부 금액 1 = 5만원(WON). 화면은 money()·Ms()가 ×WON 해서 보여 줌 → 모든 금액이 같은 비율로 커져 경제 균형은 그대로, 예전 저장도 그대로 이어짐.
@@ -7345,14 +7348,14 @@ function sdAiPick(t,r){if(t.cash<sdFee(r)*2||t.roster.length>=BAL.AI_ROSTER+3)re
 function sdRun(){const D=sd();if(!D||D.done)return;const n=D.order.length;const tot=n*BAL.SD.rounds;while(D.idx<tot){const t=S.teams[D.order[D.idx%n]];const r=Math.floor(D.idx/n);if(t.isUser&&D.phase==='pick'&&!D.auto)return;if(!t.isUser){const q=sdAiPick(t,r);if(q)sdTake(t,q,r);else D.picks.push({r:r+1,team:t.id,pid:null});}else D.picks.push({r:r+1,team:t.id,pid:null});D.idx++;}
   D.done=true;const got=D.picks.filter(x=>x.pid);news(`[2차 드래프트] 종료 — ${got.length}명 이적${got.length?': '+got.slice(0,6).map(x=>`${P_(x.pid).name}(${S.teams[x.from].name}→${S.teams[x.team].name})`).join(', ')+(got.length>6?' …':''):''}`,'contract');}
 function sdProtectSet(ids){const D=sd();const ut=userTeam();if(!D||D.done||D.phase!=='protect')return {ok:false,msg:'보호 명단을 낼 때가 아님'};const ok=new Set(ut.roster.concat(ut.dev||[]).map(P_).filter(sdElig).map(q=>q.id));const L=[...new Set(ids)].filter(id=>ok.has(id));if(L.length>BAL.SD.prot)return {ok:false,msg:`보호 선수는 ${BAL.SD.prot}명까지`};D.prot[ut.id]=L;D.phase='pick';sdRun();return {ok:true};}
-function sdPick(pid){const D=sd();const ut=userTeam();if(!sdTurn())return {ok:false,msg:'우리 지명 차례가 아님'};const r=Math.floor(D.idx/D.order.length);if(pid!=null){const q=sdPool(ut.id).find(x=>x.id===pid);if(!q)return {ok:false,msg:'지명할 수 없는 선수'};if(ut.cash<sdFee(r))return {ok:false,msg:'양도금을 낼 현금이 모자람'};sdTake(ut,q,r);}else D.picks.push({r:r+1,team:ut.id,pid:null});D.idx++;sdRun();return {ok:true};}
+function sdPick(pid){const D=sd();const ut=userTeam();if(!sdTurn())return {ok:false,msg:'우리 지명 차례가 아님'};const r=Math.floor(D.idx/D.order.length);if(pid!=null){const q=sdPool(ut.id).find(x=>x.id===pid);if(!q)return {ok:false,msg:'지명할 수 없는 선수'};if(ut.cash<sdFee(r))return {ok:false,msg:'양도금을 낼 현금이 모자람'};{const e=budgetCheck(q,(q.contract&&q.contract.salary)||0,sdFee(r));if(e)return {ok:false,msg:e};}   /* v204: 확정 전에 막기 — 연봉 · 이적 예산 */sdTake(ut,q,r);}else D.picks.push({r:r+1,team:ut.id,pid:null});D.idx++;sdRun();return {ok:true};}
 // v201: 겨울 하락 경고 — 겨울 시작(S.wu0)보다 단위 순위가 떨어졌는데 들어온 선수가 없으면(4주차부터)
 function winterDrop(){const ut=userTeam();const W=S.wu0;if(!ut||!W||W.s!==S.season||S.phase!=='offseason'||S.week<4)return null;const im=unitImpact(ut,[]);if(!im)return null;
   const down=im.rows.filter(r=>W.r[r.k]!=null&&r.rb>W.r[r.k]).map(r=>({k:r.k,ko:r.ko,r0:W.r[r.k],r1:r.rb})).sort((a,b)=>(b.r1-b.r0)-(a.r1-a.r0));const ins=(S.wlog&&S.wlog.s===S.season?S.wlog.in:[]).length;
   const sum=down.reduce((a,x)=>a+x.r1-x.r0,0);return down.length>=2&&sum>=3&&!ins?{down,ins,sum}:null;}
 // v201: 2차 드래프트 추천 — 데려오면 우리 단위 전력이 실제로 오르는 선수(teamUnits 그대로 · 양도금 · 연봉 한도 · 33세 이하)
 function sdRec(){const ut=userTeam();const D=sd();if(!D||D.done||D.phase!=='pick')return [];const r=Math.floor(D.idx/D.order.length);if(ut.cash<sdFee(r))return [];const base=teamUnits(ut);
-  const out=[];for(const q of sdPool(ut.id).filter(q=>q.age<=33&&!capBlock(ut,q.id,(q.contract&&q.contract.salary)||0)).slice(0,40)){const a=teamUnits(ut,null,[q]);let g=0,best=null;for(const k of Object.keys(UNIT_KO)){const d=a[k]-base[k];if(d>0){g+=d;if(!best||d>best.d)best={k,d};}}if(g>=0.3)out.push({p:q,g:r1(g),k:best.k,ko:UNIT_KO[best.k],d:r1(best.d)});}
+  const out=[];for(const q of sdPool(ut.id).filter(q=>q.age<=33&&!budgetCheck(q,(q.contract&&q.contract.salary)||0,sdFee(r))).slice(0,40)){   /* v204: 우리 연봉 예산 · 이적 예산 안에서만 추천(capBlock은 우리 구단이면 늘 통과 — 평가봇 v203) */const a=teamUnits(ut,null,[q]);let g=0,best=null;for(const k of Object.keys(UNIT_KO)){const d=a[k]-base[k];if(d>0){g+=d;if(!best||d>best.d)best={k,d};}}if(g>=0.3)out.push({p:q,g:r1(g),k:best.k,ko:UNIT_KO[best.k],d:r1(best.d)});}
   return out.sort((a,b)=>b.g-a.g);}
 function sdAuto(){const D=sd();if(!D||D.done)return;if(D.phase==='protect')D.phase='pick';D.auto=true;sdRun();}
 function sdWeek(){if(!BAL.SD.on)return;const D=sd();if(D&&!D.done){sdAuto();return;}if(!D&&S.week+1===BAL.SD.week&&S.season%2===1)sdOpen();   /* 첫 스토브리그(1시즌 뒤)부터 2년에 한 번 */}
@@ -12847,7 +12850,7 @@ function sdView(v){const D=SL.sd();const ut=SL.userTeam();const B=SL.BAL.SD;let 
   h+=`<div class="cpi"><b>${D.done?'2차 드래프트 종료':my?`${r+1}라운드 · 우리 지명 차례`:'진행 중'}</b>${D.done?` — 모두 ${D.picks.filter(x=>x.pid).length}명 이적 · 우리 영입 ${gotMe.length}명 · 유출 ${lostMe.length}명`:` — 양도금 ${Ms(SL.sdFee(r))} · 현금 ${Ms(ut.cash)}`}</div>`;
   if(D.picks.length)h+=`<details class="fbox" ${D.done?'open':''}><summary>지명 결과 ${D.picks.filter(x=>x.pid).length}명</summary><div class="drprev" style="margin:0;border:0">${D.picks.filter(x=>x.pid||x.team===ut.id).map(pk).join('')||'<div class="l">아직 지명이 없음</div>'}</div></details>`;
   if(!D.done){h+=`<div class="prl">${pool.slice(0,ui.sdN||30).map(q=>`<div class="pr ${sel&&sel.id===q.id?'on':''}" role="button" tabindex="0" onclick="UI.set('sdPick',${q.id})"><i class="rd"></i>${face(q,40)}<span class="a"><b>${esc(q.name)}${(x=>x?` <em class="sdrec">추천 · ${esc(x.ko)} +${x.d}</em>`:'')(rec.slice(0,3).find(x=>x.p.id===q.id))}</b><small>${esc(S.teams[q.teamId].name)} · ${q.pos} · ${q.age}세 · 연봉 ${Ms(q.contract?q.contract.salary:0)}</small></span><span class="o">${gv(SL.calcOvr(q))}</span></div>`).join('')||'<div class="mkcard muted small">지명할 수 있는 선수가 없음</div>'}</div>${pool.length>(ui.sdN||30)?`<button class="stvmore" onclick="UI.set('sdN',${(ui.sdN||30)+30})">▼ 더 보기</button>`:''}`;
-    h+=`<div class="selwrap"><div class="gobar lugo in grgo rk2"><button class="${my&&!sel?'primary':'ghost'}" ${my?'':'disabled'} onclick="UI.sdGo(null)">지명 안 함</button><button class="${my&&!sel?'ghost':'primary'}" ${my&&sel?'':'disabled'} onclick="UI.sdGo(${sel?sel.id:'null'})">${sel?`${esc(sel.name)} 지명 · ${Ms(SL.sdFee(r))}`:'선수를 고르기'}</button></div></div>`;}
+    h+=`<div class="selwrap"><div class="gobar lugo in grgo rk2"><button class="${my&&!sel?'primary':'ghost'}" ${my?'':'disabled'} onclick="UI.sdGo(null)">지명 안 함</button><button class="${my&&!sel?'ghost':'primary'}" ${my&&sel?'':'disabled'} onclick="UI.sdGo(${sel?sel.id:'null'})">${sel?`${esc(sel.name)} 지명 · ${Ms(SL.sdFee(r))} · 연봉 ${Ms(sel.contract?sel.contract.salary:0)}`:'선수를 고르기'}</button></div></div>`;}
   else h+=`<div class="selwrap"><div class="gobar lugo in grgo"><button class="primary" onclick="UI.back();${todoN()>0?'UI.taskNext()':"UI.setTab('home')"}">${todoN()>0?'다음 할 일 ▶':'감독실로'}</button></div></div>`;   /* v203 (플레이봇): 끝난 화면에 다음 걸음 — 흐린 단추 · 「‹」뿐이던 것 */
   return h+`</div></div>`;}
 Object.assign(A,{compOpen(i){ui.cpSel=null;ui.cpKey=null;ui.cpPick=null;go({type:'x2',k:'comp',i});},
