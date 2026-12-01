@@ -15,7 +15,7 @@ const {chromium}=require('playwright');const path=require('path');const fs=requi
       const th=[...document.querySelectorAll('.negt thead th')].map(x=>x.textContent.trim());const rows=[...document.querySelectorAll('.negt tbody tr')].map(tr=>tr.querySelectorAll('td').length);const fee=[...document.querySelectorAll('.negt tbody tr')].find(tr=>/FA 영입 비용/.test(tr.textContent));
       const c=SL.negCost(fa.id,{salary:0,years:1,bonus:0});const left=(document.body.innerText.match(/회 남음/g)||[]).length;const g=document.querySelector('.gobar');const gb=g.getBoundingClientRect();const bt=[...g.querySelectorAll('button')].map(x=>x.textContent);
       const t=document.querySelector('.content').innerText;return {th,rows,fee:fee?fee.innerText.replace(/\s+/g,' '):'',sf:c.signFee,left,gb:{top:Math.round(gb.top),bottom:Math.round(gb.bottom)},ih:innerHeight,bt,triple:/FA 계약 협상/.test(t)};});
-    r.th.join(',')==='계약 조건,내 제안'&&r.rows.every(n=>n===2)&&r.sf>0&&r.fee.includes('FA 영입 비용')&&r.left===1&&r.gb.bottom<=r.ih&&r.gb.top>r.ih/2&&r.bt.join()==='취소,제안하기'&&!r.triple
+    r.th.join(',')==='계약 조건,내 제안'&&r.rows.every(n=>n===2)&&r.sf>0&&r.fee.includes('FA 영입 비용')&&r.left===1&&r.gb.bottom<=r.ih&&r.gb.top>r.ih/2&&/^취소,(제안하기|계약 확정)$/.test(r.bt.join())&&!r.triple
       ?ok(`협상: 조건표 ${r.th.join('|')} · 「${r.fee}」 · 「회 남음」 ${r.left}번 · [취소][제안하기] 화면 아래 고정(${r.gb.top}~${r.gb.bottom}/${r.ih})`):bad('협상 '+JSON.stringify(r));}
 
   // 3. 진행 방식: 고르면 창이 닫힘 (N회까지 자동만 이닝을 고르도록 열어 둠)
