@@ -3598,6 +3598,12 @@ body:not(.ingame) .stv .eqsel.eqbig .big{height:auto;font-size:0}.eqbig .big>.eq
 body:not(.ingame) .gobar.eqgo{display:flex;gap:8px}body:not(.ingame) .gobar.eqgo>button.ghost{width:auto;flex:0 0 30%;font-size:17px}body:not(.ingame) .gobar.eqgo>button.primary{width:auto;flex:1}
 html:root.ea[data-theme="light"] :is(.eqbest em,.stv .eqgrid.inv em){color:#0e7a55}
 .eqm{display:inline-flex;align-items:center;margin-left:2px;vertical-align:middle}.eqm .eqi{width:16px;height:16px}
+/* v207 (R179): 스폰서 단계 · 결산 성적이 번 돈 */
+.spl3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 8px}.spl3>div{display:flex;flex-direction:column;gap:2px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--sunk,rgba(255,255,255,.03))}
+.spl3 b{font-size:14px;font-weight:600}.spl3 small{font-size:11.5px;color:var(--muted)}.spl3>div.on{border-color:var(--sel,#f2c94c)}.spl3>div.on b{color:var(--sel,#f2c94c)}.spl3>div.done b{color:var(--muted)}
+.spln{font-size:13px;margin:0 0 4px}.spln b{font-weight:600}
+.rcmo{display:flex;flex-direction:column;gap:4px;margin:0 0 8px}.rcmob{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+html:root.ea[data-theme="light"] .spl3>div.on b{color:var(--text)}
 
 </style>
 <div id="app"></div>
@@ -3609,7 +3615,7 @@ const ASSETS={"sprites":{"bat":{"src":"data:image/png;base64,iVBORw0KGgoAAAANSUh
 const SL=(function(){
 'use strict';
 const VERSION=6;          // 저장 형식 버전 (바뀌면 migrate 필요)
-const GAME_VER='v206';     // 게임 버전 표시 (테스트 요청서에 적는 번호)
+const GAME_VER='v207';     // 게임 버전 표시 (테스트 요청서에 적는 번호)
 // ---------- 밸런스 상수 (여기서만 수정) ----------
 const BAL={
   // v101 (R084) 돈 규모 현실화: 내부 금액 1 = 5만원(WON). 화면은 money()·Ms()가 ×WON 해서 보여 줌 → 모든 금액이 같은 비율로 커져 경제 균형은 그대로, 예전 저장도 그대로 이어짐.
@@ -4961,7 +4967,7 @@ function finishDay(){
   if(d%7===0&&d<=BAL.SEASON_GAMES)userFarmWeek();
   if(d%7===0&&d<=BAL.SEASON_GAMES){for(const t of liveTeams())lockerWeek(t);for(const t of liveTeams()){if(!t.isUser&&t.league!=='KR')continue;   /* v190 (R162): 맡은 리그 AI는 돈만 돌고 성장은 예전 해외 방식(겨울 한 번) — 시즌 중 성장까지 더하면 리그 수준이 10년에 +5 */for(const pid of t.roster)growthTick(P_(pid),{kind:'season',label:`${yr(S.season)}시즌 ${d}일차`,team:t});for(const pid of t.dev)growthTick(P_(pid),{kind:'season',label:`${yr(S.season)}시즌 ${d}일차`,team:t,dev:true});if(t.isUser)for(const pid of t.roster.concat(t.dev)){const p=P_(pid);if(p){ogPush(p);gradeWatch(p,'season');}}}   /* v205 (R177): 주마다 종합 기록(성장 그래프) · 등급 오름 */
     for(const pid of userTeam().roster)improveScout(P_(pid),0.06);scoutWatch();}
-  promiseTick();try{complainTick();rivalDay(d);aiPoachTick(d);pevTick();}catch(e){}grievanceTick();convTick(1);if(d<=BAL.SEASON_GAMES){bdayTick(d);if(d%7===0)wgoalTick(d);}achCheck();if(d%7===0)try{achSeason();}catch(e){}
+  promiseTick();try{complainTick();rivalDay(d);aiPoachTick(d);pevTick();}catch(e){}try{sponFlashDay(d);}catch(e){}grievanceTick();convTick(1);if(d<=BAL.SEASON_GAMES){bdayTick(d);if(d%7===0)wgoalTick(d);}achCheck();if(d%7===0)try{achSeason();}catch(e){}
   if(d===dayAt(0.5)){interestCheck();aiAims(false);farmCheck();}
   if(d%7===0&&d<=BAL.SEASON_GAMES){osMoves(7);scoutTick();eqSweep();draftWatchTick();}if(d===dayAt(0.6))draftClassMake();
   if(d===asDay()&&(asLg()!=='KR'||krTeams().length===BAL.KR_TEAMS)&&(!S.allstar||S.allstar.s!==S.season))allStar();
@@ -5880,7 +5886,7 @@ function endSeason(){
   alumniReport(s);
   formerClubReport(s,rec);
   mgrEnd(s,rec);
-  S.lastRecap=buildRecap(s,rec);try{S.lastRecap.acts=actResults().map(x=>({pid:x.p.id,name:x.p.name,k:x.k,head:x.head,line:x.line}));}catch(e){}   /* v202 (R174): 결산 「직접 한 일」 — 내가 한 영입 · 콜업 · 배치 · 훈련의 실제 결과 */
+  S.lastRecap=buildRecap(s,rec);try{S.lastRecap.money=moneyRecap(s);}catch(e){}try{S.lastRecap.acts=actResults().map(x=>({pid:x.p.id,name:x.p.name,k:x.k,head:x.head,line:x.line}));}catch(e){}   /* v202 (R174): 결산 「직접 한 일」 — 내가 한 영입 · 콜업 · 배치 · 훈련의 실제 결과 */
   returnLoans(s);reserveSeasonEnd(s);
   try{lrSeasonEnd(s);}catch(e){console.error(e);}   /* v155 (R126): 서비스 시즌 · 사치세 */
   for(const id in S.players){const p=S.players[id];if(p.coachPlan&&!p.retired)try{coachJoin(p);}catch(e){console.error(e);}}   /* v155: 코치 제의를 받아들인 선수 */
@@ -6788,7 +6794,7 @@ function sponAutoPick(){const t=userTeam();ensureSpon(t);const sp=t.spon;
   const free=boardSlots(t)-sp.boards.length;if(free>0){const c=sp.boardOffers.filter(o=>o.type==='fixed'&&!(sp.main&&sp.main.sector===o.sector)&&!sp.boards.some(b=>b.sector===o.sector)).sort((a,b)=>b.val-a.val);let k=0;
     for(const o of c){if(k>=free)break;if(sp.boards.some(b=>b.sector===o.sector))continue;sp.boards.push({...o,val:Math.round(o.val*0.8/10)*10,auto:true});k++;}if(k)news(`빈 광고판 ${k}자리는 대행사가 기본 단가(80%)로 채움`,'fin');}
   sp.boardOffers=[];}
-function sponPay(t){ensureSpon(t);const sp=t.spon;let inc=0;if(sp.main){inc+=sp.main.base;}else inc+=Math.round(sponBase(t)*0.6);inc=Math.round(inc*scenSponMul(t));t.cash+=inc;t.fin.sponsor+=inc;
+function sponPay(t){ensureSpon(t);try{if(t.isUser&&S.phase==='season'){const L=sponLadder(t);if(!S.sl0||S.sl0.s!==S.season)S.sl0={s:S.season,i:L.i,v:L.v};sponGift(t);}}catch(e){}const sp=t.spon;let inc=0;if(sp.main){inc+=sp.main.base;}else inc+=Math.round(sponBase(t)*0.6);inc=Math.round(inc*scenSponMul(t));t.cash+=inc;t.fin.sponsor+=inc;
   let ads=0;for(const b of sp.boards)if(b.type==='fixed')ads+=b.val;t.cash+=ads;t.fin.ads=(t.fin.ads||0)+ads;
   let com=0;for(const id of t.roster.concat(t.dev)){const p=P_(id);if(p&&p.endorse&&p.endorse.years>0&&p.endorse.paid!==S.season){const c=Math.round(p.endorse.fee*BAL.SPON.endorse.comm/10)*10;com+=c;p.endorse.paid=S.season;}}t.cash+=com;t.fin.endorse=(t.fin.endorse||0)+com;}
 function boardGate(t,ticket){const sp=t.spon;if(!sp)return;let a=0;for(const b of sp.boards)if(b.type==='gate')a+=Math.round(ticket*b.rate);if(a){t.cash+=a;t.fin.ads=(t.fin.ads||0)+a;}}
@@ -6796,11 +6802,33 @@ function sponStatus(t){t=t||userTeam();ensureSpon(t);const m=t.spon.main;if(!m)r
   if(m.kind==='perf'){const b=m.bonus;const now=!played?0:perfRankBonus(b,r);return {text:played?`지금 ${r}위 → 순위 보너스 ${money(now)}${b.ks?` (+${serKo()} 진출 ${money(b.ks)} · 우승 ${money(b.champ)})`:''}`:'개막 전',ok:now>0};}
   if(m.kind==='short')return {text:played?`목표 ${m.target}위 이내 · 지금 ${r}위${r<=m.target?' (달성 중)':` — 이대로면 위약금 ${money(m.penalty)}`}`:`목표 ${m.target}위 이내`,ok:played?r<=m.target:null};
   if(m.kind==='big')return {text:`${n-1}위 이하로 끝나면 계약 해지`,ok:played?r<n-1:null};return null;}
+/* v207 (R179): 성적 → 스폰서 → 돈 → 재투자 — 우리 구단만(AI는 기준값). 수치 SPON_FX 한곳 · 회사 · 장비 고르기는 idHash(게임 난수 그대로)
+   사다리: 위상(해외 구단은 평판) 지역 0 · 전국 40 · 대기업 80 = sponTier와 같은 경계. 장비 후원 = 개막 때 보관함으로. 반짝 광고 = 시즌 중 성적이 좋은 순간 한 번씩 */
+const SPON_FX={ladder:[[0,'지역','local'],[40,'전국','mid'],[80,'대기업','big']],gift:{local:0,mid:1,big:2},
+  flash:{share:0.08,streak:6,halfUp:2,half3:3},flashKo:{streak:'연승',half:'후반기',post:'가을야구'}};
+function sponLadder(t){t=t||userTeam();const v=presOf(t);const L=SPON_FX.ladder;let i=0;for(let k=0;k<L.length;k++)if(v>=L[k][0])i=k;const nx=L[i+1];
+  return {v:r1(v),i,name:L[i][1],tier:L[i][2],next:nx?{name:nx[1],at:nx[0],gap:r1(nx[0]-v)}:null,gift:SPON_FX.gift[L[i][2]],steps:L.map(x=>({name:x[1],at:x[0]})),pres:t.league==='KR'&&t.pres!=null};}
+// 지금 순위로 시즌이 끝나면 위상이 얼마가 되나(presSeasonEnd와 같은 식 · 가을야구는 순위 5위 안이면 넣음 — 시리즈 결과는 빼고)
+function presProj(t){t=t||userTeam();if(t.league!=='KR'||t.pres==null)return null;const r=standings(1).findIndex(x=>x.id===t.id)+1;if(!r)return null;const ps=r<=5;
+  const score=BAL.PRES_BASE[1]+(BAL.PRES_RANK[r-1]!=null?BAL.PRES_RANK[r-1]:-12)+(ps?BAL.PRES_POST.ps:0);const to=r1(clamp(Math.max(t.pres+(score-t.pres)*BAL.PRES_RATE,t.presFloor||0),5,99));return {r,ps,from:r1(t.pres),to};}
+function sponCoOf(t,k){const tier=sponTier(t);const pool=BAL.SPON.co[tier==='big'?'big':tier==='mid'?'mid':'local'];return pool[Math.floor(idHash(t.id*31+S.season,k)*pool.length)%pool.length];}
+// 장비 후원: 개막(sponPay) 때 단계만큼 보관함으로 — 같은 시즌 한 번
+function sponGift(t){const L=sponLadder(t);if(!L.gift||(S.sgift&&S.sgift.s===S.season))return null;const keys=Object.keys(EQUIP);const got=[];for(let i=0;got.length<L.gift&&i<20;i++){const k=keys[Math.floor(idHash(t.id*97+S.season,i+11)*keys.length)%keys.length];if(!got.includes(k))got.push(k);}
+  const I=eqState();for(const k of got)I[k]=(I[k]||0)+1;const co=t.spon&&t.spon.main?t.spon.main.co:sponCoOf(t,1)[0];S.sgift={s:S.season,co,items:got,tier:L.name};news(`[스폰서] ${co} · 장비 후원 ${got.length}개 · ${got.map(k=>EQUIP[k].name).join(' · ')}`,'fin');return S.sgift;}
+// 반짝 광고: 연승 6 · 올스타 브레이크에 예상보다 2계단 위(또는 3위 안) · 가을야구 진출 — 시즌마다 한 번씩
+function sponFlash(kind,why){const t=userTeam();if(!t)return null;S.sflash=S.sflash&&S.sflash.s===S.season?S.sflash:{s:S.season,got:[]};const F=S.sflash;if(F.got.some(x=>x.k===kind))return null;
+  const ki=Object.keys(SPON_FX.flashKo).indexOf(kind)+2;const [co]=sponCoOf(t,ki);const amt=Math.round(sponBase(t)*SPON_FX.flash.share/10)*10;t.cash+=amt;t.fin.sponsor+=amt;
+  const x={k:kind,co,amt,why,d:S.day};F.got.push(x);news(`[스폰서] ${co} · ${SPON_FX.flashKo[kind]} 광고 · +${money(amt)} · ${why}`,'fin');return x;}
+function sponFlashDay(d){const t=userTeam();if(!t||S.phase!=='season')return;if(S.post&&(S.post.seeds||[]).includes(t.id)||S.lpost&&S.lpost.lg===t.league&&lpostReach(S.lpost,t.id)!=='미진출')sponFlash('post','가을야구 진출');if(d>lgGames(t.league))return;const st=teamStreak(t);if(st.win&&st.n>=SPON_FX.flash.streak)sponFlash('streak',`${st.n}연승`);
+  if(S.half&&S.half.s===S.season&&S.half.d===d){const r=standings(compOf(t)).findIndex(x=>x.id===t.id)+1;const er=S.mgr&&S.mgr.cur&&S.mgr.cur.s===S.season?S.mgr.cur.expRank:null;if(r&&(r<=SPON_FX.flash.half3||er!=null&&r<=er-SPON_FX.flash.halfUp))sponFlash('half',`전반기 ${r}위${er!=null?` · 예상 ${er}위`:''}`);}}
+// 결산 「성적이 번 돈」: 순위 배당 · 가을야구 상금(fin.dividend) + 스폰서 성적 보너스 + 반짝 광고 / 스폰서 단계 개막 → 지금
+function moneyRecap(s){const ut=userTeam();const F=S.sflash&&S.sflash.s===s?S.sflash.got:[];const perf=ut.spon&&ut.spon.lastPerf&&ut.spon.lastPerf.s===s?ut.spon.lastPerf.amt:0;const L=sponLadder(ut);const i0=S.sl0&&S.sl0.s===s?S.sl0.i:L.i;
+  const div=ut.fin.dividend||0,flash=F.reduce((a,x)=>a+x.amt,0);return {s,div,perf,flash,flashN:F.length,earned:div+perf+flash,spon:ut.fin.sponsor||0,tickets:ut.fin.tickets||0,v0:S.sl0&&S.sl0.s===s?S.sl0.v:null,v:L.v,from:SPON_FX.ladder[i0][1],to:L.name,up:L.i>i0,gift:L.gift,next:L.next,kw:L.pres?'위상':'평판'};}
 // 성적 연동형 보너스: 정규 1위 · 2~3위 · 4~5위(가을야구). 예전 키(r2·r4)도 읽는다
 function perfRankBonus(b,r){return r===1?b.r1:r<=3?(b.r3!=null?b.r3:b.r2||0):r<=5?(b.r5!=null?b.r5:r<=4?b.r4||0:0):0;}
 function sponSettle(s,rec){const t=userTeam();if(!t.spon)return;const sp=t.spon;const m=sp.main;const L=S.lastSummary||{};const out=[];const n=compTeams(L.div!=null?L.div:compOf(t)).length||8;const r=L.rank||t.lastRank||n;
   const k=postReach(rec.post)[t.id];const champ=k==='champ';
-  if(m&&m.since<=s){if(m.kind==='perf'){const b=m.bonus;let x=perfRankBonus(b,r);if((k==='ks'||champ)&&b.ks)x+=b.ks;if(champ)x+=b.champ||0;if(x){t.cash+=x;t.fin.sponsor+=x;out.push(`${m.co} 성적 보너스 +${money(x)}`);}else out.push(`${m.co} 성적 보너스 없음 (${r}위)`);}
+  if(m&&m.since<=s){if(m.kind==='perf'){const b=m.bonus;let x=perfRankBonus(b,r);if((k==='ks'||champ)&&b.ks)x+=b.ks;if(champ)x+=b.champ||0;if(x){t.cash+=x;t.fin.sponsor+=x;sp.lastPerf={s,amt:x};out.push(`${m.co} 성적 보너스 +${money(x)}`);}else out.push(`${m.co} 성적 보너스 없음 (${r}위)`);}
     if(m.kind==='short'){if(r>m.target){t.cash-=m.penalty;t.fin.other+=m.penalty;out.push(`${m.co} 목표(${m.target}위) 미달 위약금 −${money(m.penalty)}`);}else out.push(`${m.co} 목표(${m.target}위 이내) 달성`);}
     m.years--;if((m.clause==='bottom'||m.clause==='relegate')&&r>=n-1&&m.years>0){out.push(`${r}위로 끝나 ${m.co} 계약 해지 (남은 ${m.years}년 소멸)`);m.years=0;}
     if(m.years<=0){if(!out.some(x=>/해지/.test(x)))out.push(`${m.co} 계약 만료 — 새 스폰서 제안 도착`);sp.main=null;}}
@@ -8277,7 +8305,7 @@ function careerRows(p){const rows=preRows(p);
   let ls=null;for(const h of p.hist||[]){if(h&&h.sal!=null)ls=h.sal;if(h&&h.st&&(h.st.g||h.st.pG||h.st.pa||h.st.pOuts))rows.push({s:h.s,team:h.team,tn:h.tn,lg:h.lg,st:h.st,ovr:h.ovr,sal:h.sal!=null?h.sal:ls,w:h.w,age:h.age,t1:!h.w&&(h.lg==='KR1'||!/\d$/.test(h.lg||''))?1:0});}
   return rows;}
 
-return {EQ_FX,eqMul,eqCalc,eqGain,eqBest,eqBuyOn,eqUnderGame,gradeWatch,growPts,nextGrade,ogPush,GRADE_L,aiChase,lgRosterParity,goalFor0,budgetCash,budgetCashOk,budgetCashN,newsMine,stoveSteps,campOf,campSet,exhRun,exhSeen,skApply,SKILLS,SK_ROWS,SK_GRADE,SK_MAX,ARMS,ARM_FX,PLT_FX,armOf,skLv,skOf,skG,skillRows,skillInit,skSeasonTick,skCampOpts,skCamp,skCampLeft,skCampAI,POL_KO,polOf,setPol,pltOf,wkGrow,bossInfo,sackPending,seasonRecap,weakCheck,actSync,actTrack,actResults,actKeep,actAdd,dispByRule,ACT_KO,swapSev,fgnSwapCands,negSwap,scFocusTo,scChange,traitsShown,facRows,DSTAR_KO,draftStars,draftLvl,lvLive,buyoutWeek,SCEN,scenMidStep,scenMidFinish,scenInfo,OREQ_KO,oreqInfo,clauseVal,wantPost,wantInfo,wantClear,wantBuild,ddlLeft,TITLES,titleList,titleSet,titleNow,titleCheck,capInfo,capAfter,capLimit,capFloor,capUse,capSettle,minSal,effAttr,perOf,PER_KO,lockerOf,setCaptain,captainCands,setMentor,delMentor,mentorCands,teamTalk,pressAnswer,setPrep,PREP_KO,PREP_FX,lastUG,keyDays,preMatch,squadPlan,teamAgg,unreadN,markRead,keyMoment,tradeMarket,DLG_KO,dlgOn,setDlg,renamePlayer,risers,teamSheet,AIM_KO,addStars,EQUIP,eqBonus,eqState,eqBuy,eqOn,eqOff,eqSweep,scoutTeam,scTeamCost,scTeamReg,jobBoard,applyJob,markPlaced,BAL,VERSION,GAME_VER,setTrainInt:(k)=>{userTeam().trainInt=k;return null;},budget,budgetInfo,budgetShift,budgetCheck,makeBudget,payCommitted,faM,faAskOf,faBest,faScore,faOfferTot,faIsMajor,placePlan,placeApply,knOf,ovrRange,attrRange,SC_REG,scRegOf,scState,scSlots,scoutSend,scoutFocus,scoutRecall,scRec,scoutNotes,osAsk,osWill,osFarmFill,draftClassMake,draftWatchToggle,draftMock,draftUserSlots,draftInterest,UNIT_KO,unitRanks,winterPlan,planCands,unitOf,teamUnits,userSigned,draftAutoWhy,entryCap,inEntry,entryUp,entryDown,entryEnsure,autoEntry,fillEntry,ATTR_KO,FOCUS_BAT,FOCUS_PIT,TRAITS,POS_BAT,BAT_KEYS,PIT_KEYS,NEED_TEMPLATE,
+return {moneyRecap,SPON_FX,sponLadder,presProj,sponGift,sponFlash,sponFlashDay,EQ_FX,eqMul,eqCalc,eqGain,eqBest,eqBuyOn,eqUnderGame,gradeWatch,growPts,nextGrade,ogPush,GRADE_L,aiChase,lgRosterParity,goalFor0,budgetCash,budgetCashOk,budgetCashN,newsMine,stoveSteps,campOf,campSet,exhRun,exhSeen,skApply,SKILLS,SK_ROWS,SK_GRADE,SK_MAX,ARMS,ARM_FX,PLT_FX,armOf,skLv,skOf,skG,skillRows,skillInit,skSeasonTick,skCampOpts,skCamp,skCampLeft,skCampAI,POL_KO,polOf,setPol,pltOf,wkGrow,bossInfo,sackPending,seasonRecap,weakCheck,actSync,actTrack,actResults,actKeep,actAdd,dispByRule,ACT_KO,swapSev,fgnSwapCands,negSwap,scFocusTo,scChange,traitsShown,facRows,DSTAR_KO,draftStars,draftLvl,lvLive,buyoutWeek,SCEN,scenMidStep,scenMidFinish,scenInfo,OREQ_KO,oreqInfo,clauseVal,wantPost,wantInfo,wantClear,wantBuild,ddlLeft,TITLES,titleList,titleSet,titleNow,titleCheck,capInfo,capAfter,capLimit,capFloor,capUse,capSettle,minSal,effAttr,perOf,PER_KO,lockerOf,setCaptain,captainCands,setMentor,delMentor,mentorCands,teamTalk,pressAnswer,setPrep,PREP_KO,PREP_FX,lastUG,keyDays,preMatch,squadPlan,teamAgg,unreadN,markRead,keyMoment,tradeMarket,DLG_KO,dlgOn,setDlg,renamePlayer,risers,teamSheet,AIM_KO,addStars,EQUIP,eqBonus,eqState,eqBuy,eqOn,eqOff,eqSweep,scoutTeam,scTeamCost,scTeamReg,jobBoard,applyJob,markPlaced,BAL,VERSION,GAME_VER,setTrainInt:(k)=>{userTeam().trainInt=k;return null;},budget,budgetInfo,budgetShift,budgetCheck,makeBudget,payCommitted,faM,faAskOf,faBest,faScore,faOfferTot,faIsMajor,placePlan,placeApply,knOf,ovrRange,attrRange,SC_REG,scRegOf,scState,scSlots,scoutSend,scoutFocus,scoutRecall,scRec,scoutNotes,osAsk,osWill,osFarmFill,draftClassMake,draftWatchToggle,draftMock,draftUserSlots,draftInterest,UNIT_KO,unitRanks,winterPlan,planCands,unitOf,teamUnits,userSigned,draftAutoWhy,entryCap,inEntry,entryUp,entryDown,entryEnsure,autoEntry,fillEntry,ATTR_KO,FOCUS_BAT,FOCUS_PIT,TRAITS,POS_BAT,BAT_KEYS,PIT_KEYS,NEED_TEMPLATE,
   newGame,state,setState,load,serialize,validateSave,
   startDay,endUserGame,finishDay,playDayAuto,stepPitch,stepPA,stepHalf,stepGame,finalizeGame,changePitcher,rpRoleOf,setRpRole,RP_ROLE_KO,pinchHit,availableBullpen,bench,curBatter,curPitcher,
   standings,rankOf,userTeam,userGameToday,payroll,ticketIncome,isUserGame,
@@ -9149,6 +9177,7 @@ function renderSpon(ut){SL.ensureSpon(ut);const sp=ut.spon;const SP=SL.BAL.SPON;
   const kindLine=o=>{if(o.kind==='perf'){const b=o.bonus;return b.r3!=null?`기본 ${Ms(o.base)} + 정규 1위 ${Ms(b.r1)} · 2~3위 ${Ms(b.r3)} · 4~5위 ${Ms(b.r5)}${b.ks?` · ${SL.serKo()} 진출 +${Ms(b.ks)} · 우승 +${Ms(b.champ)}`:''}`:`기본 ${Ms(o.base)} + 순위 보너스 1위 ${Ms(b.r1)} · 2위 ${Ms(b.r2||0)} · 3~4위 ${Ms(b.r4||0)}`;}
     if(o.kind==='short')return `시즌당 ${Ms(o.base)} · 목표 ${o.target}위 이내 못 하면 위약금 ${Ms(o.penalty)}`;if(o.kind==='big')return `시즌당 ${Ms(o.base)} · <b class="bad">9위 이하 → 남은 계약 해지</b>`;if(o.kind==='base')return `시즌당 ${Ms(o.base)} · 기본 계약 1년`;return `시즌당 ${Ms(o.base)} · 고정`;};
   const m=sp.main;const st=SL.sponStatus(ut);
+  h+=sponLadderCard(ut);   /* v207 (R179) */
   h+=`<div class="card">${hd('메인 스폰서',m?`${m.years}년 남음${m.since>S.season?' · 다음 시즌부터':''}`:'계약 없음')}${m?`<div class="row" style="gap:10px"><div class="spl">${esc(m.co.slice(0,2))}</div><div class="grow"><b>${esc(m.co)}</b> <span class="muted small">${esc(m.sector)}</span> <span class="chip">${esc(K[m.kind]?K[m.kind].name:'기본 계약')}</span><div class="small">${kindLine(m)}</div>${st?`<div class="small ${st.ok===false?'due':st.ok?'ok':'muted'}">${esc(st.text)}</div>`:''}</div></div>`:`<div class="muted small">${off?'제안 하나 고르기 · 개막까지 안 고르면 장기 안정형':'메인 스폰서 없음 · 기본 지원금(기준 60%)만'}</div>`}
     <div class="muted small" style="margin-top:8px">기준 스폰서 금액 ${Ms(Math.round(B))} = 리그 기본 × 명성 ${ut.rep} × 위상(시장) ${esc(SL.presTier(ut))}. 시즌 기본금은 개막 때, 보너스·위약금은 시즌 종료 때 정산함</div></div>`;
   if(!m&&sp.offers.length)h+=sp.offers.map(o=>`<div class="card"><div class="row sb"><div class="row" style="gap:10px"><div class="spl">${esc(o.co.slice(0,2))}</div><div><b>${esc(o.co)}</b> <span class="muted small">${esc(o.sector)}</span><div class="small"><span class="chip ${o.kind==='big'?'y':o.kind==='stable'?'g':o.kind==='short'?'o':''}">${esc(K[o.kind].name)}</span> ${o.years}년</div></div></div><b>${Ms(o.base)}</b></div>
@@ -11936,6 +11965,14 @@ Object.assign(A,{jobApply(tid){const e=SL.applyJob(tid);autosave();toast(e||'지
 
 // ======================= v84 (R068): 장비 — EA 2011 「상점 → 아이템」 + 「관리 → 장비관리」를 한 화면 두 칸으로 =======================
 const EQ_KO={contact:'컨택',power:'파워',eye:'선구안',speed:'주력',stuff:'구위',control:'제구',movement:'변화'};
+/* v207 (R179): 스폰서 단계 — 지역 → 전국 → 대기업(위상 · 해외 구단은 평판) · 다음 단계까지 · 지금 순위로 끝나면 · 반짝 광고 · 장비 후원 */
+function sponLadderCard(ut){const L=SL.sponLadder(ut);const P=SL.presProj(ut);const F=S.sflash&&S.sflash.s===S.season?S.sflash.got:[];const G=S.sgift&&S.sgift.s===S.season?S.sgift:null;const kw=L.pres?'위상':'평판';const X=SL.SPON_FX;
+  return `<div class="card spld">${hd('스폰서 단계',`${kw} ${Math.round(L.v)}`)}<div class="spl3">${L.steps.map((x,i)=>`<div class="${i===L.i?'on':i<L.i?'done':''}"><b>${x.name}</b><small>${x.at?`${kw} ${x.at}+`:'시작'}</small><small>장비 후원 ${X.gift[X.ladder[i][2]]}개</small></div>`).join('')}</div>
+    <div class="spln">${L.next?`<b>${L.next.name}까지 ${kw} ${L.next.gap}</b>${P?` · 지금 ${P.r}위로 끝나면 ${Math.round(P.from)} → ${Math.round(P.to)}${P.ps?'(가을야구 포함)':''}`:''}`:'<b>최고 단계</b>'}</div>
+    <div class="small muted">반짝 광고 ${F.length}번${F.length?` · +${Ms(F.reduce((a,x)=>a+x.amt,0))}`:''} · 6연승 · 전반기 상위 · 가을야구 · 한 번씩${G?` · 개막 장비 후원 ${G.items.length}개`:''}</div></div>`;}
+function moneyRecapHtml(M){if(!M)return '';const pc=[M.div?`순위 배당 · 상금 ${Ms(M.div)}`:'',M.perf?`스폰서 보너스 ${Ms(M.perf)}`:'',M.flash?`반짝 광고 ${M.flashN}번 ${Ms(M.flash)}`:''].filter(Boolean);
+  return `<div class="hkh">성적이 번 돈 ${Ms(M.earned)}</div><div class="rcmo"><div class="small">${pc.join(' · ')||'배당 · 보너스 없음'}</div><div class="small">스폰서 단계 ${M.up?`<b class="ok">${M.from} → ${M.to}</b> · 장비 후원 시즌 ${M.gift}개`:`${M.to}${M.next?` · ${M.next.name}까지 ${M.kw||'위상'} ${M.next.gap}`:''}`}</div>
+    <div class="rcmob"><button class="ghost sm" onclick="UI.closeModal();UI.go('club','fac')">시설 투자 ›</button><button class="ghost sm" onclick="UI.closeModal();UI.go('dev','equip')">장비 ›</button><button class="ghost sm" onclick="UI.closeModal();UI.go('club','spon')">스폰서 ›</button></div></div>`;}
 /* v206 (R178): 장비 그림(픽셀랩 · assets/art/eq_<키>.png) — 없으면 예전 아이콘 */
 function eqIc(k,sz){const x=SL.EQUIP[k];return typeof artHas==='function'&&artHas('eq_'+k)?`<span class="eqi art-eq_${k}" style="--s:${sz||40}px" aria-hidden="true"></span>`:(x?x.ic:'');}
 function eqV(v){return (v>0?'+':v<0?'−':'')+(Math.abs(v)%1?Math.abs(v).toFixed(1):Math.abs(v));}
@@ -12596,6 +12633,7 @@ function recapModal(R){if(!R)return;const ut=SL.userTeam();R.seen=true;const L=S
     b+=`<div class="rc3">${C&&C.grow?`<div onclick="UI.closeModal();UI.openPlayer(${C.grow.p.id})"><small>성장</small><span>${face(C.grow.p,44)}<b>${esc(C.grow.p.name)}</b><i class="${C.grow.d>0?'up':'dn'}">${C.grow.d>0?'+':''}${C.grow.d}</i></span></div>`:'<div><small>성장</small><span class="muted">-</span></div>'}<div><small>평판</small><b>${R.repFrom} → <em class="${R.repTo>=R.repFrom?'up':'dn'}">${R.repTo}</em></b></div>${L&&L.pres?`<div><small>위상</small><b>${Math.round(L.pres.from)} → <em class="${L.pres.to>=L.pres.from?'up':'dn'}">${Math.round(L.pres.to)}</em></b></div>`:''}</div>`;
     {const G=(S.gup||[]).filter(x=>x.s===R.s&&S.players[x.pid]&&S.players[x.pid].teamId===ut.id);if(G.length)b+=`<div class="hkh">등급 오름 ${G.length}명</div><div class="rcgu">${G.slice().sort((a,b)=>SL.gIdx(b.to)-SL.gIdx(a.to)).slice(0,4).map(x=>`<button onclick="UI.closeModal();UI.openPlayer(${x.pid})">${face(S.players[x.pid],32)}<b>${esc(S.players[x.pid].name)}</b><em>${x.from} → ${x.to}</em>${x.hg?pxSvg('sprout',14):''}</button>`).join('')}</div>`;}   /* v205 (R177) */
     {const U=(S.ud||[]).filter(x=>x.s===R.s&&S.players[x.pid]&&S.players[x.pid].teamId===ut.id);if(U.length){const by={};for(const x of U)(by[x.pid]=by[x.pid]||[]).push(x);const L=Object.values(by).sort((a,b)=>b.length-a.length).slice(0,4);b+=`<div class="hkh">언더독 ${U.length}번 <small>장비 효과</small></div><div class="rcgu">${L.map(a=>{const q=S.players[a[0].pid];return `<button onclick="UI.closeModal();UI.openPlayer(${q.id})">${face(q,32)}<b>${esc(q.name)}</b><em>${a.length}번 · ${esc(a[0].k)}</em></button>`;}).join('')}</div>`;}}   /* v206 (R178) */
+    if(R.money)b+=moneyRecapHtml(R.money);   /* v207 (R179): 성적 → 돈 → 재투자 */
     if(R.acts)b+=`<div class="hkh">직접 한 일</div><div class="grkv lines rcacts">${R.acts.slice(0,3).map(x=>`<div class="rline" onclick="UI.closeModal();UI.openPlayer(${x.pid})"><span>${esc(x.name)} · ${esc(x.head)}</span><b>${esc(x.line)}</b></div>`).join('')||'<div class="small muted">없음 · 모두 맡김</div>'}</div>`;   /* v202 (R174): 판단이 성적에 보이게 */
     if(C&&C.need.length)b+=`<div class="rcneed"><b>다음 시즌 보강 필요</b>${C.need.slice(0,2).map(x=>`<button onclick="UI.closeModal();UI.go('market','fa')">${esc(x.ko)}</button>`).join('')}</div>`;
     if(art)b+=`<div class="rcart" style="background-image:url(${art})"></div>`;
@@ -13449,6 +13487,7 @@ function cutScan(){try{const ut=SL.userTeam();if(!ut)return;const R=S.lastRecap;
     if(x&&K.n<3){const q=S.players[x.pid];const P=SL.growPts(q);const f=P[0];if(bigCut('gu-'+q.id+'-'+x.to,{art:'grow',t:`${x.from} → ${x.to}`,top:`${mkYear()} · 등급 오름`,sub:`종합 ${x.ovr}${ok.length>1?` · 그 밖 ${ok.length-1}명`:''}`,pid:q.id,pl:`${q.pos} · ${q.age}세${x.hg?' · 우리가 키운 선수':''}`,line:f&&f.l&&f.l!=='지금'?`${f.l} ${(+f.v).toFixed(1)} → ${(Math.round(SL.calcOvr(q)*10)/10).toFixed(1)}`:'',snd:'levelup'}))K.n++;}}}   /* v205 (R177): 등급 오름 순간 */
   {const U=(S.ud||[]).filter(x=>!x.seen);if(U.length){for(const x of U)x.seen=1;const x=U.find(x=>{const q=S.players[x.pid];return q&&q.teamId===ut.id;});const K=S.udCut&&S.udCut.s===S.season?S.udCut:(S.udCut={s:S.season,n:0});
     if(x&&K.n<SL.EQ_FX.udCut){const q=S.players[x.pid],v=S.players[x.vp];if(bigCut('ud-'+x.s+'-'+q.id,{art:'underdog',t:'언더독',top:`${mkYear()} · 장비 효과`,sub:`${v?esc(v.name):''}(${x.g1} ${Math.round(x.o1)}) 상대 ${x.k}`,pid:q.id,pl:`${q.pos} · ${x.g0} ${Math.round(x.o0)} · 종합 차 ${Math.round(x.o1-x.o0)}`,line:x.it.map(k=>SL.EQUIP[k]?SL.EQUIP[k].name:'').filter(Boolean).join(' · '),snd:'levelup'}))K.n++;}}}   /* v206 (R178): 언더독 한 방 — 시즌 2번 · 같은 선수 시즌 한 번 */
+  if(S.phase==='offseason'&&R&&R.money&&R.money.up)bigCut('sp-'+R.s,{art:'bigsign',t:`${R.money.to} 스폰서`,top:`${mkYear(R.s)} · 스폰서 단계`,sub:`${R.money.from} → ${R.money.to}${R.money.v0!=null?` · ${Math.round(R.money.v0)} → ${Math.round(R.money.v)}`:''}`,line:`장비 후원 시즌 ${R.money.gift}개`});   /* v207 (R179) */
   if(S.phase==='offseason'&&R&&R.ps==='champ')bigCut('ch-'+R.s,{art:'champ',t:`${SL.serKo(ut.league)} 우승`,top:`${mkYear(R.s)} · ${ut.name}`,sub:`${R.w}승 ${R.l}패 · 정규 시즌 ${R.rank}위`});
   const ids=ut.roster.concat(ut.dev||[]);const snap=ui.cutRos;ui.cutRos={t:ut.id,ids:new Set(ids)};if(!snap||snap.t!==ut.id)return;
   const sal=id=>{const p=S.players[id];return p&&p.contract?p.contract.salary||0:0;};
