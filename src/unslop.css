@@ -1662,3 +1662,11 @@ html:root.ea[data-theme="light"] :is(.eqbest em,.stv .eqgrid.inv em){color:#0e7a
 .spln{font-size:13px;margin:0 0 4px}.spln b{font-weight:600}
 .rcmo{display:flex;flex-direction:column;gap:4px;margin:0 0 8px}.rcmob{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
 html:root.ea[data-theme="light"] .spl3>div.on b{color:var(--text)}
+/* v208 (R180): 보석 */
+i.gemt{display:inline-flex;align-items:center;gap:2px;font-style:normal;font-size:11.5px;color:#5fd0ff;border:1px solid rgba(95,208,255,.5);border-radius:6px;padding:0 4px;margin-left:4px;line-height:16px}
+.hgm.gm{color:#5fd0ff}
+html:root.ea[data-theme="light"] i.gemt,html:root.ea[data-theme="light"] .hgm.gm{color:#0b6e99;border-color:#0b6e99}
+i.gemt.hint{border-style:dashed;color:var(--muted)}
+/* v209 (R181): 원석 */
+body:not(.ingame) small.tg.raw{color:#4cc38a!important;border:1px solid rgba(76,195,138,.5)!important}
+html:root.ea[data-theme="light"] body:not(.ingame) small.tg.raw{color:#0e7a55!important;border-color:#0e7a55!important}
