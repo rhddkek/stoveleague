@@ -3540,6 +3540,20 @@ body .skc .sko{display:flex;align-items:center;gap:10px;flex-direction:row}
 .rpmore>summary::-webkit-details-marker{display:none}
 .rpmore>summary::after{content:'▾';font-size:12px;color:var(--muted)}
 .rpmore[open]>summary::after{content:'▴'}
+/* v200 (R172 · 플레이봇 v199 보고서) */
+/* 창 안 아래 단추 줄(.gobar)은 창 아래에 붙음 — 시즌 결산 · 전력 진단 · 경기 준비에서 주 단추가 화면 밖(897~944 / 844)으로 밀리던 것 */
+body:not(.ingame) .modal-bg .modal .gobar.in,body:not(.ingame) .modal-bg .modal .gobar.pmgo{position:sticky;bottom:0;z-index:3;background:var(--bg);margin:12px -16px 0;padding:10px 16px 4px;border-top:1px solid var(--line)}
+/* 할 일 알약은 테두리 — 그 화면의 노란 단추(저장 · 수락 · 협상)와 겹쳐 노랑 둘이던 것 */
+html:root body .chainpill{background:var(--bg,#15171c);color:#f2c14e;border:1.5px solid #f2c14e}
+:root.ea[data-theme="light"] body .chainpill{background:#fff;color:#1b2a4a;border-color:#1b2a4a}
+/* 고른 칸은 채우지 않음(v197 규칙) — 지명 뒤 훈련 고르기 · 스카우트 수준 */
+html:root:is(.ea,html):is([data-theme],html) body:not(.ingame) .dsf button.on,html:root:is(.ea,html):is([data-theme],html) body:not(.ingame) .sclv button.on{background:transparent!important;color:var(--acc,#f2c14e)!important;border:1.5px solid var(--acc,#f2c14e)!important}
+:root.ea[data-theme="light"] body:not(.ingame) .dsf button.on,:root.ea[data-theme="light"] body:not(.ingame) .sclv button.on{color:#1b2a4a!important;border-color:#1b2a4a!important}
+/* 실제 10px 아래 글자 — 겨울 감독실 득실 순위 「(6위)」 · 경기 화면 MY 표시 */
+body:not(.ingame) .rsa small{font-size:12px}
+.myt{font-size:11px}
+.chk3 small,.phd2 .tm small,.wgrid small{font-size:12px}
+.cmsb .tm em,.tdh em,.luh em,.cch em{font-size:11px}
 
 </style>
 <div id="app"></div>
@@ -3551,7 +3565,7 @@ const ASSETS={"sprites":{"bat":{"src":"data:image/png;base64,iVBORw0KGgoAAAANSUh
 const SL=(function(){
 'use strict';
 const VERSION=6;          // 저장 형식 버전 (바뀌면 migrate 필요)
-const GAME_VER='v199';     // 게임 버전 표시 (테스트 요청서에 적는 번호)
+const GAME_VER='v200';     // 게임 버전 표시 (테스트 요청서에 적는 번호)
 // ---------- 밸런스 상수 (여기서만 수정) ----------
 const BAL={
   // v101 (R084) 돈 규모 현실화: 내부 금액 1 = 5만원(WON). 화면은 money()·Ms()가 ×WON 해서 보여 줌 → 모든 금액이 같은 비율로 커져 경제 균형은 그대로, 예전 저장도 그대로 이어짐.
@@ -5087,7 +5101,7 @@ function openTable(pid,opt){
 function tableOffer(pid,offer){const neg=S.market.negs.find(n=>n.pid===pid);const st0=neg?neg.stage:null;const r=tableOffer0(pid,offer);
   if(neg&&r&&r.ok!==false){S.market.lastOff=S.market.lastOff||{};S.market.lastOff[pid]={s:S.season,ph:S.phase,stage:st0,fee:Math.round(+offer.fee||0),salary:Math.round(+offer.salary||0),years:Math.round(+offer.years||1),bonus:Math.round(+offer.bonus||0),promise:!!offer.promise,raise:offer.raise||0,buy:offer.buy||0};}   // v109 (R091): 다시 열면 마지막 제안에서 시작
   if(neg&&st0==='player'&&r&&(r.neg||r.done||r.ended)){const o={s:S.season,ph:S.phase,w:S.week,d:S.day,salary:offer.salary||0,years:offer.years||1,bonus:offer.bonus||0,promise:!!offer.promise,res:r.done?'수락':r.pending?'보류':r.ended?'결렬':r.ok?'거절':'무효'};if(r.ok!==false){neg.offers=(neg.offers||[]);neg.offers.push(o);if(neg.offers.length>8)neg.offers.shift();}}
-  {const p=P_(pid);if(p&&r){const last=(r.neg&&r.neg.log||[]).filter(l=>l.who!=='me').slice(-1)[0];if(r.done&&r.ok!==false&&p.teamId===S.userTeamId)myResult(pid,true,`${p.name} ${neg&&neg.mode==='renew'?'재계약':'계약'} 완료`,r.msg||'');else if(r.pending)myResult(pid,null,`${p.name} — 결정 대기`,r.msg||'');else if(r.ended&&!r.done)myResult(pid,false,`${p.name} 협상 결렬`,last?last.text:(r.msg||''));}}
+  {const p=P_(pid);if(p&&r){const last=(r.neg&&r.neg.log||[]).filter(l=>l.who!=='me').slice(-1)[0];if(r.done&&r.ok!==false&&p.teamId===S.userTeamId)myResult(pid,true,`${p.name} ${neg&&neg.mode==='renew'?'재계약':'계약'} 완료`,r.msg||'');else if(r.pending)myResult(pid,null,`${p.name} — 결정 대기`,r.msg||'');else if(r.ended&&!r.done)myResult(pid,false,`${p.name} 협상 결렬`,last?`「${last.text}」`:(r.msg||''));   /* v200: 상대 말은 「」로 — 할 일 줄 설명이 문장처럼 보이던 것 */}}
   return r;}
 function tableOffer0(pid,offer){
   const p=P_(pid);const ut=userTeam();const neg=S.market.negs.find(n=>n.pid===pid);if(!neg||!p)return {ok:false,msg:'진행 중인 협상이 없음 · 테이블을 다시 열기'};
@@ -7324,7 +7338,7 @@ function autoRun(){const ut=userTeam();const out=[];if(!ut)return out;
   if(autoOn('draft')&&S.phase==='offseason'){let g=0;while(draftTurn()&&g++<12){const r=draftAutoOne();if(r&&r.pid)out.push(`드래프트 ${P_(r.pid).name} 지명`);else break;}}
   if(autoOn('rook')){for(const q of draftPending()){const k=diagnose(q).rec;const r=draftContract(q.id,true);if(r.ok!==false){if(k)q.focus=k;out.push(`신인 ${q.name} 계약`);}}}
   if(autoOn('coach')&&S.phase==='offseason'){for(const c of expCoaches()){if(c.rating>=BAL.AUTO.coachKeep){const e=renewCoach(c.id,2);if(!e)out.push(`${c.name} 코치 재계약`);}else if(!c.letGo){c.letGo=true;news(`${c.name} 코치(평가 ${c.rating})와는 재계약하지 않기로 함 — 3주차에 떠남`,'contract');out.push(`${c.name} 코치 보냄`);}}}
-  if(autoOn('disp')&&S.dispatch&&S.dispatch.phase==='open'){for(const r of S.dispatch.reqs.slice()){const q=P_(r.pid);if(q&&q.age<=BAL.AUTO.dispAge&&!ut.lineup.includes(q.id)&&!ut.rotation.includes(q.id)){const e=dispatchPlayer(r.pid,r.team);if(!e){out.push(`${q.name} 겨울리그 파견`);continue;}}declineDispatch(r.pid);}}
+  if(autoOn('disp'))out.push(...dispByRule());
   if(autoOn('comp')&&(S.compQ||[]).some(c=>!c.done)){const n=(S.compQ||[]).filter(c=>!c.done).length;compTick();out.push(`FA 보상 ${n}건 처리`);}
   if(autoOn('sd')){const D=sd();if(D&&!D.done){sdAuto();out.push('2차 드래프트 처리');}}
   return out;}
@@ -7338,6 +7352,7 @@ function mustItems(toSeason){const ut=userTeam();const out=[];if(!ut||S.phase!==
   if(!autoOn('rook')&&toSeason&&draftPending().length&&!ack('rook'))out.push({k:'rook',t:`신인 계약 ${draftPending().length}명 — 개막 전 마감`,d:'넘기면 계약하지 않은 신인은 대학에 감'});
   return out;}
 function mustAck(k){S.mustAck=S.mustAck||{};S.mustAck[k]=S.season*100+S.week;if(k==='disp'&&S.dispatch)for(const r of S.dispatch.reqs.slice())declineDispatch(r.pid);if(k==='coach')for(const c of expCoaches())c.letGo=true;if(k==='comp')compTick();if(k==='sd')sdAuto();}
+function dispByRule(){const ut=userTeam();const out=[];if(!ut||!S.dispatch||S.dispatch.phase!=='open')return out;for(const r of S.dispatch.reqs.slice()){const q=P_(r.pid);if(q&&q.age<=BAL.AUTO.dispAge&&!ut.lineup.includes(q.id)&&!ut.rotation.includes(q.id)){const e=dispatchPlayer(r.pid,r.team);if(!e){out.push(`${q.name} 겨울리그 파견`);continue;}}declineDispatch(r.pid);}return out;}   /* v200 (R172): 맡김 규칙 그대로 한 번 — 묶음 창 「기준대로 처리」도 같은 함수 */
 function setAuto(k,on){S.auto=S.auto||{};S.auto[k]=!!on;return autoRun();}
 
 // ---------- v68: 진행 보호 · 결과 설명 · 비용 미리 보기 ----------
@@ -8141,7 +8156,7 @@ function careerRows(p){const rows=preRows(p);
   let ls=null;for(const h of p.hist||[]){if(h&&h.sal!=null)ls=h.sal;if(h&&h.st&&(h.st.g||h.st.pG||h.st.pa||h.st.pOuts))rows.push({s:h.s,team:h.team,tn:h.tn,lg:h.lg,st:h.st,ovr:h.ovr,sal:h.sal!=null?h.sal:ls,w:h.w,age:h.age,t1:!h.w&&(h.lg==='KR1'||!/\d$/.test(h.lg||''))?1:0});}
   return rows;}
 
-return {stoveSteps,campOf,campSet,exhRun,exhSeen,skApply,SKILLS,SK_ROWS,SK_GRADE,SK_MAX,ARMS,ARM_FX,PLT_FX,armOf,skLv,skOf,skG,skillRows,skillInit,skSeasonTick,skCampOpts,skCamp,skCampLeft,skCampAI,POL_KO,polOf,setPol,pltOf,wkGrow,bossInfo,sackPending,seasonRecap,weakCheck,actSync,actTrack,actResults,actKeep,actAdd,ACT_KO,swapSev,fgnSwapCands,negSwap,scFocusTo,scChange,traitsShown,facRows,DSTAR_KO,draftStars,draftLvl,lvLive,buyoutWeek,SCEN,scenMidStep,scenMidFinish,scenInfo,OREQ_KO,oreqInfo,clauseVal,wantPost,wantInfo,wantClear,wantBuild,ddlLeft,TITLES,titleList,titleSet,titleNow,titleCheck,capInfo,capAfter,capLimit,capFloor,capUse,capSettle,minSal,effAttr,perOf,PER_KO,lockerOf,setCaptain,captainCands,setMentor,delMentor,mentorCands,teamTalk,pressAnswer,setPrep,PREP_KO,PREP_FX,lastUG,keyDays,preMatch,squadPlan,teamAgg,unreadN,markRead,keyMoment,tradeMarket,DLG_KO,dlgOn,setDlg,renamePlayer,risers,teamSheet,AIM_KO,addStars,EQUIP,eqBonus,eqState,eqBuy,eqOn,eqOff,eqSweep,scoutTeam,scTeamCost,scTeamReg,jobBoard,applyJob,markPlaced,BAL,VERSION,GAME_VER,setTrainInt:(k)=>{userTeam().trainInt=k;return null;},budget,budgetInfo,budgetShift,budgetCheck,makeBudget,payCommitted,faM,faAskOf,faBest,faScore,faOfferTot,faIsMajor,placePlan,placeApply,knOf,ovrRange,attrRange,SC_REG,scRegOf,scState,scSlots,scoutSend,scoutFocus,scoutRecall,scRec,scoutNotes,osAsk,osWill,osFarmFill,draftClassMake,draftWatchToggle,draftMock,draftUserSlots,draftInterest,UNIT_KO,unitRanks,winterPlan,planCands,unitOf,teamUnits,userSigned,draftAutoWhy,entryCap,inEntry,entryUp,entryDown,entryEnsure,autoEntry,fillEntry,ATTR_KO,FOCUS_BAT,FOCUS_PIT,TRAITS,POS_BAT,BAT_KEYS,PIT_KEYS,NEED_TEMPLATE,
+return {stoveSteps,campOf,campSet,exhRun,exhSeen,skApply,SKILLS,SK_ROWS,SK_GRADE,SK_MAX,ARMS,ARM_FX,PLT_FX,armOf,skLv,skOf,skG,skillRows,skillInit,skSeasonTick,skCampOpts,skCamp,skCampLeft,skCampAI,POL_KO,polOf,setPol,pltOf,wkGrow,bossInfo,sackPending,seasonRecap,weakCheck,actSync,actTrack,actResults,actKeep,actAdd,dispByRule,ACT_KO,swapSev,fgnSwapCands,negSwap,scFocusTo,scChange,traitsShown,facRows,DSTAR_KO,draftStars,draftLvl,lvLive,buyoutWeek,SCEN,scenMidStep,scenMidFinish,scenInfo,OREQ_KO,oreqInfo,clauseVal,wantPost,wantInfo,wantClear,wantBuild,ddlLeft,TITLES,titleList,titleSet,titleNow,titleCheck,capInfo,capAfter,capLimit,capFloor,capUse,capSettle,minSal,effAttr,perOf,PER_KO,lockerOf,setCaptain,captainCands,setMentor,delMentor,mentorCands,teamTalk,pressAnswer,setPrep,PREP_KO,PREP_FX,lastUG,keyDays,preMatch,squadPlan,teamAgg,unreadN,markRead,keyMoment,tradeMarket,DLG_KO,dlgOn,setDlg,renamePlayer,risers,teamSheet,AIM_KO,addStars,EQUIP,eqBonus,eqState,eqBuy,eqOn,eqOff,eqSweep,scoutTeam,scTeamCost,scTeamReg,jobBoard,applyJob,markPlaced,BAL,VERSION,GAME_VER,setTrainInt:(k)=>{userTeam().trainInt=k;return null;},budget,budgetInfo,budgetShift,budgetCheck,makeBudget,payCommitted,faM,faAskOf,faBest,faScore,faOfferTot,faIsMajor,placePlan,placeApply,knOf,ovrRange,attrRange,SC_REG,scRegOf,scState,scSlots,scoutSend,scoutFocus,scoutRecall,scRec,scoutNotes,osAsk,osWill,osFarmFill,draftClassMake,draftWatchToggle,draftMock,draftUserSlots,draftInterest,UNIT_KO,unitRanks,winterPlan,planCands,unitOf,teamUnits,userSigned,draftAutoWhy,entryCap,inEntry,entryUp,entryDown,entryEnsure,autoEntry,fillEntry,ATTR_KO,FOCUS_BAT,FOCUS_PIT,TRAITS,POS_BAT,BAT_KEYS,PIT_KEYS,NEED_TEMPLATE,
   newGame,state,setState,load,serialize,validateSave,
   startDay,endUserGame,finishDay,playDayAuto,stepPitch,stepPA,stepHalf,stepGame,finalizeGame,changePitcher,rpRoleOf,setRpRole,RP_ROLE_KO,pinchHit,availableBullpen,bench,curBatter,curPitcher,
   standings,rankOf,userTeam,userGameToday,payroll,ticketIncome,isUserGame,
@@ -9454,7 +9469,7 @@ function renderDev0(embed){
     h+=`<div class="card">${hd(pxIcon('scout',22)+' 스카우트 파견',`스카우트 조직 Lv.${ut.fac.scout}`)}<div style="margin-bottom:6px"><button class="sm ghost" onclick="UI.go('market','fgn')">해외 스카우트 ›</button></div><div class="subtabs">${kinds.map(k=>`<button class="${ui.scoutKind===k[0]?'on':''}" onclick="UI.set('scoutKind','${k[0]}')">${k[1]}</button>`).join('')}</div>
     ${fold('scout','검색 조건',[f.pos!=='ALL',f.grade!=='ALL',f.minPot&&f.minPot!=='ALL',f.league&&f.league!=='ALL',f.maxAge,f.maxValue].filter(Boolean).length,`<div class="row wrap"><select aria-label="포지션" onchange="UI.setScoutF('pos',this.value)"><option value="ALL">포지션 전체</option><option value="B" ${f.pos==='B'?'selected':''}>야수</option><option value="P" ${f.pos==='P'?'selected':''}>투수</option>${SL.POS_BAT.concat(['SP','RP']).map(p=>`<option ${f.pos===p?'selected':''}>${p}</option>`).join('')}</select><select aria-label="등급" onchange="UI.setScoutF('grade',this.value)"><option value="ALL">현재 등급: 전체</option>${['SSS','SS','S','A','B','C','D'].map(g=>`<option ${f.grade===g?'selected':''}>${g}</option>`).join('')}</select><select aria-label="잠재력" onchange="UI.setScoutF('minPot',this.value)"><option value="ALL">잠재력: 전체</option>${['S','A','B','C'].map(g=>`<option value="${g}" ${f.minPot===g?'selected':''}>잠재 ${g} 이상</option>`).join('')}</select>${ui.scoutKind==='overseas'?`<select aria-label="리그" onchange="UI.setScoutF('league',this.value)"><option value="ALL">해외 전체</option>${Object.entries(SL.BAL.LEAGUES).map(([k,L])=>`<option value="${k}" ${f.league===k?'selected':''}>${L.name}</option>`).join('')}</select>`:''}<input aria-label="나이 상한" type="number" placeholder="나이 상한" style="width:110px" value="${f.maxAge}" onchange="UI.setScoutF('maxAge',this.value)"><input aria-label="가치 상한" type="number" placeholder="가치 상한(만원)" style="width:150px" value="${f.maxValue||''}" onchange="UI.setScoutF('maxValue',this.value)"></div>`)}
     <div class="muted small" style="margin:8px 0"><span title="높을수록 후보가 많고 평가가 정확함">조사 수준 ⓘ</span> · 하루 2회</div>
-    <div class="btns" style="grid-template-columns:1fr 1fr 1fr">${[0,1,2].map(l=>`<button class="${ui.scoutLvl===l?'primary':''}" onclick="UI.set('scoutLvl',${l})">${['기본','집중','정밀'][l]}<br><span class="small" style="font-weight:400">${Ms(SL.BAL.SCOUT_COST[l])} · ${SL.BAL.SCOUT_N[l]}명</span></button>`).join('')}</div><div style="height:8px"></div><button class="go big" onclick="UI.scout()">조사 시작 · ${Ms(SL.BAL.SCOUT_COST[ui.scoutLvl||0])}</button></div>`;
+    <div class="btns sclv" style="grid-template-columns:1fr 1fr 1fr">${[0,1,2].map(l=>`<button class="${(ui.scoutLvl||0)===l?'on':''}" onclick="UI.set('scoutLvl',${l})">${['기본','집중','정밀'][l]}<br><span class="small" style="font-weight:400">${Ms(SL.BAL.SCOUT_COST[l])} · ${SL.BAL.SCOUT_N[l]}명</span></button>`).join('')}</div><div style="height:8px"></div><button class="go big" onclick="UI.scout()">조사 시작 · ${Ms(SL.BAL.SCOUT_COST[ui.scoutLvl||0])}</button></div>`;
     const r=S.market.scoutResults;
     if(r){const ps=r.ids.map(id=>S.players[id]).filter(Boolean);h+=`<div class="card">${hd('보고서',{youth:'지역 유망주',fa:'FA',domestic:'타 구단',overseas:'해외'}[r.kind])}${ps.map(p=>prow(p,`${p.teamId!=null?esc(teamName(p.teamId))+' · ':''}가치 ${Ms(SL.calcValue(p))} · 신뢰도 ${SL.confText(p.scout.conf)}`)).join('')||'<div class="muted">모두 계약</div>'}</div>`;}
   }else{
@@ -11170,7 +11185,12 @@ function endorseHtml(id){const o=(S.endorseOffers||[]).find(x=>x.id===id);if(!o)
 Object.assign(A,{
   intOk(){return Date.now()-(ui.intT||0)>450;},
   waitView(){modal(waitHtml());},
-  todoGrp(g){const L=decisionItems().filter(x=>x.grp===g);if(!L.length){closeModal();render();return;}modal(`<h3>${esc(TD_GRP[g][1])} ${L.length}</h3><div class="mkcard todo" style="padding:0;margin:0">${L.map(x=>todoRow(Object.assign({},x,{on:'UI.closeModal();'+x.on}))).join('')}</div><div class="btns" style="margin-top:10px"><button class="ghost" onclick="UI.closeModal()">닫기</button></div>`);},   /* v153 (R124): 큰 노란 단추가 「닫기」이던 것 — 할 일(파견 · 수락)이 노랑, 닫기는 테두리 */
+  todoGrp(g){const L=decisionItems().filter(x=>x.grp===g);if(!L.length){closeModal();render();if(ui.chain)A.taskNext();return;}
+    /* v200 (R172 · 플레이봇): 하나씩 처리로 열었으면 아래 「나중에」 = 이 묶음 건너뛰고 다음 일(닫으면 같은 묶음으로 되돌아오던 고리) · 파견은 맡김 기준대로 한 번에 처리하는 노란 단추 */
+    const later=ui.chain?`<button class="ghost" onclick="UI.closeModal();UI.taskSkip()">나중에</button>`:`<button class="ghost" onclick="UI.closeModal()">닫기</button>`;
+    const def=g==='disp'&&S.dispatch&&S.dispatch.phase==='open'?`<button class="primary sb2" onclick="UI.dispRule()"><b>기준대로 처리</b><small>${SL.BAL.AUTO.dispAge}세 이하 비주전 파견 · 나머지 동계훈련</small></button>`:'';
+    modal(`<h3>${esc(TD_GRP[g][1])} ${L.length}</h3><div class="mkcard todo" style="padding:0;margin:0">${L.map(x=>todoRow(Object.assign({},x,{on:'UI.closeModal();'+x.on}))).join('')}</div><div class="shbar ${def?'n2':'n1'}">${later}${def}</div>`);},
+  dispRule(){const out=SL.dispByRule();autosave();closeModal();toast(out.length?out.slice(0,2).join(' · ')+(out.length>2?` 외 ${out.length-2}`:''):'파견 요청 정리 · 모두 동계훈련',2400);render();if(ui.chain)setTimeout(()=>A.taskNext(),60);},   /* v153 (R124): 큰 노란 단추가 「닫기」이던 것 — 할 일(파견 · 수락)이 노랑, 닫기는 테두리 */
   diagView(){modal(`${strengthCard()}${teamKpiCard()}<div class="btns" style="margin-top:8px"><button class="ghost" onclick="UI.closeModal();UI.go('home','plan')">겨울 계획 전체</button><button class="primary" onclick="UI.closeModal()">닫기</button></div>`);},
   dsignView(pid){const h=dsignHtml(pid);if(h)modal(h);},
   dsFocus(pid,k){ui.dsF=ui.dsF||{};ui.dsF[pid]=k;modal(dsignHtml(pid));},
@@ -12623,7 +12643,7 @@ function diagHtml2(){const ut=SL.userTeam();const R=SL.unitRanks()[ut.id];const 
   const recs=ord.map(k=>[k,pick(k)]).filter(x=>x[1]);
   h+=`<div class="dg1"><div class="t"><span>보강 추천 후보</span><small>필요 포지션 기준 추천</small></div>${recs.map(([k,p])=>{const F=SL.faM?SL.faM(p.id):null;return `<div class="r c">${face(p,52)}<div class="x"><i class="ok">${esc(K[k])}</i> <b>${esc(p.name)}</b><small>${F?`예상연봉 ${Ms(F.ask.sal)}`:`요구 ${Ms(SL.playerDemand(p,ut))}`} · ${p.age}세</small></div><div class="ev"><small>평점</small><b>${ovrT(p)}</b></div><button onclick="UI.closeModal();UI.openPlayer(${p.id})">후보 보기 ›</button></div>`;}).join('')||'<div class="pinfo" style="margin:0 0 8px">시장에 그 자리 선수가 없음</div>'}</div>`;
   h+=`<details class="fbox wmore"><summary>전력 자세히 (부문별 순위 · 팀 지표)</summary>${strengthCard()}${teamKpiCard()}</details>`;
-  h+=`<div class="gobar lugo in grgo"><button class="ghost" onclick="UI.closeModal();UI.go('home','plan')">보강 계획 수정</button><button class="primary" onclick="UI.closeModal();UI.go('market','fa')">보강 진행</button></div>`;
+  const r1=recs[0];h+=`<div class="gobar lugo in grgo"><button class="ghost" onclick="UI.closeModal();UI.go('home','plan')">보강 계획 수정</button><button class="primary" onclick="${r1?`UI.closeModal();UI.openPlayer(${r1[1].id})`:goFa(ord[0])}">${r1?`보강 진행 · ${esc(r1[1].name)}`:'보강 진행'}</button></div>`;   /* v200 (R172): 빈 FA 목록으로 보내던 것 — 1순위 후보 카드로 바로 */
   return h;}
 A.diagView=function(){modal(diagHtml2());};
 
@@ -12700,7 +12720,7 @@ function clubFeeView(v,p,neg,fromT){const ut=SL.userTeam();const f=ui.form;const
   const ri=neg.lastFee!=null?log.map(l=>l.who).lastIndexOf('me'):-1;const rep=ri>=0?log.slice(ri+1).filter(l=>l.who!=='me'&&l.who!=='sys').pop():null;const old=ri>=0?log.slice(0,ri):log;
   if(rep){const gap=neg.ask-neg.lastFee;h=h.replace('<div class="cf2">',`<div class="cfnow"><div class="h"><b class="bad">거절 · ${neg.os?'이적 합의금':'이적료'} 부족</b><small>제안 ${neg.maxRounds-neg.rounds}회 남음</small></div><div class="q">“${esc(rep.text)}”</div><div class="v">내 제안 <b>${Ms(neg.lastFee)}</b> → 요구 <b class="o">${Ms(neg.ask)}</b> <small>(${Ms(gap)} 부족)</small></div><div class="bt"><button class="primary" onclick="UI.cfAsk()">요구대로 ${Ms(neg.ask)}</button><button class="ghost" onclick="UI.cfEdit()">수정</button><button class="ghost" onclick="UI.leaveTable()">중단</button></div></div><div class="cf2">`);}
   if(old.length)h+=`<details class="fbox cflog" ${rep||old.length>1?'':'open'}><summary>협상 기록 ${old.length}</summary><div class="chat" id="chat">${bubbles(old,{player:p.name,agent:p.name,club:fromT?fromT.name:'구단'})}</div></details>`;
-  h+=`<div class="cfgo"><button class="primary big" onclick="UI.tableSubmit()">${rep?'수정한 금액으로 제안':'이적료 제안'}</button><button class="ghost big" onclick="UI.leaveTable()">${SL.negActed(neg)?'취소 (협상 중단)':'닫기 (조건만 보기)'}</button></div></div></div>`;return h;}
+  h+=`<div class="cfgo"><button class="${rep?'ghost':'primary'} big" onclick="UI.tableSubmit()">${rep?'수정한 금액으로 제안':'이적료 제안'}</button><button class="ghost big" onclick="UI.leaveTable()">${SL.negActed(neg)?'취소 (협상 중단)':'닫기 (조건만 보기)'}</button></div></div></div>`;return h;}
 Object.assign(A,{cfAsk(){const v=ui.view;const neg=v&&S.market.negs.find(n=>n.pid===v.pid);if(!neg)return;ui.form.fee=neg.ask;const i=document.querySelector('#tf_fee');if(i)i.remove();A.tableSubmit();},
   cfEdit(){const e=document.querySelector('.cf2');if(e){e.scrollIntoView({behavior:'smooth',block:'center'});e.classList.add('flash');setTimeout(()=>e.classList.remove('flash'),900);}},
   fgPick(pid){if(ui.fgSel===pid){A.scoutReport(pid);return;}ui.fgSel=pid;ui.keepScroll=true;render();},
@@ -13455,6 +13475,8 @@ window.ui_retNeg=function(){const r=ui.retNeg&&ui.retNeg.pid;ui.retNeg=null;retu
 {const ml0=mlistHtml;mlistHtml=function(ut){return retNegBar()+ml0(ut);};}
 /* v198 (R170): 검사용 — 화면 함수(같은 값을 화면이 씀) */
 A.chk198={stopLeft:x=>stopLeft(x),wAutoTxt:x=>wAutoTxt(x),skipSummary:()=>skipSummary(),tryPlan:x=>tryPlan(x)};
+/* v200 (R172): 검사용 — 하나씩 처리 목록 · 묶음 이름 */
+A.chk200={chainItems:()=>chainItems(),skip:()=>(ui.chainSkip||[]).slice(),grpOf:x=>((x.on||'').match(/todoGrp\('(\w+)'\)/)||[])[1]||x.grp};
 
 return A;
 })();

@@ -1598,3 +1598,17 @@ body .skc .sko{display:flex;align-items:center;gap:10px;flex-direction:row}
 .rpmore>summary::-webkit-details-marker{display:none}
 .rpmore>summary::after{content:'▾';font-size:12px;color:var(--muted)}
 .rpmore[open]>summary::after{content:'▴'}
+/* v200 (R172 · 플레이봇 v199 보고서) */
+/* 창 안 아래 단추 줄(.gobar)은 창 아래에 붙음 — 시즌 결산 · 전력 진단 · 경기 준비에서 주 단추가 화면 밖(897~944 / 844)으로 밀리던 것 */
+body:not(.ingame) .modal-bg .modal .gobar.in,body:not(.ingame) .modal-bg .modal .gobar.pmgo{position:sticky;bottom:0;z-index:3;background:var(--bg);margin:12px -16px 0;padding:10px 16px 4px;border-top:1px solid var(--line)}
+/* 할 일 알약은 테두리 — 그 화면의 노란 단추(저장 · 수락 · 협상)와 겹쳐 노랑 둘이던 것 */
+html:root body .chainpill{background:var(--bg,#15171c);color:#f2c14e;border:1.5px solid #f2c14e}
+:root.ea[data-theme="light"] body .chainpill{background:#fff;color:#1b2a4a;border-color:#1b2a4a}
+/* 고른 칸은 채우지 않음(v197 규칙) — 지명 뒤 훈련 고르기 · 스카우트 수준 */
+html:root:is(.ea,html):is([data-theme],html) body:not(.ingame) .dsf button.on,html:root:is(.ea,html):is([data-theme],html) body:not(.ingame) .sclv button.on{background:transparent!important;color:var(--acc,#f2c14e)!important;border:1.5px solid var(--acc,#f2c14e)!important}
+:root.ea[data-theme="light"] body:not(.ingame) .dsf button.on,:root.ea[data-theme="light"] body:not(.ingame) .sclv button.on{color:#1b2a4a!important;border-color:#1b2a4a!important}
+/* 실제 10px 아래 글자 — 겨울 감독실 득실 순위 「(6위)」 · 경기 화면 MY 표시 */
+body:not(.ingame) .rsa small{font-size:12px}
+.myt{font-size:11px}
+.chk3 small,.phd2 .tm small,.wgrid small{font-size:12px}
+.cmsb .tm em,.tdh em,.luh em,.cch em{font-size:11px}

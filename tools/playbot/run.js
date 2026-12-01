@@ -8,7 +8,7 @@ const ver=(fs.readFileSync(path.join(ROOT,'src/core_a.js'),'utf8').match(/GAME_V
 const dirs=PERS.map(p=>path.join(ROOT,'out/playbot',`${ver}_${LG}_${p}`));
 const t0=Date.now();
 Promise.all(PERS.map((p,i)=>new Promise(res=>{fs.rmSync(dirs[i],{recursive:true,force:true});
-  const a=[path.join(__dirname,'bot.js'),'--lg',LG,'--persona',p,'--seasons',SEASONS,'--team',TEAM,'--seed',SEED,'--out',dirs[i]];if(FF)a.push('--ff',FF);
+  const a=[path.join(__dirname,'bot.js'),'--lg',LG,'--persona',p,'--seasons',SEASONS,'--team',TEAM,'--seed',SEED,'--out',dirs[i]];if(FF)a.push('--ff',FF);a.push('--shots',A('shots','key'));
   const c=spawn(process.execPath,a,{cwd:ROOT});let out='';c.stdout.on('data',d=>out+=d);c.stderr.on('data',d=>out+=d);
   c.on('close',code=>{console.log(`  ${p}: ${(out.match(/끝 ·[^\n]*/)||[out.trim().split('\n').pop()])[0]}`);res(code);});}))).then(()=>{
   const md=path.join(ROOT,'review/플레이봇',`${ver}_${LG}.md`),html=path.join(ROOT,'out/playbot',`${ver}_${LG}.html`);

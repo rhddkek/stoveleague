@@ -20,3 +20,8 @@
 !/.nojekyll
 !/stoveleague_artifact.html
 .notch_test.html
+
+# 평가봇 정의만(하네스 파일은 제외)
+!/.claude/
+/.claude/*
+!/.claude/agents/

@@ -812,7 +812,12 @@ function endorseHtml(id){const o=(S.endorseOffers||[]).find(x=>x.id===id);if(!o)
 Object.assign(A,{
   intOk(){return Date.now()-(ui.intT||0)>450;},
   waitView(){modal(waitHtml());},
-  todoGrp(g){const L=decisionItems().filter(x=>x.grp===g);if(!L.length){closeModal();render();return;}modal(`<h3>${esc(TD_GRP[g][1])} ${L.length}</h3><div class="mkcard todo" style="padding:0;margin:0">${L.map(x=>todoRow(Object.assign({},x,{on:'UI.closeModal();'+x.on}))).join('')}</div><div class="btns" style="margin-top:10px"><button class="ghost" onclick="UI.closeModal()">닫기</button></div>`);},   /* v153 (R124): 큰 노란 단추가 「닫기」이던 것 — 할 일(파견 · 수락)이 노랑, 닫기는 테두리 */
+  todoGrp(g){const L=decisionItems().filter(x=>x.grp===g);if(!L.length){closeModal();render();if(ui.chain)A.taskNext();return;}
+    /* v200 (R172 · 플레이봇): 하나씩 처리로 열었으면 아래 「나중에」 = 이 묶음 건너뛰고 다음 일(닫으면 같은 묶음으로 되돌아오던 고리) · 파견은 맡김 기준대로 한 번에 처리하는 노란 단추 */
+    const later=ui.chain?`<button class="ghost" onclick="UI.closeModal();UI.taskSkip()">나중에</button>`:`<button class="ghost" onclick="UI.closeModal()">닫기</button>`;
+    const def=g==='disp'&&S.dispatch&&S.dispatch.phase==='open'?`<button class="primary sb2" onclick="UI.dispRule()"><b>기준대로 처리</b><small>${SL.BAL.AUTO.dispAge}세 이하 비주전 파견 · 나머지 동계훈련</small></button>`:'';
+    modal(`<h3>${esc(TD_GRP[g][1])} ${L.length}</h3><div class="mkcard todo" style="padding:0;margin:0">${L.map(x=>todoRow(Object.assign({},x,{on:'UI.closeModal();'+x.on}))).join('')}</div><div class="shbar ${def?'n2':'n1'}">${later}${def}</div>`);},
+  dispRule(){const out=SL.dispByRule();autosave();closeModal();toast(out.length?out.slice(0,2).join(' · ')+(out.length>2?` 외 ${out.length-2}`:''):'파견 요청 정리 · 모두 동계훈련',2400);render();if(ui.chain)setTimeout(()=>A.taskNext(),60);},   /* v153 (R124): 큰 노란 단추가 「닫기」이던 것 — 할 일(파견 · 수락)이 노랑, 닫기는 테두리 */
   diagView(){modal(`${strengthCard()}${teamKpiCard()}<div class="btns" style="margin-top:8px"><button class="ghost" onclick="UI.closeModal();UI.go('home','plan')">겨울 계획 전체</button><button class="primary" onclick="UI.closeModal()">닫기</button></div>`);},
   dsignView(pid){const h=dsignHtml(pid);if(h)modal(h);},
   dsFocus(pid,k){ui.dsF=ui.dsF||{};ui.dsF[pid]=k;modal(dsignHtml(pid));},
@@ -2265,7 +2270,7 @@ function diagHtml2(){const ut=SL.userTeam();const R=SL.unitRanks()[ut.id];const 
   const recs=ord.map(k=>[k,pick(k)]).filter(x=>x[1]);
   h+=`<div class="dg1"><div class="t"><span>보강 추천 후보</span><small>필요 포지션 기준 추천</small></div>${recs.map(([k,p])=>{const F=SL.faM?SL.faM(p.id):null;return `<div class="r c">${face(p,52)}<div class="x"><i class="ok">${esc(K[k])}</i> <b>${esc(p.name)}</b><small>${F?`예상연봉 ${Ms(F.ask.sal)}`:`요구 ${Ms(SL.playerDemand(p,ut))}`} · ${p.age}세</small></div><div class="ev"><small>평점</small><b>${ovrT(p)}</b></div><button onclick="UI.closeModal();UI.openPlayer(${p.id})">후보 보기 ›</button></div>`;}).join('')||'<div class="pinfo" style="margin:0 0 8px">시장에 그 자리 선수가 없음</div>'}</div>`;
   h+=`<details class="fbox wmore"><summary>전력 자세히 (부문별 순위 · 팀 지표)</summary>${strengthCard()}${teamKpiCard()}</details>`;
-  h+=`<div class="gobar lugo in grgo"><button class="ghost" onclick="UI.closeModal();UI.go('home','plan')">보강 계획 수정</button><button class="primary" onclick="UI.closeModal();UI.go('market','fa')">보강 진행</button></div>`;
+  const r1=recs[0];h+=`<div class="gobar lugo in grgo"><button class="ghost" onclick="UI.closeModal();UI.go('home','plan')">보강 계획 수정</button><button class="primary" onclick="${r1?`UI.closeModal();UI.openPlayer(${r1[1].id})`:goFa(ord[0])}">${r1?`보강 진행 · ${esc(r1[1].name)}`:'보강 진행'}</button></div>`;   /* v200 (R172): 빈 FA 목록으로 보내던 것 — 1순위 후보 카드로 바로 */
   return h;}
 A.diagView=function(){modal(diagHtml2());};
 
@@ -2342,7 +2347,7 @@ function clubFeeView(v,p,neg,fromT){const ut=SL.userTeam();const f=ui.form;const
   const ri=neg.lastFee!=null?log.map(l=>l.who).lastIndexOf('me'):-1;const rep=ri>=0?log.slice(ri+1).filter(l=>l.who!=='me'&&l.who!=='sys').pop():null;const old=ri>=0?log.slice(0,ri):log;
   if(rep){const gap=neg.ask-neg.lastFee;h=h.replace('<div class="cf2">',`<div class="cfnow"><div class="h"><b class="bad">거절 · ${neg.os?'이적 합의금':'이적료'} 부족</b><small>제안 ${neg.maxRounds-neg.rounds}회 남음</small></div><div class="q">“${esc(rep.text)}”</div><div class="v">내 제안 <b>${Ms(neg.lastFee)}</b> → 요구 <b class="o">${Ms(neg.ask)}</b> <small>(${Ms(gap)} 부족)</small></div><div class="bt"><button class="primary" onclick="UI.cfAsk()">요구대로 ${Ms(neg.ask)}</button><button class="ghost" onclick="UI.cfEdit()">수정</button><button class="ghost" onclick="UI.leaveTable()">중단</button></div></div><div class="cf2">`);}
   if(old.length)h+=`<details class="fbox cflog" ${rep||old.length>1?'':'open'}><summary>협상 기록 ${old.length}</summary><div class="chat" id="chat">${bubbles(old,{player:p.name,agent:p.name,club:fromT?fromT.name:'구단'})}</div></details>`;
-  h+=`<div class="cfgo"><button class="primary big" onclick="UI.tableSubmit()">${rep?'수정한 금액으로 제안':'이적료 제안'}</button><button class="ghost big" onclick="UI.leaveTable()">${SL.negActed(neg)?'취소 (협상 중단)':'닫기 (조건만 보기)'}</button></div></div></div>`;return h;}
+  h+=`<div class="cfgo"><button class="${rep?'ghost':'primary'} big" onclick="UI.tableSubmit()">${rep?'수정한 금액으로 제안':'이적료 제안'}</button><button class="ghost big" onclick="UI.leaveTable()">${SL.negActed(neg)?'취소 (협상 중단)':'닫기 (조건만 보기)'}</button></div></div></div>`;return h;}
 Object.assign(A,{cfAsk(){const v=ui.view;const neg=v&&S.market.negs.find(n=>n.pid===v.pid);if(!neg)return;ui.form.fee=neg.ask;const i=document.querySelector('#tf_fee');if(i)i.remove();A.tableSubmit();},
   cfEdit(){const e=document.querySelector('.cf2');if(e){e.scrollIntoView({behavior:'smooth',block:'center'});e.classList.add('flash');setTimeout(()=>e.classList.remove('flash'),900);}},
   fgPick(pid){if(ui.fgSel===pid){A.scoutReport(pid);return;}ui.fgSel=pid;ui.keepScroll=true;render();},
@@ -3097,3 +3102,5 @@ window.ui_retNeg=function(){const r=ui.retNeg&&ui.retNeg.pid;ui.retNeg=null;retu
 {const ml0=mlistHtml;mlistHtml=function(ut){return retNegBar()+ml0(ut);};}
 /* v198 (R170): 검사용 — 화면 함수(같은 값을 화면이 씀) */
 A.chk198={stopLeft:x=>stopLeft(x),wAutoTxt:x=>wAutoTxt(x),skipSummary:()=>skipSummary(),tryPlan:x=>tryPlan(x)};
+/* v200 (R172): 검사용 — 하나씩 처리 목록 · 묶음 이름 */
+A.chk200={chainItems:()=>chainItems(),skip:()=>(ui.chainSkip||[]).slice(),grpOf:x=>((x.on||'').match(/todoGrp\('(\w+)'\)/)||[])[1]||x.grp};

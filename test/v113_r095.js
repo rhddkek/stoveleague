@@ -39,6 +39,6 @@ const {chromium}=require('playwright');const path=require('path');const fs=requi
   // 6. 겨울 「선택 업무」는 개수 없이 (아래 줄이 종류별 개수) · 예전 저장 · 버전
   {const j=fs.readFileSync(path.resolve(__dirname,'v29_save.json'),'utf8');const r=await p.evaluate(s=>{SL.newGame(4096,9,{arch:true,games:36,league:'KR'});const S=SL.state();S.tutorialDone=true;UI.closeModal();SL.testCmd('endSeason');UI.closeModal();UI.setTab('home');const t=document.querySelector('.content').innerText;
       SL.load(s);UI.setTab('home');UI.closeModal();return {sel:(t.match(/선택 업무[^\n]*/)||[''])[0],cnt:/선택 업무 \d+건/.test(t),sub:(t.match(/스폰서 제안 \d+건[^\n]*/)||[''])[0],ver:SL.GAME_VER};},j);
-    r.sel&&!r.cnt&&/^v1\d\d$/.test(r.ver)?ok(`겨울 「${r.sel}」 · 「${r.sub}」 · 예전 저장 정상 · ${r.ver}`):bad('겨울 '+JSON.stringify(r));}
+    r.sel&&!r.cnt&&/^v\d{3}$/.test(r.ver)?ok(`겨울 「${r.sel}」 · 「${r.sub}」 · 예전 저장 정상 · ${r.ver}`):bad('겨울 '+JSON.stringify(r));}
   errs.length?bad('페이지 오류 '+errs.slice(0,3).join(' | ')):ok('페이지 오류 없음');
   await b.close();console.log(fails?`v113 검사 실패 ${fails}건`:'v113 검사 통과');process.exit(fails?1:0);})().catch(e=>{console.log('FAIL',e.message);process.exit(1);});

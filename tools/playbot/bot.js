@@ -12,6 +12,9 @@ const FILE='file://'+path.resolve(__dirname,'../../stoveleague.html');
 const BAD_ACT=/방출|보내기|해지|삭제|포기|은퇴|해임|사퇴|초기화|새 게임|불러오기|닫기 전|저장 지우기/;
 const log={lg:LG,persona:PER,seed:SEED,w:W,h:H,start:new Date().toISOString(),ver:null,steps:[],issues:[],seasons:[],chains:[],errs:[],screens:[]};
 const seenIssue=new Set();let shotN=0;
+// 주요 장면 사진(평가봇 자료): 처음 보는 화면마다 한 장 — 이름 · 숫자는 지우고 화면 종류로 묶음
+const KEYS=A('shots','key')==='key';const seenKey=new Set();let keyN=0;log.keys=[];
+const keyShot=async(s,tag)=>{if(!KEYS||keyN>=90)return;const k=(tag||where(s)).replace(/창:[^ ]+ (RP|SP|C|1B|2B|3B|SS|LF|CF|RF|DH) \d+세.*/,'창:선수').replace(/\d[\d.,]*/g,'#').replace(/[가-힣]{2,4} (협상|재계약|협상 결렬)/,'○○ $1').slice(0,30)+'|'+(s.phase==='season'?(s.post?'가을':'시즌'):'겨울');if(seenKey.has(k))return;seenKey.add(k);const f=`shots/k${String(++keyN).padStart(2,'0')}.jpg`;try{await p.screenshot({path:path.join(OUT,f),type:'jpeg',quality:60});log.keys.push({f,at:tag||where(s),ph:s.phase,post:s.post,s:s.season,day:s.day,wk:s.week,mt:s.mt});}catch(e){}};
 (async()=>{
 const b=await chromium.launch();const ctx=await b.newContext(W<700?{viewport:{width:W,height:H},isMobile:true,hasTouch:true}:{viewport:{width:W,height:H}});const p=await ctx.newPage();
 p.on('pageerror',e=>log.errs.push({step:log.steps.length,msg:e.message.slice(0,240)}));
@@ -34,7 +37,7 @@ const look=()=>p.evaluate(()=>{
   const yEl=[...broot.querySelectorAll('[data-pb]')].filter(e=>yellowBg(e)&&!e.closest('#tourtip,.tut')&&e.textContent.trim().length>1);const rs=yEl.map(e=>e.getBoundingClientRect()).sort((a,b)=>a.top-b.top||a.left-b.left);let grpN=0,pr=null;for(const r of rs){if(!pr||Math.abs((r.top+r.bottom)/2-(pr.top+pr.bottom)/2)>8||r.left-pr.right>16)grpN++;pr=r;}if(grpN>1)iss.push({k:'노랑 여러 개',d:yEl.map(e=>e.textContent.replace(/\s+/g,' ').trim().slice(0,14)).join(' │ ')});
   const sc=document.scrollingElement;if(sc.scrollWidth>vw+2)iss.push({k:'가로 넘침',d:`화면 폭 ${vw} · 내용 ${sc.scrollWidth}`});
   // 문장(대사 · 「」 · "" 인용 · 협상 말풍선 · 중계 기록 제외)
-  const sents=[];const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=tw.nextNode()){const pe=n.parentElement;if(!pe||!v(pe)||pe.closest('script,style,.chat,.bub,.cquote,q,.cmlog,.plog,.newsl,.nwi'))continue;let t=n.textContent.replace(/\s+/g,' ').trim();t=t.replace(/「[^」]*」|“[^”]*”|"[^"]*"/g,'');if(t.length<4)continue;
+  const sents=[];const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=tw.nextNode()){const pe=n.parentElement;if(!pe||!v(pe)||pe.closest('script,style,.chat,.bub,.cquote,q,.q,.cmlog,.plog,.newsl,.nwi'))continue;let t=n.textContent.replace(/\s+/g,' ').trim();t=t.replace(/「[^」]*」|“[^”]*”|"[^"]*"/g,'');if(t.length<4)continue;
     if(/[가-힣](습니다|입니다|됩니다|합니다|하세요|세요|해요|에요|예요|까요|하죠|이죠|네요|군요|어요|아요|십시오)[.?!]?$/.test(t))sents.push(t.slice(0,80));}
   if(sents.length)iss.push({k:'문장',d:sents.slice(0,3).join(' │ ')});
   // 작은 글자(실제 그려진 크기 10px 미만)
@@ -88,6 +91,7 @@ const sweepDone=new Set();
 const sweep=async tag=>{if(sweepDone.has(tag))return;sweepDone.add(tag);
   const list=await p.evaluate(()=>{const out=[['home','']];try{for(const sec of UI.allScreens())for(const r of sec.rows)for(const it of r.items)out.push([sec.key,it.k]);}catch(e){}return out;});
   for(const [sec,k] of list){await p.evaluate(([a,b])=>{try{UI.closeModal();UI.go(a,b||undefined);}catch(e){}},[sec,k]);await p.waitForTimeout(140);const q=await look();q.sub=k;q.tab=sec;
+    await keyShot(q,`화면:${sec}/${k||'-'}`);
     log.screens.push({tag,sec,k,iss:q.iss.map(x=>x.k),h:Math.round(q.hist/q.vh*100)/100,yel:q.btns.filter(x=>x.y).length,btn:q.btns.length});for(const x of q.iss)await issue(q,x.k,x.d);}
   // 선수 카드 3개 × 탭
   const ids=await p.evaluate(()=>{const ut=SL.userTeam();return ut.roster.slice(0,2).concat(Object.values(SL.state().players).filter(x=>x.teamId!=null&&x.teamId!==ut.id).slice(0,1).map(x=>x.id));});
@@ -102,6 +106,7 @@ for(let step=0;step<MAX;step++){
   if(s.season>SEASONS)break;
   if(s.rec)cur.rec=s.rec;
   for(const x of s.iss)await issue(s,x.k,x.d);
+  await keyShot(s);
   if(s.toast){const k=s.toast.replace(/\d[\d.,]*/g,'#');cur.toasts=cur.toasts||{};cur.toasts[k]=(cur.toasts[k]||0)+1;}
   const fp=[s.season,s.phase,s.day,s.week,s.modal,s.mt,s.tab,s.sub,s.sig].join('|');
   if(fp===last){if(++same>=6){await issue(s,'막힘',`같은 화면에서 6번 눌러도 그대로 · ${where(s)} · ${s.mtext.slice(0,60)}`);same=0;await p.evaluate(()=>{try{UI.closeModal();}catch(e){}});await home();continue;}}else{last=fp;same=0;}
