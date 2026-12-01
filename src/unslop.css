@@ -1629,3 +1629,16 @@ html:root.ea[data-theme="light"] .sdrec{color:var(--text);border-color:var(--sel
 
 /* v204: 기울임 금지 — em 기본 기울임 끔(겨울 결산 순위 글자 · 평가봇 v203) */
 body em{font-style:normal}
+/* v205 (R177) 크는 게 보이게: 카드 성장 줄 · 새싹 표시 · 결산 등급 오름 */
+.grw{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.gspk{color:var(--muted);flex:none}.gspk .gdot{fill:var(--sel,#f2c94c)}
+.gtx{font-size:13px;font-variant-numeric:tabular-nums}.gtx em{font-style:normal;margin-left:2px}
+.gnext{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);flex-basis:100%}
+.gnext i{display:block;width:72px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.gnext u{display:block;height:100%;background:var(--sel,#f2c94c)}
+.hgm{display:inline-flex;vertical-align:-2px;margin-left:4px;color:var(--ok,#4fd18e)}
+.rcgu{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px}
+.rcgu button{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);text-align:left;min-width:0}
+.rcgu b{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}.rcgu em{font-style:normal;font-size:12px;color:var(--sel,#f2c94c);white-space:nowrap}
+.rpgrow em.gup{font-style:normal;color:var(--sel,#f2c94c)}
+html:root.ea[data-theme="light"] :is(.rcgu em,.rpgrow em.gup){color:var(--text)}
+.pcgw{margin-top:6px}.pcgw .gnext{flex-basis:auto}
