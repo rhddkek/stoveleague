@@ -1606,9 +1606,10 @@ html:root body .chainpill{background:var(--bg,#15171c);color:#f2c14e;border:1.5p
 :root.ea[data-theme="light"] body .chainpill{background:#fff;color:#1b2a4a;border-color:#1b2a4a}
 /* 고른 칸은 채우지 않음(v197 규칙) — 지명 뒤 훈련 고르기 · 스카우트 수준 */
 html:root:is(.ea,html):is([data-theme],html) body:not(.ingame) .dsf button.on,html:root:is(.ea,html):is([data-theme],html) body:not(.ingame) .sclv button.on{background:transparent!important;color:var(--acc,#f2c14e)!important;border:1.5px solid var(--acc,#f2c14e)!important}
-:root.ea[data-theme="light"] body:not(.ingame) .dsf button.on,:root.ea[data-theme="light"] body:not(.ingame) .sclv button.on{color:#1b2a4a!important;border-color:#1b2a4a!important}
+html:root.ea[data-theme="light"] body:not(.ingame) .dsf button.on,html:root.ea[data-theme="light"] body:not(.ingame) .sclv button.on{color:#1b2a4a!important;border-color:#1b2a4a!important}
 /* 실제 10px 아래 글자 — 겨울 감독실 득실 순위 「(6위)」 · 경기 화면 MY 표시 */
 body:not(.ingame) .rsa small{font-size:12px}
 .myt{font-size:11px}
 .chk3 small,.phd2 .tm small,.wgrid small{font-size:12px}
 .cmsb .tm em,.tdh em,.luh em,.cch em{font-size:11px}
+:is(.cmsb .tm,.tdh,.cmint .ph2,.luh,.cmcmp .cch,.cmmvp .mh) em{font-size:11px!important}

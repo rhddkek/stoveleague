@@ -14,7 +14,6 @@ const log={lg:LG,persona:PER,seed:SEED,w:W,h:H,start:new Date().toISOString(),ve
 const seenIssue=new Set();let shotN=0;
 // 주요 장면 사진(평가봇 자료): 처음 보는 화면마다 한 장 — 이름 · 숫자는 지우고 화면 종류로 묶음
 const KEYS=A('shots','key')==='key';const seenKey=new Set();let keyN=0;log.keys=[];
-const keyShot=async(s,tag)=>{if(!KEYS||keyN>=90)return;const k=(tag||where(s)).replace(/창:[^ ]+ (RP|SP|C|1B|2B|3B|SS|LF|CF|RF|DH) \d+세.*/,'창:선수').replace(/\d[\d.,]*/g,'#').replace(/[가-힣]{2,4} (협상|재계약|협상 결렬)/,'○○ $1').slice(0,30)+'|'+(s.phase==='season'?(s.post?'가을':'시즌'):'겨울');if(seenKey.has(k))return;seenKey.add(k);const f=`shots/k${String(++keyN).padStart(2,'0')}.jpg`;try{await p.screenshot({path:path.join(OUT,f),type:'jpeg',quality:60});log.keys.push({f,at:tag||where(s),ph:s.phase,post:s.post,s:s.season,day:s.day,wk:s.week,mt:s.mt});}catch(e){}};
 (async()=>{
 const b=await chromium.launch();const ctx=await b.newContext(W<700?{viewport:{width:W,height:H},isMobile:true,hasTouch:true}:{viewport:{width:W,height:H}});const p=await ctx.newPage();
 p.on('pageerror',e=>log.errs.push({step:log.steps.length,msg:e.message.slice(0,240)}));
@@ -69,6 +68,7 @@ const where=s=>s.live?'경기 화면':s.modal?`창:${s.mt||s.mtext.slice(0,20)}`
 const issue=async(s,k,d)=>{const key=k+'|'+where(s)+'|'+d.replace(/\d[\d.,]*/g,'#').slice(0,60);const first=!seenIssue.has(key);seenIssue.add(key);
   const it=log.issues.find(x=>x.key===key);if(it){it.n++;return;}const o={key,k,at:where(s),d,n:1,step:log.steps.length,s:s.season,ph:s.phase,day:s.day,wk:s.week};log.issues.push(o);
   if(first&&shotN<60){const f=`shots/${String(++shotN).padStart(2,'0')}.jpg`;try{await p.screenshot({path:path.join(OUT,f),type:'jpeg',quality:62});o.shot=f;}catch(e){}}};
+const keyShot=async(s,tag)=>{if(!KEYS||keyN>=90)return;const k=(tag||where(s)).replace(/창:[^ ]+ (RP|SP|C|1B|2B|3B|SS|LF|CF|RF|DH) \d+세.*/,'창:선수').replace(/\d[\d.,]*/g,'#').replace(/[가-힣]{2,4} (협상|재계약|협상 결렬)/,'○○ $1').slice(0,30)+'|'+(s.phase==='season'?(s.post?'가을':'시즌'):'겨울');if(seenKey.has(k))return;seenKey.add(k);const f=`shots/k${String(++keyN).padStart(2,'0')}.jpg`;try{await p.screenshot({path:path.join(OUT,f),type:'jpeg',quality:60});log.keys.push({f,at:tag||where(s),ph:s.phase,post:s.post,s:s.season,day:s.day,wk:s.week,mt:s.mt});}catch(e){}};
 // ---------- 시즌 기록
 let cur=null;const season=s=>{cur={s:s.season,taps:0,cont:0,modals:0,mnames:{},stops:{},autoRuns:0,decisions:0,winterTaps:0,live:0,rec:null,start:log.steps.length};log.seasons.push(cur);};
 const pick=(bs,re,not)=>bs.find(x=>re.test(x.t)&&!(not&&not.test(x.t))&&!BAD_ACT.test(x.t));

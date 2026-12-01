@@ -29,3 +29,12 @@ node tools/playbot/run.js --lg KR --seasons 1
 ## 못 하는 것
 - 재미 · 손맛 판단 — 지루함은 지표로만 봄. 「여기서 멈칫」은 사람(광우 · GPT) 몫
 - 선수 영입 · 트레이드 같은 판단이 필요한 길은 기본 선택만 감
+
+## 평가봇 (독립 평가자)
+만든 쪽과 맥락을 나누지 않는 새 에이전트가 자료만 보고 상세 평가를 씀 — 기준표 `.claude/agents/game-critic.md`.
+```
+node tools/playbot/run.js --lg KR --seasons 1          # 주요 장면 사진(처음 보는 화면마다 한 장) + 규칙 보고서
+node tools/playbot/pack.js --lg KR                     # out/playbot/critic_<버전>/ 사진 모음 + index.md
+for L in KR JP TW US; do node tools/playbot/stats.js --lg $L --seasons 5; done   # 엔진 여러 시즌 통계(리그 수치 · 우리 구단 · 자금)
+```
+→ 새 에이전트에 `game-critic.md`를 읽히고 위 자료 경로를 주면 `review/평가봇/<버전>.md`(점수표 · 다른 게임 비교 · 큰 문제 5 · 다음 3버전)를 씀.
