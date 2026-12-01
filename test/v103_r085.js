@@ -14,7 +14,7 @@ const {chromium}=require('playwright');const path=require('path');const fs=requi
   // 2. 구단 유형 없음: 새 게임에 유형 이름·목표가 없음 · 첫 주 이야기 제목에 「— 노장 중심」 같은 말 없음 · 예전 저장의 유형도 지움
   {const r=await p.evaluate(()=>{const res=[];for(const i of [1,6,9]){SL.newGame(500,i,{arch:true,games:36,league:'KR'});const ut=SL.userTeam();const st=SL.weeklyStory();res.push({arch:ut.arch||null,title:st&&st.title,goal:(SL.state().mgr.cur&&SL.state().mgr.cur.goal||{}).kind||'rank'});}
       const S=SL.state();SL.userTeam().arch='vet';const j=SL.serialize();SL.load(j);return {res,after:SL.userTeam().arch||null};});
-    r.res.every(x=>!x.arch&&!/중심|재정난|인기 구단/.test(x.title||'')&&x.goal==='rank')&&!r.after?ok(`구단 유형 삭제: 새 게임 3구단 유형·유형 목표 없음 · 첫 주 이야기 「${r.res[0].title}」 · 예전 저장의 유형도 지움`):bad('구단 유형 '+JSON.stringify(r));}
+    r.res.every(x=>!x.arch&&!/중심|재정난|인기 구단/.test(x.title||'')&&(x.goal==='rank'||x.goal==='plan'))&&!r.after?ok(`구단 유형 삭제: 새 게임 3구단 유형·유형 목표 없음(약팀은 v209 재건 목표) · 첫 주 이야기 「${r.res[0].title}」 · 예전 저장의 유형도 지움`):bad('구단 유형 '+JSON.stringify(r));}
   await p.evaluate(()=>{SL.newGame(4096,3,{arch:true,games:36,league:'KR'});SL.state().tutorialDone=true;UI.setTab('home');UI.closeModal();UI.autoDays(8);UI.closeModal();});
   // 3. 아래 창: 「닫기」는 맨 위 한 줄(내용 옆에 뜨지 않음) · 결정할 일이 없을 때 두 단추가 반반 · 단추 글자가 세로로 꺾이지 않음
   {const r=await p.evaluate(()=>{UI.setTab('home');UI.sheet('dec');const m=document.querySelector('#modal .modal');const cl=m.querySelector(':scope>.close');const cs=getComputedStyle(cl);const fl=cs.cssFloat;const card=m.querySelector('.card');
