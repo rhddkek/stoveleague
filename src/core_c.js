@@ -196,6 +196,18 @@ function keyMoment(lg){if(!lg||!lg.done)return null;const ut=userTeam();const my
   if(lg.score[0]!==lg.score[1]){let gw=null;for(const e of pa){const d0=(e.sc0[w]-e.sc0[1-w]),d1=(e.sc1[w]-e.sc1[1-w]);if(e.half===w&&d0<=0&&d1>0)gw={e,rev:d0<0};else if(d1<=0)gw=null;}
     if(gw&&!L.some(x=>x.k==='끝내기')){const e=gw.e;L.push({k:gw.rev?'역전 결승타':'결승타',pr:gw.rev?45:30,pid:e.pid,side:w,t:`${e.inn}회${e.half?'말':'초'} ${e.text}`,sc:`${e.sc1[0]} : ${e.sc1[1]}`});}}
   if(!L.length)return null;L.sort((a,b)=>(b.pr+(b.side===my?5:0))-(a.pr+(a.side===my?5:0)));const x=L[0];return Object.assign({ours:x.side===my,team:tn(x.side)},x);}
+/* v206 (R178): 언더독 한 방 — 장비 낀 우리 타자가 종합 10 이상 높은 A급 이상 투수에게 홈런 · 결승타 · 끝내기, 장비 낀 우리 선발이 종합 10 이상 높은 상대 선발을 이기고 6이닝 3자책 이하.
+   그 경기 기록(lg.log · lg.box)에서만 · 한 경기 한 줄 · 난수 없음 */
+function eqUnderGame(lg){if(!lg||!lg.done)return null;const ut=userTeam();const my=lg.home===ut.id?1:0;const km=keyMoment(lg);const L=[];const gap=(o0,o1)=>o1-o0>=EQ_FX.udGap&&o1>=EQ_FX.udMin;
+  for(const e of lg.log){if(e.half!==my||e.pid==null||e.pit==null||!e.sc0)continue;const B=P_(e.pid),P=P_(e.pit);if(!B||!P||B.teamId!==ut.id||!(B.eq&&B.eq.length))continue;
+    const o0=r1(calcOvr(B)),o1=r1(calcOvr(P));if(!gap(o0,o1))continue;
+    if(km&&km.ours&&km.pid===B.id&&/결승타|끝내기/.test(km.k)&&km.t===`${e.inn}회${e.half?'말':'초'} ${e.text}`)L.push({k:km.k,pr:3,B,P,o0,o1});else if(e.type==='hr')L.push({k:'홈런',pr:1,B,P,o0,o1});}
+  if(lg.score[my]>lg.score[1-my]){let sp=null,osp=null;for(const id in lg.box){const b=lg.box[id];if(!b.pGS)continue;const q=P_(+id);if(!q)continue;if(q.teamId===ut.id)sp=q;else osp=q;}
+    if(sp&&osp&&sp.eq&&sp.eq.length){const b=lg.box[sp.id];const o0=r1(calcOvr(sp)),o1=r1(calcOvr(osp));if(b.pOuts>=18&&b.pER<=3&&gap(o0,o1))L.push({k:'선발승',pr:2,B:sp,P:osp,o0,o1});}}
+  if(!L.length)return null;L.sort((a,b)=>b.pr-a.pr||(b.o1-b.o0)-(a.o1-a.o0));const x=L[0];const B=x.B;
+  const rec={s:S.season,d:S.day,pid:B.id,vp:x.P.id,k:x.k,o0:x.o0,o1:x.o1,g0:gradeOf(x.o0),g1:gradeOf(x.o1),it:B.eq.slice()};S.ud=S.ud||[];S.ud.unshift(rec);S.ud=S.ud.slice(0,40);
+  if(!B.ud||B.ud.s!==S.season)B.ud={s:S.season,n:0};B.ud.n++;
+  news(`[언더독] ${B.name}(${rec.g0} ${Math.round(x.o0)}) · ${rec.it.map(k=>EQUIP[k]?EQUIP[k].name:'').filter(Boolean).join(' · ')} · ${x.P.name}(${rec.g1} ${Math.round(x.o1)}) 상대 ${x.k}`,'growth');return rec;}
 // 트레이드 시장 한눈에: 구단별 사정(운영 목표·원하는 자리) · 리빌딩/재정 구단의 매물 · 우리 판매 등록 선수를 원할 만한 구단 (계산은 tradeEval·tradeWants와 같은 기준)
 function tradeMarket(){const ut=userTeam();const teams=krTeams().filter(t=>!t.isUser);const st=standings(1);
   const T=teams.map(t=>({id:t.id,name:t.name,aim:aimOf(t),aimKo:AIM_KO[aimOf(t)]||'',rank:st.findIndex(x=>x.id===t.id)+1,wants:tradeWants(t)})).sort((a,b)=>a.rank-b.rank);
@@ -366,7 +378,7 @@ function startDay(){
   if(idx>=0&&!S.schedule[idx].res){const g=S.schedule[idx];{const ut=userTeam();if(rosterCheck(ut).length){const add=autoFillUser();if(add.length)news(`선수단이 경기를 치를 수 없을 만큼 줄어 최소 인원을 자동으로 보충: ${add.join(', ')}`,'contract');}}if(dlgOn('lineup'))autoLineup(userTeam());applyPlans(userTeam());fixLineup(userTeam());const lg=createGame(g.home,g.away,true);lg.gameRef=idx;S.liveGame=lg;missionsToday();return lg;}
   return null;
 }
-function endUserGame(){const lg=S.liveGame;if(!lg||!lg.done)return null;finalizeGame(lg);try{ugAfter(lg);}catch(e){}const summary={lg,mis:missionsResolve(lg)};try{achGame(lg);}catch(e){}S.liveGame=null;finishDay();return summary;}
+function endUserGame(){const lg=S.liveGame;if(!lg||!lg.done)return null;finalizeGame(lg);try{ugAfter(lg);}catch(e){}try{eqUnderGame(lg);}catch(e){}const summary={lg,mis:missionsResolve(lg)};try{achGame(lg);}catch(e){}S.liveGame=null;finishDay();return summary;}
 function finishDay(){
   S.warn=[];const d=S.day;const healed=new Set();
   const recAdd={};for(const t of liveTeams()){if(d>BAL.SEASON_GAMES)break;const pay=Math.round(payroll(t)/BAL.SEASON_GAMES);t.cash-=pay;t.fin.salary+=pay;
@@ -687,15 +699,17 @@ function actAdd(p,k,ex){S.acts=S.acts||[];S.acts=S.acts.filter(x=>!(x.pid===p.id
   const c={};const cur=inS?p.cur:newStat();for(const kk of ['g','pa','ab','h','hr','bb','rbi','pG','pOuts','pER','pSO','pW'])c[kk]=cur[kk]||0;
   S.acts.unshift(Object.assign({pid:p.id,k,s:inS?S.season:S.season+1,d:inS?S.day:0,c,at:ex&&ex.key?r1(p.attrs[ex.key]):null},ex||{}));S.acts=S.acts.slice(0,12);}
 function actKeep(pid,k){const x=(S.acts||[]).find(a=>a.pid===pid&&a.k===k);if(x)x.kept=1;return null;}
-const ACT_KO={callup:'콜업',order:'타순',fgn:'외국인 영입',sign:'영입',train:'훈련 변경'};
+const ACT_KO={callup:'콜업',order:'타순',fgn:'외국인 영입',sign:'영입',train:'훈련 변경',eq:'장비'};
 function actResults(){const ut=userTeam();const out=[];for(const a of (S.acts||[])){var dv=null;if(a.kept||a.s!==S.season)continue;const p=P_(a.pid);if(!p||p.teamId!==ut.id)continue;const c=p.cur;const d={};for(const kk in a.c)d[kk]=(c[kk]||0)-a.c[kk];
     const P=isPitcher(p);const g=P?d.pG:d.g;let head='',line='';
     if(a.k==='train'){const now=r1(p.attrs[a.key]);head=`${ATTR_KO[a.key]} 집중`;line=`${ATTR_KO[a.key]} ${Math.round(a.at)} → ${Math.round(now)}`;var dv=Math.round(now)-Math.round(a.at);if(S.phase!=='season'&&now===a.at)continue;}
-    else{if(!g)continue;head=a.k==='callup'?`콜업 후 ${g}경기`:a.k==='order'?`${a.slot}번 배치 후 ${g}경기`:a.k==='rot'?`${a.slot}선발 배치 후 ${g}경기`:a.k==='fgn'?`합류 후 ${g}경기`:`입단 후 ${g}경기`;
-      if(P){const o=d.pOuts;line=`${Math.floor(o/3)}.${o%3}이닝 ${d.pER}자책${d.pSO?` · ${d.pSO}탈삼진`:''}`;}
+    else{if(!g)continue;head=a.k==='eq'?`장비 후 ${g}경기`:a.k==='callup'?`콜업 후 ${g}경기`:a.k==='order'?`${a.slot}번 배치 후 ${g}경기`:a.k==='rot'?`${a.slot}선발 배치 후 ${g}경기`:a.k==='fgn'?`합류 후 ${g}경기`:`입단 후 ${g}경기`;
+      if(a.k==='eq'){const nm=EQUIP[a.item]?EQUIP[a.item].name:'장비';if(P){const o=d.pOuts;const e1=o?d.pER*27/o:null,e0=a.c.pOuts>=9?a.c.pER*27/a.c.pOuts:null;line=`${nm} · ${Math.floor(o/3)}.${o%3}이닝 ${d.pER}자책${e1!=null?` · ERA ${e1.toFixed(2)}`:''}${e0!=null?` (전 ${e0.toFixed(2)})`:''}`;}
+        else{const f3=v=>v.toFixed(3).replace(/^0/,'');const v1=d.ab?d.h/d.ab:null,v0=a.c.ab>=10?a.c.h/a.c.ab:null;line=`${nm} · ${d.ab}타수 ${d.h}안타${d.hr?` ${d.hr}홈런`:''}${v1!=null?` · 타율 ${f3(v1)}`:''}${v0!=null?` (전 ${f3(v0)})`:''}`;}}
+      else if(P){const o=d.pOuts;line=`${Math.floor(o/3)}.${o%3}이닝 ${d.pER}자책${d.pSO?` · ${d.pSO}탈삼진`:''}`;}
       else{const ob=d.ab+d.bb?((d.h+d.bb)/(d.ab+d.bb)).toFixed(3).replace(/^0/,''):'-';line=a.k==='order'?`출루율 ${ob} · ${d.pa}타석 ${d.h}안타`:`${d.ab}타수 ${d.h}안타${d.hr?` ${d.hr}홈런`:''}${d.rbi?` ${d.rbi}타점`:''}`;}}
     out.push({a,p,k:a.k,head,line,g:g||0,dv:a.k==='train'?dv:null});}
-  const R={fgn:0,sign:1,callup:2,order:3,rot:3,train:4};return out.sort((x,y)=>R[x.k]-R[y.k]).slice(0,4);}
+  const R={fgn:0,sign:1,callup:2,order:3,rot:3,eq:3,train:4};return out.sort((x,y)=>R[x.k]-R[y.k]).slice(0,4);}
 /* v115 (R097): 해외 리그 간이 순위 — 우리가 뛰지 않는 일본·미국·대만 리그는 선수 기록 없이 승패·득실만 쌓음.
    전력(teamPower, 주마다 다시 잼)으로 승률을 정하고, 게임 본 난수와 따로 굴려 한국 경기 결과에 영향 없음 */
 const LIGHT_LG=['JP','US','TW'];const _lpw=new Map();
@@ -1164,15 +1178,27 @@ const EQUIP={
   b_spk:{side:'B',ic:'👟',name:'경량 스파이크',fx:{speed:2},cost:18000},
   p_pow:{side:'P',ic:'🥎',name:'구위 글러브',fx:{stuff:2,control:-1},cost:25000},
   p_ctl:{side:'P',ic:'🥎',name:'제구 글러브',fx:{control:2,stuff:-1},cost:25000},
-  p_brk:{side:'P',ic:'🧤',name:'그립 장갑',fx:{movement:2},cost:22000},
+  p_brk:{side:'P',ic:'🧤',name:'그립 세트',fx:{movement:2},cost:22000},
   p_bal:{side:'P',ic:'🎽',name:'밸런스 밴드',fx:{control:1,movement:1},cost:28000},
   p_spk:{side:'P',ic:'👟',name:'투수 스파이크',fx:{stuff:1},cost:12000}};
-function eqBonus(p,k){let b=0;for(const it of p.eq){const E=EQUIP[it];if(E&&E.fx[k])b+=E.fx[k];}return clamp(b,-3,3);}
+/* v206 (R178): 장비 = 언더독 무기 — 약한 능력일수록 조금 더(×1.4) · 강한 능력은 덜(×0.6) · 한 능력 +3(55 미만 +4)
+   광우: 「장비 효과를 넘 세게는 하지 마」 — 62 근처는 예전과 같음, 깎이는 쪽(−)은 그대로. 수치는 EQ_FX 한곳 */
+const EQ_FX={mid:62,span:30,lo:0.6,hi:1.4,cap:3,weak:55,capWeak:4,udGap:10,udMin:69.5,udCut:2};
+function eqMul(base){return clamp(1+(EQ_FX.mid-base)/EQ_FX.span,EQ_FX.lo,EQ_FX.hi);}
+function eqRaw(eq,k){let b=0;for(const it of eq||[]){const E=EQUIP[it];if(E&&E.fx[k])b+=E.fx[k];}return b;}
+function eqCalc(p,eq,k){const b=eqRaw(eq,k);if(!b)return 0;const base=p.attrs[k]!=null?p.attrs[k]:50;const v=b>0?b*eqMul(base):b;return r1(clamp(v,-EQ_FX.cap,base<EQ_FX.weak?EQ_FX.capWeak:EQ_FX.cap));}
+function eqBonus(p,k){return eqCalc(p,p.eq,k);}
+const EQ_KEYS={B:['contact','power','eye','speed'],P:['stuff','control','movement']};
+// 이 장비를 끼우면 능력마다 얼마나 붙나(지금 장비에 더해서) — 상점 「가장 많이 붙는 선수」 · 장착 미리 보기와 같은 계산
+function eqGain(p,key){const E=EQUIP[key];if(!E||!p)return null;const eq0=p.eq||[];if(eq0.includes(key)||eq0.length>=3||E.side!==eqSideOf(p))return null;const eq1=eq0.concat(key);const d={};let sum=0;for(const k of EQ_KEYS[E.side]){const a=eqCalc(p,eq0,k),b=eqCalc(p,eq1,k);if(a!==b){d[k]=r1(b-a);sum+=b-a;}}return {d,sum:r1(sum)};}
+function eqBest(key,n){const ut=userTeam();const E=EQUIP[key];if(!E)return [];const ids=ut.roster.filter(id=>inEntry(ut,id));return (ids.length?ids:ut.roster).map(id=>P_(id)).filter(p=>p&&!p.inj&&eqSideOf(p)===E.side).map(p=>({p,g:eqGain(p,key)})).filter(x=>x.g&&x.g.sum>0)
+  .sort((a,b)=>b.g.sum-a.g.sum||calcOvr(a.p)-calcOvr(b.p)).slice(0,n||3);}
+function eqBuyOn(key,pid){const e=eqBuy(key);if(e)return e;const e2=eqOn(pid,key);return e2;}
 function eqState(){S.eqInv=S.eqInv||{};return S.eqInv;}
 function eqSideOf(p){return isPitcher(p)?'P':'B';}
 function eqBuy(key){const E=EQUIP[key];if(!E)return '없는 장비';const ut=userTeam();if(ut.cash<E.cost)return `자금 부족 (필요 ${money(E.cost)})`;ut.cash-=E.cost;ut.fin.other=(ut.fin.other||0)+E.cost;const I=eqState();I[key]=(I[key]||0)+1;return null;}
 function eqOn(pid,key){const p=P_(pid);const E=EQUIP[key];const ut=userTeam();if(!p||p.teamId!==ut.id)return '우리 선수에게만 끼울 수 있음';if(!E)return '없는 장비';if(E.side!==eqSideOf(p))return E.side==='P'?'투수 장비':'타자 장비';
-  p.eq=p.eq||[];if(p.eq.length>=3)return '장비 칸 3개가 모두 참 — 하나를 빼고 끼우기';if(p.eq.includes(key))return '같은 장비는 하나만 끼울 수 있음';const I=eqState();if(!(I[key]>0))return '보관함에 없음 — 상점에서 사기';I[key]--;p.eq.push(key);return null;}
+  p.eq=p.eq||[];if(p.eq.length>=3)return '장비 칸 3개가 모두 참 — 하나를 빼고 끼우기';if(p.eq.includes(key))return '같은 장비는 하나만 끼울 수 있음';const I=eqState();if(!(I[key]>0))return '보관함에 없음 — 상점에서 사기';I[key]--;p.eq.push(key);try{actAdd(p,'eq',{item:key});}catch(e){}return null;}
 function eqOff(pid,i){const p=P_(pid);if(!p||!p.eq||!p.eq[i])return '빈 칸';const key=p.eq.splice(i,1)[0];const I=eqState();I[key]=(I[key]||0)+1;if(!p.eq.length)delete p.eq;return null;}
 // 우리 구단을 떠난 선수의 장비는 보관함으로 돌아옴 · 시즌이 끝나면 모두 닳음
 function eqSweep(){const ut=userTeam();const I=eqState();for(const id in S.players){const p=S.players[id];if(p.eq&&p.teamId!==ut.id){for(const k of p.eq)I[k]=(I[k]||0)+1;delete p.eq;}}}
@@ -3686,7 +3712,7 @@ function careerRows(p){const rows=preRows(p);
   let ls=null;for(const h of p.hist||[]){if(h&&h.sal!=null)ls=h.sal;if(h&&h.st&&(h.st.g||h.st.pG||h.st.pa||h.st.pOuts))rows.push({s:h.s,team:h.team,tn:h.tn,lg:h.lg,st:h.st,ovr:h.ovr,sal:h.sal!=null?h.sal:ls,w:h.w,age:h.age,t1:!h.w&&(h.lg==='KR1'||!/\d$/.test(h.lg||''))?1:0});}
   return rows;}
 
-return {gradeWatch,growPts,nextGrade,ogPush,GRADE_L,aiChase,lgRosterParity,goalFor0,budgetCash,budgetCashOk,budgetCashN,newsMine,stoveSteps,campOf,campSet,exhRun,exhSeen,skApply,SKILLS,SK_ROWS,SK_GRADE,SK_MAX,ARMS,ARM_FX,PLT_FX,armOf,skLv,skOf,skG,skillRows,skillInit,skSeasonTick,skCampOpts,skCamp,skCampLeft,skCampAI,POL_KO,polOf,setPol,pltOf,wkGrow,bossInfo,sackPending,seasonRecap,weakCheck,actSync,actTrack,actResults,actKeep,actAdd,dispByRule,ACT_KO,swapSev,fgnSwapCands,negSwap,scFocusTo,scChange,traitsShown,facRows,DSTAR_KO,draftStars,draftLvl,lvLive,buyoutWeek,SCEN,scenMidStep,scenMidFinish,scenInfo,OREQ_KO,oreqInfo,clauseVal,wantPost,wantInfo,wantClear,wantBuild,ddlLeft,TITLES,titleList,titleSet,titleNow,titleCheck,capInfo,capAfter,capLimit,capFloor,capUse,capSettle,minSal,effAttr,perOf,PER_KO,lockerOf,setCaptain,captainCands,setMentor,delMentor,mentorCands,teamTalk,pressAnswer,setPrep,PREP_KO,PREP_FX,lastUG,keyDays,preMatch,squadPlan,teamAgg,unreadN,markRead,keyMoment,tradeMarket,DLG_KO,dlgOn,setDlg,renamePlayer,risers,teamSheet,AIM_KO,addStars,EQUIP,eqBonus,eqState,eqBuy,eqOn,eqOff,eqSweep,scoutTeam,scTeamCost,scTeamReg,jobBoard,applyJob,markPlaced,BAL,VERSION,GAME_VER,setTrainInt:(k)=>{userTeam().trainInt=k;return null;},budget,budgetInfo,budgetShift,budgetCheck,makeBudget,payCommitted,faM,faAskOf,faBest,faScore,faOfferTot,faIsMajor,placePlan,placeApply,knOf,ovrRange,attrRange,SC_REG,scRegOf,scState,scSlots,scoutSend,scoutFocus,scoutRecall,scRec,scoutNotes,osAsk,osWill,osFarmFill,draftClassMake,draftWatchToggle,draftMock,draftUserSlots,draftInterest,UNIT_KO,unitRanks,winterPlan,planCands,unitOf,teamUnits,userSigned,draftAutoWhy,entryCap,inEntry,entryUp,entryDown,entryEnsure,autoEntry,fillEntry,ATTR_KO,FOCUS_BAT,FOCUS_PIT,TRAITS,POS_BAT,BAT_KEYS,PIT_KEYS,NEED_TEMPLATE,
+return {EQ_FX,eqMul,eqCalc,eqGain,eqBest,eqBuyOn,eqUnderGame,gradeWatch,growPts,nextGrade,ogPush,GRADE_L,aiChase,lgRosterParity,goalFor0,budgetCash,budgetCashOk,budgetCashN,newsMine,stoveSteps,campOf,campSet,exhRun,exhSeen,skApply,SKILLS,SK_ROWS,SK_GRADE,SK_MAX,ARMS,ARM_FX,PLT_FX,armOf,skLv,skOf,skG,skillRows,skillInit,skSeasonTick,skCampOpts,skCamp,skCampLeft,skCampAI,POL_KO,polOf,setPol,pltOf,wkGrow,bossInfo,sackPending,seasonRecap,weakCheck,actSync,actTrack,actResults,actKeep,actAdd,dispByRule,ACT_KO,swapSev,fgnSwapCands,negSwap,scFocusTo,scChange,traitsShown,facRows,DSTAR_KO,draftStars,draftLvl,lvLive,buyoutWeek,SCEN,scenMidStep,scenMidFinish,scenInfo,OREQ_KO,oreqInfo,clauseVal,wantPost,wantInfo,wantClear,wantBuild,ddlLeft,TITLES,titleList,titleSet,titleNow,titleCheck,capInfo,capAfter,capLimit,capFloor,capUse,capSettle,minSal,effAttr,perOf,PER_KO,lockerOf,setCaptain,captainCands,setMentor,delMentor,mentorCands,teamTalk,pressAnswer,setPrep,PREP_KO,PREP_FX,lastUG,keyDays,preMatch,squadPlan,teamAgg,unreadN,markRead,keyMoment,tradeMarket,DLG_KO,dlgOn,setDlg,renamePlayer,risers,teamSheet,AIM_KO,addStars,EQUIP,eqBonus,eqState,eqBuy,eqOn,eqOff,eqSweep,scoutTeam,scTeamCost,scTeamReg,jobBoard,applyJob,markPlaced,BAL,VERSION,GAME_VER,setTrainInt:(k)=>{userTeam().trainInt=k;return null;},budget,budgetInfo,budgetShift,budgetCheck,makeBudget,payCommitted,faM,faAskOf,faBest,faScore,faOfferTot,faIsMajor,placePlan,placeApply,knOf,ovrRange,attrRange,SC_REG,scRegOf,scState,scSlots,scoutSend,scoutFocus,scoutRecall,scRec,scoutNotes,osAsk,osWill,osFarmFill,draftClassMake,draftWatchToggle,draftMock,draftUserSlots,draftInterest,UNIT_KO,unitRanks,winterPlan,planCands,unitOf,teamUnits,userSigned,draftAutoWhy,entryCap,inEntry,entryUp,entryDown,entryEnsure,autoEntry,fillEntry,ATTR_KO,FOCUS_BAT,FOCUS_PIT,TRAITS,POS_BAT,BAT_KEYS,PIT_KEYS,NEED_TEMPLATE,
   newGame,state,setState,load,serialize,validateSave,
   startDay,endUserGame,finishDay,playDayAuto,stepPitch,stepPA,stepHalf,stepGame,finalizeGame,changePitcher,rpRoleOf,setRpRole,RP_ROLE_KO,pinchHit,availableBullpen,bench,curBatter,curPitcher,
   standings,rankOf,userTeam,userGameToday,payroll,ticketIncome,isUserGame,
