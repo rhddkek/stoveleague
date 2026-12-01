@@ -12,7 +12,7 @@ const {chromium}=require('playwright');const path=require('path');const fs=requi
       ?ok(`연봉: 한국 평균 ${(r.avg/1e4).toFixed(1)}억 · 최저 ${r.min}만 · 최고 ${(r.max/1e4).toFixed(1)}억 · 외국인 최고 ${(r.fgMax/1e4).toFixed(1)}억 · 구단 상위 40명 ${(r.umin/1e4).toFixed(0)}~${(r.umax/1e4).toFixed(0)}억 (상한 ${(r.lim/1e4).toFixed(1)}억) · 내부 20000 = ${r.m1}`):bad('연봉 분포 '+JSON.stringify(r));}
   // 2. 협상 입력칸은 화면 단위(만원): 칸 값 = 내부 × 5, 칸에 쓴 값 ÷ 5가 제시액 · 협상표에 샐러리캡 줄
   {const r=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();const p=S.players[ut.roster[5]];UI.openTable(p.id);const inp=document.querySelector('#tf_sal');const v0=+inp.value;const f0=UI&&SL.state().market.negs.find(n=>n.pid===p.id);
-      inp.value='123450';inp.dispatchEvent(new Event('change'));const cap=(document.querySelector('.capl')||{}).innerText||'';const ff=+document.querySelector('#tf_sal').value;UI.leaveTable&&UI.leaveTable();UI.closeModal();return {v0,ff,cap};});
+      inp.value='123450';inp.dispatchEvent(new Event('change'));const cap=((document.querySelector('.capl')||{}).textContent||'').replace(/\s+/g,' ');   /* v210: 상한에서 멀면 접힘 — 펼친 글자로 */const ff=+document.querySelector('#tf_sal').value;UI.leaveTable&&UI.leaveTable();UI.closeModal();return {v0,ff,cap};});
     r.v0>0&&r.v0%5===0&&r.ff===123450&&/샐러리캡 .*→ .*\/ 상한 144억/.test(r.cap)?ok(`협상 입력칸: 처음 ${r.v0}만(내부×5) · 123,450 입력 → 그대로 · 「${r.cap.slice(0,50)}」`):bad('입력칸 '+JSON.stringify(r));}
   // 3. 샐러리캡 정산: 우리 구단이 상한을 넘으면 시즌 끝에 초과분 30% → 다음 시즌도 넘으면 50% · 재정 화면 카드 · 구단별 표 10줄
   {const r=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();UI.go('club','fin');const card=document.querySelector('.capc');const rows=card?card.querySelectorAll('tbody tr').length:0;

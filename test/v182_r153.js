@@ -12,7 +12,7 @@ const play=S=>{let k=0;while(S.phase==='season'&&k++<500){SL.playDayAuto();if(SL
     const I0=SL.budgetInfo();const B=S.budget;B.wage=I0.pay+Math.round(sal*0.5);const I=SL.budgetInfo();const cr=SL.swapPayCredit(ut,q.id);
     const L=SL.preCheck(pid,off);const wage=L.find(x=>x.k==='wage');tried++;
     if(I.wageLeft<sal&&I.wageLeft+cr>=sal&&!wage){okN++;}else{bad('여유 계산 '+JSON.stringify({left:I.wageLeft,cr,sal,L}));continue;}
-    const r=SL.tableOffer(pid,off);if(r.ok===false&&/연봉 예산 초과/.test(r.msg||''))bad('계약 승인에서 막힘 '+r.msg);else log.push(`여유 ${SL.money(I.wageLeft)} + ${q.name} ${SL.money(cr)} ≥ ${p.name} ${SL.money(sal)} → ${r.done?'계약':r.pending?'결정 대기':'진행'}`);
+    const r=SL.tableOffer(pid,off);if(r.ok===false&&/연봉 예산 초과|연봉 여유 부족/.test(r.msg||''))bad('계약 승인에서 막힘 '+r.msg);else log.push(`여유 ${SL.money(I.wageLeft)} + ${q.name} ${SL.money(cr)} ≥ ${p.name} ${SL.money(sal)} → ${r.done?'계약':r.pending?'결정 대기':'진행'}`);
     // 모자라면 막힘
     SL.newGame(seed,2,{games:36});break;}
   if(tried>=2)break;}

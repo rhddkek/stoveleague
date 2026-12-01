@@ -11,7 +11,7 @@ const F='file://'+path.resolve(__dirname,'../stoveleague.html');
     r.e1===null&&r.add===r.U*2&&r.cash===0&&/1번 남음/.test(r.e2||'')&&r.e3===null&&/3번 다 씀/.test(r.e4||'')&&/구단주 반대/.test(r.e5||'')&&r.news?ok(`구단주 승인: 연봉 한도 +${r.add}(묶음 2) · 현금 그대로 · 시즌 3번 · 현금 모자라면 「${r.e5}」`):bad('구단주 승인 '+JSON.stringify(r));}
   // 2. 재정 화면 예산 조정 「현금으로 연봉 한도」 칸: 조건 · 바뀐 뒤 한도 · 단추 = 실제 처리
   {const r=await p.evaluate(()=>{const B=SL.budget();B.cash=0;UI.go('club','fin');UI.bsSet('bsDir',2);const box=document.querySelector('.bbox');const t=box&&box.innerText;const btn=box&&box.querySelector('.stvact button');const w0=SL.budgetInfo().wage;const lab=btn&&btn.textContent;btn&&btn.click();return {t,lab,add:SL.budgetInfo().wage-w0,U:SL.bsUnit().w};});
-    /현금으로 연봉 한도/.test(r.t||'')&&/승인 조건/.test(r.t||'')&&/구단주 승인 요청/.test(r.lab||'')&&r.add===r.U?ok(`재정 → 예산 조정 「현금으로 연봉 한도」 · 「${r.lab}」 누르면 연봉 한도 +${r.add}`):bad('예산 칸 '+JSON.stringify(r).slice(0,400));
+    /현금으로 연봉 여유/.test(r.t||'')&&/승인 조건/.test(r.t||'')&&/구단주 승인 요청/.test(r.lab||'')&&r.add===r.U?ok(`재정 → 예산 조정 「현금으로 연봉 한도」 · 「${r.lab}」 누르면 연봉 한도 +${r.add}`):bad('예산 칸 '+JSON.stringify(r).slice(0,400));
     await p.screenshot({path:'/tmp/v203_budget.png'});}
   // 3. 막힐 때 길: 연봉 여유가 모자라고 예산 돌리기로 안 되면 선수 카드 「지금 가능 · 구단주 승인 n번 필요」(연봉 정리로 바꾸지 않음)
   {const r=await p.evaluate(()=>{const B=SL.budget();B.cash=0;B.used=B.xfer;const I=SL.budgetInfo();const W=UI.chk203.wageNeed(I.wageLeft+SL.bsUnit().w*1.5);B.used=0;return {W,I:{left:I.wageLeft,xl:I.xferLeft}};});
