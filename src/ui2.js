@@ -817,7 +817,7 @@ Object.assign(A,{
   todoGrp(g){const L=decisionItems().filter(x=>x.grp===g);if(!L.length){closeModal();render();if(ui.chain)A.taskNext();return;}
     /* v200 (R172 · 플레이봇): 하나씩 처리로 열었으면 아래 「나중에」 = 이 묶음 건너뛰고 다음 일(닫으면 같은 묶음으로 되돌아오던 고리) · 파견은 맡김 기준대로 한 번에 처리하는 노란 단추 */
     const later=ui.chain?`<button class="ghost" onclick="UI.closeModal();UI.taskSkip()">나중에</button>`:`<button class="ghost" onclick="UI.closeModal()">닫기</button>`;
-    const def=g==='disp'&&S.dispatch&&S.dispatch.phase==='open'?`<button class="primary sb2" onclick="UI.dispRule()"><b>기준대로 처리</b><small>${SL.BAL.AUTO.dispAge}세 이하 비주전 파견 · 나머지 동계훈련</small></button>`:'';
+    const def=g==='disp'&&S.dispatch&&S.dispatch.phase==='open'?`<button class="primary sb2" onclick="UI.dispRule()"><b>기준대로 처리</b><small>${SL.BAL.AUTO.dispAge}세 이하 비주전 파견 · 나머지 동계훈련</small></button>`:L[0]&&L[0].on?`<button class="primary" onclick="UI.closeModal();${L[0].on}">${esc(L[0].btn||'검토')} · 1/${L.length} ›</button>`:'';   /* v203 (플레이봇): 광고 · 이적 제안 묶음도 기본 선택 = 첫 건부터 */
     modal(`<h3>${esc(TD_GRP[g][1])} ${L.length}</h3><div class="mkcard todo" style="padding:0;margin:0">${L.map(x=>todoRow(Object.assign({},x,{on:'UI.closeModal();'+x.on}))).join('')}</div><div class="shbar ${def?'n2':'n1'}">${later}${def}</div>`);},
   dispRule(){const out=SL.dispByRule();autosave();closeModal();toast(out.length?out.slice(0,2).join(' · ')+(out.length>2?` 외 ${out.length-2}`:''):'파견 요청 정리 · 모두 동계훈련',2400);render();if(ui.chain)setTimeout(()=>A.taskNext(),60);},   /* v153 (R124): 큰 노란 단추가 「닫기」이던 것 — 할 일(파견 · 수락)이 노랑, 닫기는 테두리 */
   diagView(){modal(`${strengthCard()}${teamKpiCard()}<div class="btns" style="margin-top:8px"><button class="ghost" onclick="UI.closeModal();UI.go('home','plan')">겨울 계획 전체</button><button class="primary" onclick="UI.closeModal()">닫기</button></div>`);},
@@ -859,7 +859,7 @@ Object.assign(A,{
 });
 
 // v201: 놓친 선수와 같은 자리(unitOf)의 FA 시장 후보 중 보이는 종합(ovrRange 가운데)이 가장 높은 선수 — 우리가 이미 협상 중인 선수는 뺌
-function resNext(p){const ut=SL.userTeam();const neg=new Set(((S.market&&S.market.negs)||[]).map(n=>n.pid));const u=SL.unitOf(p);return (S.fa||[]).map(id=>S.players[id]).filter(q=>q&&q.id!==p.id&&!neg.has(q.id)&&q.teamId!==ut.id&&SL.unitOf(q)===u).sort((a,b)=>SL.ovrRange(b).mid-SL.ovrRange(a).mid)[0]||null;}
+function resNext(p){const ut=SL.userTeam();const neg=new Set(((S.market&&S.market.negs)||[]).map(n=>n.pid));const u=SL.unitOf(p);return (S.fa||[]).map(id=>S.players[id]).filter(q=>q&&q.id!==p.id&&!neg.has(q.id)&&q.teamId!==ut.id&&SL.unitOf(q)===u&&!SL.fgnBlock(ut,q,SL.playerDemand(q,ut)))   /* v203 (플레이봇): 외국인 정원이 찬 외국인 FA는 후보에서 뺌 — 협상 → 「교체할 외국인」 고리 */.sort((a,b)=>SL.ovrRange(b).mid-SL.ovrRange(a).mid)[0]||null;}
 // 외국인 비용·관찰·정원: 누르기 전에 보여 준다
 function fgnCostRows(p){const c=SL.fgnCost(p);const neg=(S.market.negs||[]).find(n=>n.pid===p.id);const feeOk=neg&&neg.stage==='player';const salOk=neg&&neg.stage==='player'&&neg.revealed;const sal=salOk?neg.revealed:c.sal,fee=feeOk?neg.fee:c.fee;const sure=salOk&&feeOk;
   /* v111 (R093): 비용은 세 줄 — 연봉·이적료 / 첫해 합계 / 추정·확인 ⓘ (계산 근거는 ⓘ 안) */
@@ -2414,6 +2414,7 @@ function sdView(v){const D=SL.sd();const ut=SL.userTeam();const B=SL.BAL.SD;let 
   if(D.picks.length)h+=`<details class="fbox" ${D.done?'open':''}><summary>지명 결과 ${D.picks.filter(x=>x.pid).length}명</summary><div class="drprev" style="margin:0;border:0">${D.picks.filter(x=>x.pid||x.team===ut.id).map(pk).join('')||'<div class="l">아직 지명이 없음</div>'}</div></details>`;
   if(!D.done){h+=`<div class="prl">${pool.slice(0,ui.sdN||30).map(q=>`<div class="pr ${sel&&sel.id===q.id?'on':''}" role="button" tabindex="0" onclick="UI.set('sdPick',${q.id})"><i class="rd"></i>${face(q,40)}<span class="a"><b>${esc(q.name)}${(x=>x?` <em class="sdrec">추천 · ${esc(x.ko)} +${x.d}</em>`:'')(rec.slice(0,3).find(x=>x.p.id===q.id))}</b><small>${esc(S.teams[q.teamId].name)} · ${q.pos} · ${q.age}세 · 연봉 ${Ms(q.contract?q.contract.salary:0)}</small></span><span class="o">${gv(SL.calcOvr(q))}</span></div>`).join('')||'<div class="mkcard muted small">지명할 수 있는 선수가 없음</div>'}</div>${pool.length>(ui.sdN||30)?`<button class="stvmore" onclick="UI.set('sdN',${(ui.sdN||30)+30})">▼ 더 보기</button>`:''}`;
     h+=`<div class="selwrap"><div class="gobar lugo in grgo rk2"><button class="${my&&!sel?'primary':'ghost'}" ${my?'':'disabled'} onclick="UI.sdGo(null)">지명 안 함</button><button class="${my&&!sel?'ghost':'primary'}" ${my&&sel?'':'disabled'} onclick="UI.sdGo(${sel?sel.id:'null'})">${sel?`${esc(sel.name)} 지명 · ${Ms(SL.sdFee(r))}`:'선수를 고르기'}</button></div></div>`;}
+  else h+=`<div class="selwrap"><div class="gobar lugo in grgo"><button class="primary" onclick="UI.back();${todoN()>0?'UI.taskNext()':"UI.setTab('home')"}">${todoN()>0?'다음 할 일 ▶':'감독실로'}</button></div></div>`;   /* v203 (플레이봇): 끝난 화면에 다음 걸음 — 흐린 단추 · 「‹」뿐이던 것 */
   return h+`</div></div>`;}
 Object.assign(A,{compOpen(i){ui.cpSel=null;ui.cpKey=null;ui.cpPick=null;go({type:'x2',k:'comp',i});},
   cpTog(id){const L=ui.cpSel||[];const k=L.indexOf(id);if(k>=0)L.splice(k,1);else L.push(id);ui.cpSel=L;ui.keepScroll=true;render();},

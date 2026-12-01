@@ -30,9 +30,9 @@ const F='file://'+path.resolve(__dirname,'../stoveleague.html');
   // 5. 놓친 영입 → 「다음 후보 ›」 노랑 = 같은 자리 FA 중 보이는 종합 1위
   {const r=await p.evaluate(()=>{const S=SL.state();const fa=S.fa.map(id=>S.players[id]).filter(Boolean);const q=fa.find(x=>fa.some(y=>y.id!==x.id&&SL.unitOf(y)===SL.unitOf(x)));if(!q)return {no:fa.length};
       S.myRes=(S.myRes||[]).filter(x=>x.pid!==q.id);S.myRes.push({pid:q.id,ok:false,title:`${q.name} 협상 결렬`,detail:'「다른 구단으로」',s:S.season,c:S.clock,seen:false});UI.resOpen(q.id);const m=document.querySelector('#modal .modal');const f=__fills(m);
-      const best=fa.filter(y=>y.id!==q.id&&SL.unitOf(y)===SL.unitOf(q)).sort((a,b)=>SL.ovrRange(b).mid-SL.ovrRange(a).mid)[0];return {y:f.map(e=>e.textContent.trim()),txt:m.innerText,best:best.name};});
+      const ut0=SL.userTeam();const best=fa.filter(y=>y.id!==q.id&&SL.unitOf(y)===SL.unitOf(q)&&!SL.fgnBlock(ut0,y,SL.playerDemand(y,ut0))).sort((a,b)=>SL.ovrRange(b).mid-SL.ovrRange(a).mid)[0];return {y:f.map(e=>e.textContent.trim()),txt:m.innerText,best:best.name};});
     await p.waitForTimeout(450);await p.screenshot({path:'/tmp/v201_res.png'});
-    r.y&&r.y.length===1&&/다음 후보/.test(r.y[0])&&r.txt.includes('다음 후보 · '+r.best)?ok(`놓친 영입 창: 노랑 「${r.y[0]}」 · 후보 = 같은 자리 FA 종합 1위 ${r.best}`):bad('다음 후보 '+JSON.stringify(r).slice(0,400));
+    r.y&&r.y.length===1&&/다음 후보/.test(r.y[0])&&r.txt.includes('다음 후보 · '+r.best)?ok(`놓친 영입 창: 노랑 「${r.y[0]}」 · 후보 = 같은 자리 FA(계약 가능) 종합 1위 ${r.best}`):bad('다음 후보 '+JSON.stringify(r).slice(0,400));
     await p.evaluate(()=>UI.closeModal());}
   // 6. 겨울 하락 경고: 4주차 · 겨울 시작보다 단위 순위 하락 2개+ · 영입 0 → 「보강 ›」 하나만 노랑 · 다음 주 테두리 / 한 명 들어오면 경고 없음
   {const r=await p.evaluate(()=>{const S=SL.state();for(const k of Object.keys(SL.AUTO_KEYS||{}))S.auto[k]=true;for(let g=0;g<12&&S.week<4;g++){SL.autoRun();for(const m of SL.mustItems(false))try{SL.mustAck&&SL.mustAck(m.k||m.key||m.id);}catch(e){}const r=SL.advanceWeek();UI.closeModal();if(r&&r.ok===false&&S.week<4){S.week++;}}S.wu0={s:S.season,r:{sp:1,rp:1,c:1,inf:1,of:1,dh:1}};S.wlog={s:S.season,in:[],out:[]};
