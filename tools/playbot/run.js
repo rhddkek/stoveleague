@@ -3,12 +3,12 @@
 // 결과: out/playbot/<버전>_<리그>_<성향>/(기록 · 사진) · review/플레이봇/<버전>_<리그>.md(글 보고서 · 저장소에 남김) · out/playbot/<버전>_<리그>.html(사진 보고서 · 아티팩트로 게시)
 const {spawn}=require('child_process');const fs=require('fs');const path=require('path');
 const A=(k,d)=>{const i=process.argv.indexOf('--'+k);return i>0?process.argv[i+1]:d;};
-const ROOT=path.resolve(__dirname,'../..');const LG=A('lg','KR'),SEASONS=A('seasons','1'),PERS=A('persona','lazy,manager,explorer').split(','),TEAM=A('team','0'),SEED=A('seed','24680'),FF=A('ff','');
+const ROOT=path.resolve(__dirname,'../..');const LG=A('lg','KR'),SEASONS=A('seasons','1'),PERS=A('persona','lazy,manager,explorer').split(','),TEAM=A('team',''),SEED=A('seed','24680'),FF=A('ff','');
 const ver=(fs.readFileSync(path.join(ROOT,'src/core_a.js'),'utf8').match(/GAME_VER='([^']+)'/)||[])[1]||'v?';
 const dirs=PERS.map(p=>path.join(ROOT,'out/playbot',`${ver}_${LG}_${p}`));
 const t0=Date.now();
 Promise.all(PERS.map((p,i)=>new Promise(res=>{fs.rmSync(dirs[i],{recursive:true,force:true});
-  const a=[path.join(__dirname,'bot.js'),'--lg',LG,'--persona',p,'--seasons',SEASONS,'--team',TEAM,'--seed',SEED,'--out',dirs[i]];if(FF)a.push('--ff',FF);a.push('--shots',A('shots','key'));
+  const a=[path.join(__dirname,'bot.js'),'--lg',LG,'--persona',p,'--seasons',SEASONS,'--seed',SEED,'--out',dirs[i]];if(TEAM!=='')a.push('--team',TEAM);if(FF)a.push('--ff',FF);a.push('--shots',A('shots','key'));
   const c=spawn(process.execPath,a,{cwd:ROOT});let out='';c.stdout.on('data',d=>out+=d);c.stderr.on('data',d=>out+=d);
   c.on('close',code=>{console.log(`  ${p}: ${(out.match(/끝 ·[^\n]*/)||[out.trim().split('\n').pop()])[0]}`);res(code);});}))).then(()=>{
   const md=path.join(ROOT,'review/플레이봇',`${ver}_${LG}.md`),html=path.join(ROOT,'out/playbot',`${ver}_${LG}.html`);

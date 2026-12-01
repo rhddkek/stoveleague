@@ -9,7 +9,7 @@ node tools/playbot/run.js --lg KR --seasons 1
 ```
 - 세 성향을 동시에 돌린 뒤 평가까지(한국 1시즌 약 2 ~ 6분)
 - 글 보고서 `review/플레이봇/<버전>_<리그>.md`(저장소에 남김) · 사진 보고서 `out/playbot/<버전>_<리그>.html`(아티팩트로 게시)
-- 선택: `--persona lazy,manager` · `--team 3` · `--seed 1234` · `--ff winter`(시즌은 엔진으로 넘기고 겨울만)
+- 선택: `--persona lazy,manager` · `--team 3`(빼면 게임이 처음 골라 둔 구단 = 처음 하는 사람과 같은 길) · `--seed 1234` · `--ff winter`(시즌은 엔진으로 넘기고 겨울만)
 
 ## 성향
 | 성향 | 하는 일 |
@@ -38,3 +38,5 @@ node tools/playbot/pack.js --lg KR                     # out/playbot/critic_<버
 for L in KR JP TW US; do node tools/playbot/stats.js --lg $L --seasons 5; done   # 엔진 여러 시즌 통계(리그 수치 · 우리 구단 · 자금)
 ```
 → 새 에이전트에 `game-critic.md`를 읽히고 위 자료 경로를 주면 `review/평가봇/<버전>.md`(점수표 · 다른 게임 비교 · 큰 문제 5 · 다음 3버전)를 씀.
+
+평가 페이지: `node tools/playbot/critic_page.js review/평가봇/<버전>.md out/playbot/critic_<버전> out/playbot/critic_<버전>.html <핵심 사진 …>` → 아티팩트로 게시.

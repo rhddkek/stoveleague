@@ -6,7 +6,7 @@
 // 결과: <out>/log.json + 문제 장면 사진(<out>/shots/*.jpg) → judge.js가 보고서로 만든다.
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
 const A=(k,d)=>{const i=process.argv.indexOf('--'+k);return i>0?process.argv[i+1]:d;};
-const LG=A('lg','KR'),PER=A('persona','lazy'),SEASONS=+A('seasons',1),TEAM=+A('team',0),SEED=+A('seed',24680),W=+A('w',390),H=+A('h',844),MAX=+A('max',5000);
+const LG=A('lg','KR'),PER=A('persona','lazy'),SEASONS=+A('seasons',1),TEAM=A('team',''),SEED=+A('seed',24680),W=+A('w',390),H=+A('h',844),MAX=+A('max',5000);
 const OUT=path.resolve(A('out',`out/playbot/${LG}_${PER}`));fs.mkdirSync(path.join(OUT,'shots'),{recursive:true});
 const FILE='file://'+path.resolve(__dirname,'../../stoveleague.html');
 const BAD_ACT=/방출|보내기|해지|삭제|포기|은퇴|해임|사퇴|초기화|새 게임|불러오기|닫기 전|저장 지우기/;
@@ -80,7 +80,7 @@ const LGN={KR:/^한국/,JP:/^일본/,TW:/^대만/,US:/^미국/}[LG];
 await ng(LGN);s=await look();
 // 구단 고르기: 구단 카드(누르면 다음 걸음) — TEAM번째
 cur={taps:0,cont:0};const ngTaps0=log.steps.length;
-{const ts=s.btns.filter(x=>/pickTeam/.test(x.on));const bt=ts[TEAM]||ts[0];if(bt)await tap(s,bt,'새 게임 구단');else await issue(s,'막힘','새 게임: 구단 단추 없음');}
+if(TEAM!==''){const ts=s.btns.filter(x=>/pickTeam/.test(x.on));const bt=ts[+TEAM]||ts[0];if(bt)await tap(s,bt,'새 게임 구단');else await issue(s,'막힘','새 게임: 구단 단추 없음');}   // 기본은 게임이 처음 골라 둔 구단 그대로(처음 하는 사람과 같은 길 — 평가봇 v200 지적)
 await p.evaluate(sd=>{try{UI.setSeed&&UI.setSeed(sd);}catch(e){}},SEED);
 s=await look();{const bt=s.btns.find(x=>/ngStep\(3\)/.test(x.on));if(bt)await tap(s,bt,'새 게임 다음');else await issue(s,'막힘','새 게임: 구단 고르기 ▶ 단추 없음');}
 s=await look();{const bt=pick(s.btns,/감독으로 시작|시작하기|게임 시작|시작 ▶/);if(bt)await tap(s,bt,'새 게임 시작');else await issue(s,'막힘','새 게임: 시작 단추 없음 · '+s.btns.map(x=>x.t.slice(0,10)).join('|'));}
