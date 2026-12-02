@@ -13412,7 +13412,7 @@ function mustStrip(){if(!ui.mustOn||!S||S.liveGame)return;const L=SL.mustItems(!
   const el=document.createElement('div');el.className='mustbar';
   if(!L.length){el.innerHTML=`<b>✓ 처리 끝</b><span>${ui.mustSeason?'개막 가능':'다음 주 가능'}</span><div class="bt"><button class="primary" onclick="UI.mustDone()">${ui.mustSeason?'개막':'다음 주'} ▶</button></div>`;}
   else{const m=L[0];el.innerHTML=`<b>진행 전에 할 일${L.length>1?` ${L.length}건`:''}</b><span>${esc(m.t)} — ${esc(m.d)}</span><div class="bt">${L.length>1?`<button class="ghost" onclick="${mustGo(L[1].k)}">다음 일</button>`:''}<button class="ghost" onclick="UI.mustSkip('${m.k}')">이번엔 넘기기</button><button class="primary" onclick="UI.autoSet('${m.k}',true)">코치진에 맡기기</button></div>`;}
-  if([...document.querySelectorAll('#app button.primary')].some(b=>b.offsetParent&&!b.disabled))el.querySelectorAll('button.primary').forEach(b=>b.className='ghost');   /* v203 (플레이봇): 화면에 할 일 노랑이 이미 있으면 띠 단추는 테두리 — 노랑 하나 */
+  if([...document.querySelectorAll('#app button.primary, #app button.mkgo:not(.sub), #app button.go')].some(b=>b.offsetParent&&!b.disabled))el.querySelectorAll('button.primary').forEach(b=>b.className='ghost');   /* v241 (플레이봇 대만): 감독실 「다음 주」(.mkgo)도 노랑 — 「✓ 처리 끝 · 다음 주 ▶」와 노랑 둘이던 것 */   /* v203 (플레이봇): 화면에 할 일 노랑이 이미 있으면 띠 단추는 테두리 — 노랑 하나 */
   c.insertBefore(el,c.firstChild);}
 {const r0=render;render=function(){r0.apply(this,arguments);try{mustStrip();}catch(e){if(typeof console!=='undefined')console.error(e);}};}
 {const aw=A.advanceWeek,as=A.startSeason;

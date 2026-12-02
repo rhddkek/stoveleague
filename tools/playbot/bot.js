@@ -49,7 +49,7 @@ const look=()=>p.evaluate(()=>{
   const tabOn=(document.querySelector('button.on[onclick^="UI.navTap"]')||{}).getAttribute?.('onclick')||'';
   const ut=S&&SL.userTeam&&SL.userTeam();
   return {season:S&&S.season,phase:S&&S.phase,day:S&&S.day,week:S&&S.week,post:!!(S&&S.post),live:!!(S&&S.liveGame)||document.body.classList.contains('ingame'),title:!!document.querySelector('.title,.ngst'),
-    modal:!!m,mt:title,mtext:m?m.innerText.replace(/\s+/g,' ').slice(0,240):'',tab:(tabOn.match(/'(\w+)'/)||[])[1]||'',sub:(window.ui&&ui.sub)||'',
+    modal:!!m,must:!!document.querySelector('.mustbar'),mt:title,mtext:m?m.innerText.replace(/\s+/g,' ').slice(0,240):'',tab:(tabOn.match(/'(\w+)'/)||[])[1]||'',sub:(window.ui&&ui.sub)||'',
     toast:[...document.querySelectorAll('.toast')].filter(v).map(x=>x.innerText.trim()).join(' / ').slice(0,120),tut:!!document.querySelector('.tut')&&v(document.querySelector('.tut')),
     btns,iss,rec:ut&&ut.rec?{w:ut.rec.w,l:ut.rec.l,d:ut.rec.d||0}:null,cash:ut&&ut.cash,sacked:!!(S&&S.mgr&&S.mgr.sacked&&!S.mgr.sacked.done),ver:window.SL&&SL.GAME_VER,
     hist:document.scrollingElement.scrollHeight,vh,sig:(root.innerText||'').replace(/\s+/g,' ').slice(0,160)};});
@@ -135,7 +135,7 @@ for(let step=0;step<MAX;step++){
   // 경기 화면
   if(s.live){cur.live++;const bt=pick(s.btns,/경기 끝까지|끝까지 ▶|이닝 끝까지/)||s.btns.find(x=>x.y)||pick(s.btns,/감독실|계속|▶/);if(!await tap(s,bt,'경기')){await issue(s,'막힘','경기 화면 진행 단추 없음');await p.evaluate(()=>{try{UI.closeModal();UI.navTap('home');}catch(e){}});}continue;}
   // 감독실이 아닌 화면: 할 일 화면이면 노란 단추 하나, 아니면 감독실로
-  if(s.tab&&s.tab!=='home'){const bt=s.btns.find(x=>x.y&&!BAD_ACT.test(x.t));if(chain&&bt&&chain.at!==where(s)+bt.t){chain.at=where(s)+bt.t;chain.taps++;await tap(s,bt,'할 일 화면');continue;}
+  if(s.tab&&s.tab!=='home'){const bt=s.btns.find(x=>x.y&&!BAD_ACT.test(x.t));if(!chain&&s.must&&bt){chain={s:s.season,ph:s.phase,wk:s.week,day:s.day,taps:0,start:log.steps.length,must:1};}   /* v241: 「다음 주」가 마감 띠(.mustbar)로 보낸 화면 = 할 일 화면(사람은 그 노랑을 누름 — 감독실로 돌아가 「다음 주」만 되풀이하던 것) */if(chain&&bt&&chain.at!==where(s)+bt.t){chain.at=where(s)+bt.t;chain.taps++;await tap(s,bt,'할 일 화면');continue;}
     if(chain&&!bt)await issue(s,'막다른 화면',`하나씩 처리로 왔는데 노란 단추 없음 · ${where(s)}`);
     if(chain){chain.done=1;log.chains.push(chain);chain=null;}await home();continue;}
   // 감독실
