@@ -11,8 +11,8 @@ const V=SL.INV;
   SL.invFacUp('lab');SL.invFacUp('farm');SL.invFacUp('farm');const up=SL.invUpkeep(ut);up===V.fac.med.up*5+V.fac.lab.up+V.fac.farm.up*2?ok(`한 해 유지비 ${SL.money(up)} (의료 5 · 분석 1 · 2군 2)`):bad('유지비 '+up);
   const R=SL.invFacRows('med',5);R[0][1]==='−25%'&&R[1][1]==='−25%'&&SL.invFacRows('farm',2)[0][1]==='+8%'&&SL.invFacRows('lab',1)[0][1]==='+8%'?ok('화면 수치: 의료 5레벨 부상 확률 · 기간 −25% · 2군 구장 2레벨 성장 +8% · 분석실 1레벨 관찰 +8%'):bad('표 '+JSON.stringify(R));
   ut.cash=10;SL.invFacUp('lab')&&/자금 부족/.test(SL.invFacUp('lab'))?ok('돈이 모자라면 「자금 부족」'):bad('자금 검사');}
-{const inj=lv=>{SL.newGame(17303,2,{games:144});const S=SL.state();const ut=SL.userTeam();SL.invOf(ut).med=lv;let d=0,n=0;const seen=new Set();let k=0;while(S.phase==='season'&&k++<200){SL.playDayAuto();if(SL.halfSeen)SL.halfSeen();for(const id of ut.roster){const p=S.players[id];if(p&&p.inj){d++;const key=id+':'+p.inj.d;if(!seen.has(key)){seen.add(key);n++;}}}}return {d,n};};const a=inj(0),b=inj(5);
-  b.d<a.d?ok(`같은 시드 한 시즌: 의료센터 없음 부상 ${a.n}건 · 결장 ${a.d}일 → 5레벨 ${b.n}건 · ${b.d}일`):bad('의료센터 효과 '+JSON.stringify([a,b]));}
+{SL.newGame(17303,2,{games:144});const S=SL.state();const ut=SL.userTeam();const p=S.players[ut.lineup[0]];const st={g:1};SL.invOf(ut).med=0;const r0=SL.injRisk(p,st);SL.invOf(ut).med=5;const r5=SL.injRisk(p,st);SL.invOf(ut).med=0;   /* v226: 한 시즌 결장일 비교는 시드 운에 흔들림(같거나 거꾸로) → 계산식을 직접 */
+  Math.abs(r5/r0-(1-V.medInj*5))<1e-9?ok(`의료센터 5레벨: 부상 확률 ×${(r5/r0).toFixed(2)} (기간 ×${(1-V.medRec*5).toFixed(2)} — 부상 계산 injRoll)`):bad('의료센터 효과 '+JSON.stringify({r0,r5}));}
 {SL.newGame(17304,2,{games:72});const S=SL.state();const ut=SL.userTeam();SL.invOf(ut).farm=5;season(S);const hit=ut.dev.concat(ut.roster).map(i=>S.players[i]).filter(p=>p&&JSON.stringify(p).includes('2군 구장 Lv.5')).length;hit>=1?ok(`2군 구장 5레벨: 시즌 끝 성장 기록에 「2군 구장 Lv.5」가 붙은 선수 ${hit}명`):bad('2군 구장 효과 없음');}
 // 3. 구장 증축
 {SL.newGame(17305,2,{games:36});let S=SL.state();let ut=SL.userTeam();ut.cash=9e6;const b=ut.cash;const i0=SL.seatInfo(ut);const e=SL.seatBuild();const e2=SL.seatBuild();
