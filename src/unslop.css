@@ -1715,3 +1715,5 @@ html:root.ea[data-theme="light"] :is(.gwhy i,small.trrec){color:var(--text);bord
 .offerform{z-index:6}
 /* v232 (R205): 중계 언더독 타석 띠 */
 .cmctl .cmud{margin:0 0 8px;padding:8px 12px;border:1px solid var(--gold);border-radius:10px;color:var(--gold);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* v232: 중계 주 단추 바탕을 단추 자체에(묶음 상자 바탕만 노랑이라 「진행 방식」 칸이 노랑으로 읽히던 것) */
+.cmv.gp .cmgo .gold.big{background:#f2c14e;color:#14161b}
