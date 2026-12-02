@@ -2,7 +2,7 @@
 const SL=(function(){
 'use strict';
 const VERSION=6;          // 저장 형식 버전 (바뀌면 migrate 필요)
-const GAME_VER='v214';     // 게임 버전 표시 (테스트 요청서에 적는 번호)
+const GAME_VER='v217';     // 게임 버전 표시 (테스트 요청서에 적는 번호)
 // ---------- 밸런스 상수 (여기서만 수정) ----------
 const BAL={
   // v101 (R084) 돈 규모 현실화: 내부 금액 1 = 5만원(WON). 화면은 money()·Ms()가 ×WON 해서 보여 줌 → 모든 금액이 같은 비율로 커져 경제 균형은 그대로, 예전 저장도 그대로 이어짐.
@@ -362,8 +362,9 @@ function makeScout(p,conf){
   return {est:Math.round(est),lo:Math.round(clamp(est-w,30,99)),hi:Math.round(clamp(est+w,30,99)),conf:Math.round(conf*100)/100};
 }
 function improveScout(p,d){
-  const c=clamp(p.scout.conf+d,0,0.95);const k=Math.min(0.6,d*1.5);
-  const est=clamp(p.scout.est*(1-k)+(p.pot+gauss()*(1-c)*5)*k,30,99);const w=(1-c)*11+2;
+  /* v216: 관찰할수록 오차가 확신만큼 줄어듦(남은 오차 = 처음 오차 × (1 − 확신) 비율) — 예전 섞기는 확신 95%에서도 처음 오차의 40%가 남아 「보석?」으로 고른 선수가 늘 높게 보이던 것(평가봇: 30명 평균 +4.2) */
+  const c0=clamp(p.scout.conf||0.3,0,0.95);const c=clamp(c0+d,0,0.95);const sh=(1-c)/Math.max(0.05,1-c0);
+  const est=clamp(p.pot+(p.scout.est-p.pot)*sh+gauss()*(1-c)*2,30,99);const w=(1-c)*11+2;
   p.scout={est:Math.round(est),lo:Math.round(clamp(est-w,30,99)),hi:Math.round(clamp(est+w,30,99)),conf:Math.round(c*100)/100};
 }
 function genAge(){const r=rnd();return r<0.18?ri(18,21):r<0.5?ri(22,25):r<0.82?ri(26,30):ri(31,35);}

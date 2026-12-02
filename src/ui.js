@@ -235,13 +235,12 @@ function roleCmp(p){const ut=SL.userTeam();const isP=SL.isPitcher(p);const r=SL.
   if(isP&&p.pos==='SP'){const rot=ut.rotation.map(id=>S.players[id]).filter(Boolean).sort((a,b)=>SL.calcOvr(b)-SL.calcOvr(a));const k=rot.filter(x=>SL.calcOvr(x)>mid).length+1;const w=rot[rot.length-1];const g=w?Math.round(mid)-Math.round(SL.calcOvr(w)):0;const U=p.teamId!==ut.id?SL.unitGain(ut,p):null;return k<=5?`${k}선발급 (${lbl}) · 지금 5선발 ${w?esc(w.name)+' '+Math.round(SL.calcOvr(w)):'없음'}${U&&U.d>=0.5?` · <b class="up">${U.ko} +${U.d}</b>${w&&g>=1?` (자리 +${g})`:''}`:w&&g>=1?` · <b class="up">+${g} 보강</b>`:''}`:`6선발·롱릴리프급 (${lbl}) — 지금 선발진보다 낮음`;}
   if(isP){const cl=ut.closer!=null?S.players[ut.closer]:null;return cl&&mid>SL.calcOvr(cl)?`마무리급 (${lbl}) · 지금 마무리 ${esc(cl.name)} ${Math.round(SL.calcOvr(cl))}`:`불펜 (${lbl})`;}
   // v109 (R091): 자기 자리·두 번째 자리·지명타자 중 가장 보강되는 곳과 비교 + 차이 숫자 (계약 성공과 전력 보강을 따로 보게). 능력은 스카우트 추정치
-  {const U=p.teamId!==ut.id?SL.unitGain(ut,p):null;if(U&&U.d>=0.5&&U.pos){const cur=ut.lineup.find(id=>ut.pos[id]===U.pos);const cp=cur!=null&&cur!==p.id?S.players[cur]:null;const cv=cp?(U.pos==='DH'?SL.calcOvr(cp):SL.posOvr(cp,U.pos)):0;const g=cp?Math.round(mid)-Math.round(cv):null;
-    return `${SL.POS_KO[U.pos]} 주전${cp?` ${esc(cp.name)} ${Math.round(cv)}`:''} → ${lbl} · <b class="up">${U.ko} +${U.d}</b>${g!=null?` (자리 ${g>=1?'+'+g:g<=-1?g:'±0'})`:''}`;}}   /* v214: 진단 · 협상 같은 숫자(단위 전력 · 주전 자리) — 진단 「주전 LF」인데 협상 「백업」이던 것 */
   let bst=null;for(const pos of [p.pos].concat(p.pos2?[p.pos2]:[]).concat(['DH'])){const cur=ut.lineup.find(id=>ut.pos[id]===pos);if(cur===p.id)return `${SL.POS_KO[pos]} 주전`;const cp=cur!=null?S.players[cur]:null;const cv=cp?(pos==='DH'?SL.calcOvr(cp):SL.posOvr(cp,pos)):0;const g=mid-cv;if(!bst||g>bst.g)bst={pos,cp,cv,g};}
   if(!bst.cp)return `${SL.POS_KO[bst.pos]} 주전 자리 비어 있음`;
   /* v117: 어디에도 보강이 안 되면 지명타자가 아니라 제 포지션 주전과 비교 */
-  if(Math.round(mid)-Math.round(bst.cv)<1){const cur=ut.lineup.find(id=>ut.pos[id]===p.pos);const cp=cur!=null?S.players[cur]:null;if(cp)return `${SL.POS_KO[p.pos]} 주전 ${esc(cp.name)} ${Math.round(SL.posOvr(cp,p.pos))} · 백업 (${lbl})`;}
-  const g=Math.round(mid)-Math.round(bst.cv);const U=p.teamId!==ut.id?SL.unitGain(ut,p):null;   /* v214: 진단과 같은 숫자(단위 전력 오름) 먼저 · 자리 값은 괄호 */
+  const U=p.teamId!==ut.id?SL.unitGain(ut,p):null;const uTxt=U&&U.d>=0.5?` · <b class="up">${U.ko} +${U.d}</b>`:'';   /* v216: 자리 · 밀려나는 선수 = 영입 완료 배치(placePlan)와 같은 계산 · 단위 숫자는 진단과 같은 unitGain */
+  if(Math.round(mid)-Math.round(bst.cv)<1){const cur=ut.lineup.find(id=>ut.pos[id]===p.pos);const cp=cur!=null?S.players[cur]:null;if(cp)return `${SL.POS_KO[p.pos]} 주전 ${esc(cp.name)} ${Math.round(SL.posOvr(cp,p.pos))} · 백업 (${lbl})${uTxt}`;}
+  const g=Math.round(mid)-Math.round(bst.cv);
   return `${SL.POS_KO[bst.pos]} 주전 ${esc(bst.cp.name)} ${Math.round(bst.cv)} → ${lbl} · ${U&&U.d>=0.5?`<b class="up">${U.ko} +${U.d}</b> (자리 ${g>=1?'+'+g:'±0'})`:g>=1?`<b class="up">+${g} 보강</b>`:'보강 효과 없음'}`;}
 function scoutCard(p){const k=SL.knOf(p);const isP=SL.isPitcher(p);const keys=isP?SL.PIT_KEYS:SL.BAT_KEYS;const rg=SL.scRegOf(p);const X=SL.scState();const foc=X.list.find(s=>s.focus===p.id);
   let h=`<div class="card">${hd('스카우트 평가',`관찰도 ${k}%`)}<div class="knbar"><i style="width:${k}%"></i></div><div class="muted small" style="margin-bottom:6px">${k<25?'관찰 기록이 거의 없어 능력을 알 수 없음':k<70?'범위로만 보임 · 스카우트가 볼수록 좁아짐':'거의 정확한 평가'}</div>
@@ -1904,7 +1903,7 @@ function initForm(pid){const neg=S.market.negs.find(n=>n.pid===pid);if(!neg)retu
   {const lo=(S.market.lastOff||{})[pid];const F=SL.faM?SL.faM(pid):null;const mine=F&&F.mine;const st=neg.stage;
     if(lo&&lo.s===S.season&&lo.ph===S.phase&&(st==='club'?lo.stage==='club':lo.stage!=='club')){ui.form={pid,fee:lo.fee||0,salary:lo.salary||0,bonus:lo.bonus||0,years:lo.years||1,promise:!!lo.promise,raise:lo.raise||0,buy:lo.buy||0};if(st==='club'&&!ui.form.fee)ui.form.fee=Math.round(SL.calcValue(p)/100)*100;return;}
     if(mine&&st!=='club'){ui.form={pid,fee:0,salary:mine.sal,bonus:mine.bonus||0,years:mine.yrs||1,promise:!!mine.promise};return;}}
-  if(neg.stage==='club')ui.form={pid,fee:neg.os?Math.round(neg.ask*0.85/100)*100:Math.round(SL.calcValue(p)/100)*100,salary:0,bonus:0,years:2,promise:false};
+  if(neg.stage==='club'){const I=SL.budgetInfo();const ok=neg.ask&&(!I||neg.ask<=Math.max(0,I.xferLeft))&&neg.ask<=SL.userTeam().cash;ui.form={pid,fee:neg.os?Math.round(neg.ask*0.85/100)*100:ok?neg.ask:Math.round(SL.calcValue(p)/100)*100,salary:0,bonus:0,years:2,promise:false};}   /* v217: 다른 구단 선수 첫 제안 = 카드의 예상 이적료(요구) — 시장가치로 나가 거절부터 겪던 것 */
   else if(neg.major)ui.form={pid,fee:0,salary:Math.round(neg.demand*0.95/10)*10,bonus:neg.bonusAsk||0,years:neg.yrsAsk||2,promise:false};
   else ui.form={pid,fee:0,salary:Math.round(neg.demand*0.9/10)*10,bonus:0,years:neg.fgn1?1:neg.mode==='renew'&&p.age>=32?1:2,promise:false};
   /* v209 (R181): 처음 여는 협상은 「요구대로」가 기본 — 노란 단추 한 번에 계약(깎고 싶으면 「요구액 95%」). 예산 · 정원이 막으면 예전 값 */
