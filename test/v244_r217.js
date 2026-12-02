@@ -16,5 +16,7 @@ const F='file://'+path.resolve(__dirname,'../stoveleague.html');
   // 4. 결산 「겨울 영입이 바꾼 것」
   {const r=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();const q=ut.lineup.map(id=>S.players[id]).sort((a,b)=>SL.calcOvr(b)-SL.calcOvr(a))[0];const j0=q.join;q.join={s:S.season,ph:'offseason',t:ut.id};const row=UI.chk200.winterGain(S.season+1);q.join=j0;const none=UI.chk200.winterGain(S.season+1);return {row,none,name:q.name};});
     r.row&&r.row[0]==='겨울 영입이 바꾼 것'&&new RegExp('주전 1명 '+r.name+' · 주전 평균 \\+[\\d.]+ · 약 \\+[\\d.]+승\\(계산\\)').test(r.row[1])?ok(`결산 「${r.row[0]} · ${r.row[1]}」`):bad('겨울 영입 '+JSON.stringify(r));}
+  // 5. 개막 전 확인: 못 하는 신인 계약은 단추 대신 이유(draftSignBlock)
+  {const r=await p.evaluate(()=>{const ut=SL.userTeam();return {f:typeof SL.draftSignBlock,x:SL.draftSignBlock(ut.roster[0])};});r.f==='function'&&r.x==='지명 선수 아님'?ok('draftSignBlock — 지명 선수 아님'):bad('draftSignBlock '+JSON.stringify(r));}
   errs.length?bad('페이지 오류 '+errs.slice(0,3).join(' | ')):ok('페이지 오류 0');
   await b.close();console.log(fails?`v244 실패 ${fails}`:'v244 통과');process.exit(fails?1:0);})();
