@@ -121,7 +121,7 @@ for(let step=0;step<MAX;step++){
     if(!bt&&PER!=='lazy'&&/써 보기/.test(s.mtext))bt=pick(bs,/써 보기/);
     if(!bt&&PER==='lazy')bt=pick(bs,/결과만|이 경기 자동|자동/);
     const okY=x=>x.y&&!BAD_ACT.test(x.t)&&!(PER==='lazy'&&/경기 보기|직접|경기 시작/.test(x.t))&&!avoid.has(where(s)+'>'+x.t);
-    if(!bt)bt=bs.find(x=>okY(x)&&x.bar)||bs.find(okY)||pick(bs,/^(계속|다음|확인|넘기고|시즌 계속|감독실|건너뛰)/);
+    if(!bt)bt=bs.find(x=>okY(x)&&x.bar)||bs.find(okY)||pick(bs,/^(계속|다음|확인|넘기고|시즌 계속|감독실|건너뛰|7경기 더)/);   /* v223: 노랑이 「직접 보기」뿐이면 경기 안 보는 초보는 진행 단추 */
     if(!bt){bt=pickOrd(bs,[/동계훈련|잔류/,/^거절|모두 거절/,/나중에/,/유지|그대로|기본/]);if(bt)await issue(s,'기본 선택 없음',`할 일 창에 노란 단추 없음 · 「${bt.t.slice(0,16)}」 골라 넘어감`);}
     if(!bt)bt=pick(bs,/닫기|✕|×/)||pick(bs,/^취소$/);
     if(bt&&/결정 \d|답/.test(s.mtext)&&/계속|넘기고/.test(bt.t))cur.skippedDec=(cur.skippedDec||0)+1;
