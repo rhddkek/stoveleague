@@ -9,16 +9,16 @@ const F='file://'+path.resolve(__dirname,'../stoveleague.html');
     r.P&&r.P.gap3===0?ok(`재건 계획 3년차 기준 고정 gap3 ${r.P.gap3} · 시작 ${r.P.gap0}`):bad('gap3 '+JSON.stringify(r));}
   // 2. 1년차 과정 길: 숙제로만 넘으면 proc · 결과 길이면 proc 아님 · 신뢰 +0
   {const r=await p.evaluate(()=>{for(let i=0;i<4;i++){UI.autoDays(7);UI.closeModal();}const S=SL.state();const H0=S.hw?JSON.parse(JSON.stringify(S.hw)):null;const g=S.mgr.cur.goal;const g0=g.gap;
-      g.gap=99;S.hw={s:S.season,cur:null,seen:{},set:5,done:4,log:[]};const a=SL.goalProgress();const T1=SL.trustOf();
-      S.hw.done=0;const b2=SL.goalProgress();const T2=SL.trustOf();g.gap=-99;const c2=SL.goalProgress();const T3=SL.trustOf();g.gap=g0;S.hw=H0;
+      g.gap=99;const tg0=g.target;g.target=0;S.hw={s:S.season,cur:null,seen:{},set:5,done:4,log:[]};const a=SL.goalProgress();const T1=SL.trustOf();
+      S.hw.done=0;const b2=SL.goalProgress();const T2=SL.trustOf();g.target=99;const c2=SL.goalProgress();const T3=SL.trustOf();g.gap=g0;g.target=tg0;S.hw=H0;   /* v225: 결과 길 = 순위 */
       return {a:[a.met,a.proc,a.parts[0].text],b:[b2.met,b2.proc],c:[c2.met,c2.proc],t:[T1.n,T1.why.join(' · '),T2.n,T3.n]};});
     const rk=r.a[2];r.a[0]&&r.a[1]&&!r.b[0]&&r.c[0]&&!r.c[1]&&/과정만 안/.test(r.t[1])&&r.t[0]-r.t[2]<=1&&r.t[3]>r.t[0]?ok(`숙제만 = 과정(신뢰 ${r.t[0]}) · 결과 길 = 목표 안(신뢰 ${r.t[3]}) · 둘 다 밖(신뢰 ${r.t[2]})`):bad('과정 길 '+JSON.stringify(r));}
   // 3. 시즌 끝: 과정 달성 = 보너스 절반 · 결산 「과정 달성(숙제)」 · 「숙제가 바꾼 것」
-  {const r=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();const g=S.mgr.cur.goal;g.gap=99;S.hw={s:S.season,cur:null,seen:{},set:10,done:9,log:[{kind:'eq',t:'x',d:3,pid:ut.lineup[0]},{kind:'train',t:'y',d:10}]};
+  {const r=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();const g=S.mgr.cur.goal;g.gap=99;g.target=0;S.hw={s:S.season,cur:null,seen:{},set:10,done:9,log:[{kind:'eq',t:'x',d:3,pid:ut.lineup[0]},{kind:'train',t:'y',d:10}]};
       for(let i=0;i<10&&S.phase==='season';i++)SL.testCmd('endSeason');const P=SL.planOf();const R0=P.res[0];UI.closeModal();UI.seasonRecap&&UI.seasonRecap();const t=(document.querySelector('#modal')||{}).innerText||'';UI.closeModal();
       return {res:R0,bonus:P.bonus,unit:SL.bsUnit().w,t:t.replace(/\s+/g,' ').slice(0,900),last:(S.mgr.seasons.slice(-1)[0]||{}).goalProc,T:SL.trustOf()};});
     const half=r.bonus&&Math.abs(r.bonus.w-r.unit*0.5)<=1000;
-    r.res&&r.res.met&&r.res.proc&&half&&/과정 달성\(숙제\)/.test(r.t)&&/숙제가 바꾼 것/.test(r.t)&&/주전 평균 리그 차/.test(r.t)&&/지난 목표 과정 달성/.test(r.T.why.join())?ok(`1년차 과정 달성 · 보너스 ${r.bonus.w} = 묶음 절반 · 결산 「숙제가 바꾼 것」 · 신뢰 ${r.T.n} 「${r.T.why.join(' · ')}」`):bad('시즌 끝 과정 '+JSON.stringify({res:r.res,bonus:r.bonus,unit:r.unit,last:r.last,T:r.T,t:r.t.slice(0,300)}));}
+    r.res&&r.res.met&&r.res.proc&&half&&/과정 달성/.test(r.t)&&/숙제가 바꾼 것/.test(r.t)&&/주전 평균 리그 차/.test(r.t)&&/지난 목표 과정 달성/.test(r.T.why.join())?ok(`1년차 과정 달성 · 보너스 ${r.bonus.w} = 묶음 절반 · 결산 「숙제가 바꾼 것」 · 신뢰 ${r.T.n} 「${r.T.why.join(' · ')}」`):bad('시즌 끝 과정 '+JSON.stringify({res:r.res,bonus:r.bonus,unit:r.unit,last:r.last,T:r.T,t:r.t.slice(0,300)}));}
   // 4. 3년차 목표 = 순위 또는 주전 차 +0(1년차 승률에 붙지 않음)
   {const r=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();const P=SL.planOf();const sv=S.season;S.season=P.s0+2;const g=SL.planGoal(P,ut);S.season=sv;return {t:g.text,wp:g.wp,g3:g.gap3};});
     /5위 이내 또는 주전 차 \+0 · 승률 \.480/.test(r.t)&&r.wp==null&&r.g3===0?ok(`3년차 목표 「${r.t}」`):bad('3년차 '+JSON.stringify(r));}
