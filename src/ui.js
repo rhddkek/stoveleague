@@ -2140,7 +2140,7 @@ const A={
     modal(`<div class="row" style="gap:10px;margin-bottom:10px">${face(p,48)}<div><h3 style="margin:0">${esc(p.name)} 방출</h3><div class="small muted">${p.pos} · ${p.age}세 · 종합 ${Math.round(SL.calcOvr(p))} · 연봉 ${Ms(sal)} · ${yrs}년 남음</div></div></div>
       <div class="swb"><div><span>위약금 (지금 지급)</span><b>${Ms(sev)}</b></div><div><span>남은 연봉 (안 냄)</span><b>${Ms(sal*Math.max(1,yrs))}</b></div><div><span>현금</span><b>${Ms(ut.cash)} → ${Ms(ut.cash-sev)}</b></div><div><span>선수단</span><b>${n}명 → ${ut.dev.includes(pid)?n:n-1}명</b></div></div>
       <div class="sww">되돌릴 수 없음<small>방출한 선수는 FA가 되어 다른 구단이 데려갈 수 있음</small></div>${blk?`<div class="small bad" style="margin:0 0 8px">${blk}</div>`:''}
-      <div class="gobar lugo in grgo rk3"><button class="primary" ${blk?'disabled':''} onclick="UI.release(${pid})">방출 확정</button><button class="ghost" onclick="UI.closeModal()">취소</button></div>`);},
+      <div class="gobar lugo in grgo rk3"><button class="${blk?'ghost':'primary'}" ${blk?'disabled':''} onclick="UI.release(${pid})">방출 확정</button><button class="ghost" onclick="UI.closeModal()">취소</button></div>`);},
   parkRemodel(k){const e=SL.parkRemodel(k);toast(e||'홈구장 공사를 마침',2600);if(!e)autosave();render();},
   release(pid){const q=S.players[pid];const fg=q&&SL.isFgn(q)&&SL.userTeam().league==='KR';const e=SL.releasePlayer(pid);toast(e||(fg?'방출 — 외국인 빈자리를 채울 후보를 봄':'방출'),2800);autosave();closeModal();if(!e)ui.view=ui.stack.pop()||null;if(!e&&fg){A.fgnOpen();return;}render();},   /* v137 (R108): 외국인을 내보내면 바로 외국인 관리(빈자리)로 */
   resFocus(pid,on){const e=SL.setResFocus(pid,on);toast(e||(on?'2군 집중 육성으로 지정 (다음 2군 주간부터)':'2군 집중 육성을 해제'));autosave();render();},

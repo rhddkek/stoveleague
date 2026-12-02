@@ -1721,3 +1721,6 @@ html:root.ea[data-theme="light"] :is(.gwhy i,small.trrec){color:var(--text);bord
 body:has(>#modal.modal-bg) #app :is(button.primary,.nextb,.mkgo:not(.sub),.gxgo,.gold:not(.gxgo *)){filter:grayscale(1) brightness(.7)}
 /* v239 (R212): 감독 제의 비교 한 줄 */
 .jcmp{margin:0 0 8px;padding:8px 12px;border:1px solid var(--line,rgba(255,255,255,.1));border-radius:10px;color:var(--dim,#a3a9b6)}.jcmp b{color:var(--fg,#e8ecf4);font-weight:600;margin-right:6px}
+
+/* v246 (R219): 할 일 알약이 화면 아래 경고 줄 · 단추 위 설명을 가리지 않게 — 알약이 있으면 내용 아래 여백 */
+body:has(.chainpill) #app .content{padding-bottom:64px}
