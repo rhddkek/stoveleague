@@ -1,0 +1,31 @@
+// v213 (R186): 과녁 고치기 — 장비 추천 = 경기에 나오는 선수 · 보석 바닥(1군 수준 − 6) · 예상 역할 · FA 없으면 해외 · 트레이드(닫기 노랑 없음) · 「예산 전환 · 협상」 한 단추 · 막힌 협상 노랑 = 막힘 풀기 · 단계 화살표 채움 없음 · 막다름 추천 접기
+const {chromium}=require('playwright');const path=require('path');let fails=0;const bad=m=>{fails++;console.log('  FAIL:',m);};const ok=m=>console.log('  OK',m);
+const F='file://'+path.resolve(__dirname,'../stoveleague.html');
+(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message.slice(0,160)));
+  await p.goto(F);await p.waitForTimeout(600);
+  await p.evaluate(()=>{UI.setSeed(24680);UI.pickLg('KR');UI.newGame();UI.tutSkip&&UI.tutSkip();UI.closeModal();for(let i=0;i<3;i++){UI.autoDays(7);UI.closeModal();}});
+  // 1. 장비 추천: 모든 장비의 상위 후보가 경기에 나오는 선수(주전 · 선발 · 마무리 · 필승조 · 자주 출장)
+  {const r=await p.evaluate(()=>{const ut=SL.userTeam();const S=SL.state();const all=Object.keys(SL.EQUIP).flatMap(k=>SL.eqBest(k,3));const bench=ut.roster.map(id=>S.players[id]).filter(q=>q&&!SL.eqRole(ut,q));return {n:all.length,role:all.every(x=>SL.eqRole(ut,x.p)),roles:[...new Set(all.map(x=>SL.eqRole(ut,x.p).split(' ')[0]))],bench:bench.length,inB:all.some(x=>bench.includes(x.p))};});
+    r.n>0&&r.role&&!r.inB&&r.bench>0?ok(`장비 후보 ${r.n}줄 모두 경기에 나오는 선수(${r.roles.join(' · ')}) · 벤치 ${r.bench}명 제외`):bad('장비 과녁 '+JSON.stringify(r));}
+  // 2. 보석 바닥: 차이 ≥ 6 · 확신 ≥ 0.5여도 우리 평가가 1군 수준 − 6 아래면 보석 아님 · 예상 역할
+  {const r=await p.evaluate(()=>{const S=SL.state();let g=0;while(S.phase==='season'&&!(S.dclass&&S.dclass.s===S.season)&&g++<40){UI.autoDays(7);UI.closeModal();}UI.closeModal();if(!S.dclass)return {skip:1};const q=S.players[S.dclass.ids[0]];const sv=JSON.stringify(q.scout);const fl=SL.gemFloor();const cs=SL.consOf(q);
+      q.scout={est:fl-1,lo:fl-4,hi:fl+2,conf:0.8};const lowGap=q.scout.est-cs;const a=SL.gemOf(q);const ra=SL.gemRole(q);q.scout={est:Math.max(fl+2,cs+7),lo:0,hi:0,conf:0.8};const b2=SL.gemOf(q);const rb=SL.gemRole(q);UI.openPlayer(q.id);const t=(document.querySelector('#modal').innerText.match(/예상 역할\s*\n?\s*[^\n]+/)||[''])[0];UI.closeModal();q.scout=JSON.parse(sv);return {fl,a,b:b2,ra,rb,t,lowGap};});
+    r.skip?ok('드래프트 후보 공개 전 — 건너뜀'):(!r.a&&r.b&&r.ra==='2군감'&&/주전급|백업급/.test(r.rb)&&/예상 역할/.test(r.t)?ok(`보석 바닥 ${r.fl}: 아래면 아님(${r.ra}) · 위면 보석(${r.rb}) · 카드 「${r.t.replace(/\s+/g,' ')}」`):bad('보석 바닥 '+JSON.stringify(r)));}
+  // 3. 「보석?」 뜻 알림은 짧게(머리줄에 들어가게)
+  {const r=await p.evaluate(()=>{const S=SL.state();const q=S.dclass&&S.players[S.dclass.ids[1]];if(!q)return {skip:1};UI.gemWhy(q.id);return {t:(document.getElementById('toast')||{}).textContent||''};});
+    r.skip||(/^우리 \S+ · 남 \S+ · 확신 \d+% · /.test(r.t)&&r.t.length<=32)?ok(`보석 알림 「${r.t||'건너뜀'}」`):bad('보석 알림 '+JSON.stringify(r));}
+  // 4. 겨울 진단: FA 후보가 없으면 노랑 = 해외 보강 또는 트레이드 찾기(「닫기」 노랑 없음)
+  {const r=await p.evaluate(()=>{const S=SL.state();for(let i=0;i<10&&S.phase==='season';i++)SL.testCmd('endSeason');UI.closeModal();const fa0=S.fa,m0=S.faM&&S.faM.m;S.fa=[];if(S.faM)S.faM.m={};UI.diagView();const m=document.querySelector('#modal');const prim=[...m.querySelectorAll('button.primary')].map(x=>x.textContent);const t=m.innerText;UI.closeModal();S.fa=fa0;if(S.faM)S.faM.m=m0;return {prim,none:/FA · 해외로 오르는 선수 없음|· 해외/.test(t),dn:S.diagNone};});
+    r.prim.length===1&&/^(해외 보강 · |트레이드 찾기)/.test(r.prim[0])&&r.none?ok(`FA 0명 진단 노랑 「${r.prim[0]}」`):bad('진단 막다름 '+JSON.stringify(r));
+    // 5. 같은 겨울 다음 주: 코치 추천 「○○ 전력 n위 · 전력 진단」 접힘(진단 후보 0이었으면)
+    const r2=await p.evaluate(()=>{const S=SL.state();const k=S.diagNone;if(!k)return {skip:1};SL.advanceWeek();UI.closeModal();const RE=/(외야|내야|포수|선발진|불펜|지명타자) 전력 \d+위/;const dn=S.diagNone;S.diagNone=null;UI.go('home');const a=RE.test(document.querySelector('.content').innerText);S.diagNone=dn;UI.render();const b=RE.test(document.querySelector('.content').innerText);return {a,b};});
+    r2.skip||(r2.a&&!r2.b)||(!r2.a&&!r2.b)?ok(`진단 후보 0 → 다음 주 코치 추천 「○○ 전력 n위」 ${r2.a?'있다가 접힘':'(이번 판엔 없음)'}`):bad('추천 접기 '+JSON.stringify(r2));}
+  // 6. 연봉 여유 밖 FA: 카드 노랑 「예산 전환 n번 · 협상」 → 누르면 전환 + 협상 창(요구대로)
+  {const r=await p.evaluate(()=>{const S=SL.state();const B=S.budget;const I0=SL.budgetInfo();B.wage=I0.pay+2000;const I=SL.budgetInfo();const ids=Object.keys((S.faM&&S.faM.m)||{}).map(Number);const q=ids.map(id=>S.players[id]).filter(x=>x&&x.teamId==null&&!SL.isFgn(x)).map(x=>({x,sal:SL.faM(x.id).ask.sal})).filter(o=>o.sal>I.wageLeft&&o.sal<=I.wageLeft+SL.bsUnit().w*3).sort((a,b)=>a.sal-b.sal)[0];if(!q)return {skip:1};
+      UI.openPlayer(q.x.id);const prim=[...document.querySelectorAll('#modal button.primary')].map(x=>x.textContent);const btn=[...document.querySelectorAll('#modal button.primary')].find(x=>/예산 전환 \d번 · 협상/.test(x.textContent));btn&&btn.click();const I2=SL.budgetInfo();const tbl=!!document.querySelector('.tbl3');const pb=[...document.querySelectorAll('.gobar button.primary')].map(x=>x.textContent);return {prim,w0:I.wageLeft,w1:I2.wageLeft,tbl,pb,pid:q.x.id};});
+    r.skip?ok('전환이 필요한 FA 없음 — 건너뜀'):(/예산 전환 \d번 · 협상/.test(r.prim.join())&&r.w1>r.w0&&r.tbl&&/계약 확정|제안하기/.test(r.pb.join())?ok(`카드 「${r.prim[0]}」 → 연봉 여유 ${r.w0} → ${r.w1} · 협상 「${r.pb[0]}」`):bad('전환 후 협상 '+JSON.stringify(r)));
+    // 7. 협상에서 막히면(연봉 여유 밖으로 다시) 노랑 = 「예산 전환 n번 · 요구대로」 · 단계 화살표는 채움 없음
+    if(!r.skip){const r2=await p.evaluate(()=>{const S=SL.state();const B=S.budget;const I0=SL.budgetInfo();B.wage=I0.pay+2000;B.shift=0;UI.render();const pb=[...document.querySelectorAll('.gobar button.primary')].map(x=>x.textContent);const on=document.querySelector('.steps3 span.on');const bg=on?getComputedStyle(on).backgroundColor:'';const btn=document.querySelector('.gobar button.primary');btn&&btn.click();UI.render();const pb2=[...document.querySelectorAll('.gobar button.primary')].map(x=>x.textContent);return {pb,bg,pb2};});
+      /예산 전환 \d번 · 요구대로/.test(r2.pb.join())&&!/242, 193, 78/.test(r2.bg)&&/계약 확정|제안하기/.test(r2.pb2.join())?ok(`막힌 협상 노랑 「${r2.pb[0]}」 → 「${r2.pb2[0]}」 · 단계 칸 바탕 ${r2.bg}`):bad('막힌 협상 '+JSON.stringify(r2));}}
+  errs.length?bad('페이지 오류 '+errs.slice(0,3).join(' | ')):ok('페이지 오류 0');
+  await b.close();console.log(fails?`v213 실패 ${fails}`:'v213 통과');process.exit(fails?1:0);})();

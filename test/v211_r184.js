@@ -15,11 +15,11 @@ const F='file://'+path.resolve(__dirname,'../stoveleague.html');
     r.n>0&&r.all&&!r.box?ok(`추천대로 ${r.n}명 → 모두 약한 능력 집중 · 추천 카드 사라짐`):bad('추천대로 '+JSON.stringify(r));}
   // 3. 성장 이유: 8주 뒤 집중 훈련한 선수 「○○ 집중 훈련」(직접) · 나쁜 이유(피로 · 부족 · 과도 · 벤치) 없음 · 카드에 「직접」이 맨 앞
   {const r=await p.evaluate(()=>{for(let i=0;i<8;i++){UI.autoDays(7);UI.closeModal();}const S=SL.state();const ut=SL.userTeam();const ps=ut.roster.concat(ut.dev).map(id=>S.players[id]).filter(Boolean);
-      const W=ps.map(q=>({q,w:SL.growWhy(q,S.season)}));const badW=W.flatMap(x=>x.w).filter(x=>/피로|부족|과도|벤치|감소/.test(x.t)||x.v<0.1).map(x=>x.t);const d=W.filter(x=>x.w.some(y=>y.direct&&/집중 훈련/.test(y.t)));
+      const W=ps.map(q=>({q,w:SL.growWhy(q,S.season)}));const badW=W.flatMap(x=>x.w).filter(x=>/피로|부족|과도|벤치|감소/.test(x.t)||x.v<0.1).map(x=>x.t);const d=W.filter(x=>x.w.some(y=>y.bulk&&/집중 훈련/.test(y.t)));   /* v212: 일괄 「추천대로」는 「직접」이 아니라 「일괄」 */
       const q=d.sort((a,b)=>SL.calcOvr(b.q)-SL.calcOvr(a.q))[0];if(!q)return {n:0,badW};UI.openPlayer(q.q.id);const g=document.querySelector('#modal .gwhy');const t=g&&g.innerText;UI.closeModal();return {n:d.length,badW,t,name:q.q.name};});
-    r.n>0&&!r.badW.length&&/^[^·]*집중 훈련\s*직접/.test(r.t||'')?ok(`집중 훈련 성장 ${r.n}명 · 나쁜 이유 0 · ${r.name} 카드 「${r.t}」`):bad('성장 이유 '+JSON.stringify(r));}
+    r.n>0&&!r.badW.length&&/집중 훈련\s*일괄/.test(r.t||'')&&!/직접/.test(r.t||'')?ok(`집중 훈련 성장 ${r.n}명 · 나쁜 이유 0 · ${r.name} 카드 「${r.t}」`):bad('성장 이유 '+JSON.stringify(r));}
   // 4. 다음 목표 줄: 재건 과제 하나(관찰 · 장비 · 원석 · 훈련 중) · 단추 = 테두리 · 한 경기 결과 창에도
-  {const r=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();for(const id of ut.roster){const q=S.players[id];if(q&&q.age<=25)q.focus='balance';}const H=UI.hooksOf();const x=H.find(h=>/^(드래프트 후보 · 관찰|장비 · |원석 · |훈련 · )/.test(h.t));
+  {const r=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();for(const id of ut.roster){const q=S.players[id];if(q&&q.age<=25)q.focus='balance';}const H=UI.hooksOf();const x=H.find(h=>/^(이번 주 숙제 · )?(드래프트 후보 · 관찰|장비 · |원석 · |훈련 · )/.test(h.t));
       UI.autoDays(1);const m=document.querySelector('#modal .hooks');const bt=m?[...m.querySelectorAll('button')].map(e=>({t:e.textContent,p:e.classList.contains('primary')})):[];UI.closeModal();return {x,n:H.length,bt,in:!!m&&!!x&&m.innerText.includes(x.t.split(' · ')[0])};});
     r.x&&r.x.b&&r.n<=3&&r.bt.every(e=>!e.p)?ok(`다음 목표 「${r.x.t}」 [${r.x.b}] · 결과 창 단추 ${r.bt.map(e=>e.t).join(' ')} (노랑 없음)`):bad('재건 과제 '+JSON.stringify(r));}
   // 5. 시즌 중 드래프트 후보: 카드 「지명 예상 · 평가」 + 관찰 단추(지명 단추 없음) · 관찰 누르면 관찰 목록에 · 「보석?」 누르면 뜻
@@ -28,7 +28,7 @@ const F='file://'+path.resolve(__dirname,'../stoveleague.html');
       const wb=[...m.querySelectorAll('button')].find(e=>/☆ 관찰/.test(e.textContent));wb&&wb.click();const W=(S.draftWatch||[]).includes(q.id);UI.closeModal();
       const h=S.dclass.ids.map(id=>S.players[id]).find(z=>z.scout&&z.scout.conf<SL.GEM_FX.conf);let tip='';if(h){const c0=SL.consOf(h);const sv=JSON.stringify(h.scout);h.scout.est=c0+SL.GEM_FX.gap+3;UI.gemWhy(h.id);tip=(document.getElementById('toast')||{}).textContent||'';h.scout=JSON.parse(sv);}
       return {pred:/지명 예상/.test(t),eval:/평가/.test(t),w,pick:bt.some(x=>/^지명/.test(x)),W,tip};});
-    r.skip?ok('드래프트 후보 공개 전 — 건너뜀'):(r.pred&&r.eval&&r.w&&!r.pick&&r.W&&/우리 평가 .+ · 다른 구단 .+ · 확신 \d+%/.test(r.tip)?ok(`시즌 중 후보 카드: 지명 예상 · 평가 · [${r.w}] → 관찰 목록 · 「보석?」 → 「${r.tip}」`):bad('후보 카드 '+JSON.stringify(r)));}
+    r.skip?ok('드래프트 후보 공개 전 — 건너뜀'):(r.pred&&r.eval&&r.w&&!r.pick&&r.W&&/우리 \S+ · 남 \S+ · 확신 \d+%/.test(r.tip)?ok(`시즌 중 후보 카드: 지명 예상 · 평가 · [${r.w}] → 관찰 목록 · 「보석?」 → 「${r.tip}」`):bad('후보 카드 '+JSON.stringify(r)));}
   // 6. 배치: 영입 완료 할 일 → 고른 역할(벤치)로 배치하면 할 일에서 빠짐(다음 주에 같은 「배치」 없음)
   {const r=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();const id=ut.roster.find(x=>{const q=S.players[x];if(!q||ut.lineup.includes(x)||ut.rotation.includes(x)||ut.bullpen.includes(x))return false;const pl=SL.placePlan(x);return pl&&!pl.none&&!pl.done;});if(id==null)return {skip:true};
       S.signQ=(S.signQ||[]).filter(x=>x.pid!==id);S.signQ.push({pid:id,c:S.clock,sal:0,yrs:1,cash1:ut.cash});const a=UI.placeTodoIds().includes(id);UI.placeRole(id,SL.isPitcher(S.players[id])?'pen':'bench');const b2=UI.placeTodoIds().includes(id);UI.closeModal();return {a,b:b2};});
