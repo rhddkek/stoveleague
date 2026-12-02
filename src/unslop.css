@@ -1724,3 +1724,6 @@ body:has(>#modal.modal-bg) #app :is(button.primary,.nextb,.mkgo:not(.sub),.gxgo,
 
 /* v246 (R219): 할 일 알약이 화면 아래 경고 줄 · 단추 위 설명을 가리지 않게 — 알약이 있으면 내용 아래 여백 */
 body:has(.chainpill) #app .content{padding-bottom:64px}
+
+/* v247 (플레이봇 대만 2시즌): 꺼진 노랑 금지 — 노랑 채움 단추가 disabled면 어디서나 테두리(누를 수 없는 노랑을 따르다 멈추지 않게) */
+:root.ea body:not(.ingame) button:disabled:not(._a):not(._b):not(._c):is(.primary,.go,.pick,.nextb,.gold){background:transparent!important;color:var(--muted,#9aa0ad)!important;border:1px solid var(--line,#2a2d35)!important;box-shadow:none!important}

@@ -13,5 +13,12 @@ const F='file://'+path.resolve(__dirname,'../stoveleague.html');
   {const html=fs.readFileSync(path.resolve(__dirname,'../stoveleague.html'),'utf8');const a=/'젊은 후보 없음 · 돈으로 키우기'/.test(html)&&/taskSgo\(\)\{/.test(html),b2=/Math\.max\(0,ut\.cash\)\*0\.15/.test(html),c2=/k:'acad:'\+nat/.test(html);a&&b2&&c2?ok('젊은 후보 없음 → 돈으로 키우기 · 쓸 수 있는 돈 바닥 15% · 아카데미 추천'):bad('소스 '+JSON.stringify({a,b2,c2}));}
   // 4. 재계약 끝 = 재계약 완료 화면(배치 화면 아님)
   {const r=await p.evaluate(()=>{const ut=SL.userTeam();const q=SL.state().players[ut.roster[0]];UI.go('home');const src=String(UI.render);return {ok:typeof UI.back==='function'};});const html=fs.readFileSync(path.resolve(__dirname,'../stoveleague.html'),'utf8');/if\(v\.mode==='renew'\)\{const c=p\.contract;return `<div class=\\"pv\\">/.test(html)||/v\.mode==='renew'/.test(html)?ok('재계약 끝 = 「재계약 완료 · 확인」(배치 화면 아님)'):bad('재계약 완료 화면');}
+  // 5. 플레이봇 대만 2시즌: 꺼진 노랑(disabled .go · .primary)은 어디서나 테두리 · 못 하는 신인 계약 창은 이유 + 노랑 나중에
+  {const r=await p.evaluate(()=>{const d=document.createElement('div');d.className='content';d.innerHTML='<div class="stvact"><button class="go" disabled>전환</button></div><button class="primary" disabled>x</button>';document.querySelector('#app').appendChild(d);const bg=[...d.querySelectorAll('button')].map(e=>getComputedStyle(e).backgroundColor);d.remove();
+      const S=SL.state();const ut=SL.userTeam();const q=Object.values(S.players).find(x=>x.teamId==null&&!x.drafted)||S.players[ut.roster[ut.roster.length-1]];const keep=ut.cash;const pid=q.id;const was=q.drafted;q.drafted={team:ut.id,round:8,no:48,ask:ut.cash+1,dest:'dev'};S.draft=S.draft||{pool:[],picks:[],done:true};const addP=!S.draft.pool.includes(pid);if(addP)S.draft.pool.push(pid);
+      UI.dsignView(pid);const m=document.querySelector('.modal');const t=m?m.innerText.replace(/\s+/g,' '):'';const y=m?[...m.querySelectorAll('button.primary')].map(e=>e.textContent.trim()):[];UI.closeModal();q.drafted=was;if(addP)S.draft.pool.pop();return {bg,t,y,blk:SL.draftSignBlock(pid)};});
+    const yel=r.bg.filter(c=>{const m=c.match(/[\d.]+/g);return m&&+m[0]>200&&+m[1]>150&&+m[2]<120&&(m[3]===undefined||+m[3]>.5);});
+    !yel.length?ok('꺼진 노랑 단추 = 테두리 '+r.bg.join(' / ')):bad('꺼진 노랑 '+r.bg.join(' / '));
+    /계약 불가 · 현금 부족/.test(r.t)&&r.y.join()==='나중에'?ok('못 하는 신인 계약 = 이유 + 노랑 나중에'):bad('신인 계약 창 '+r.t.slice(0,120)+' 노랑 '+r.y.join());}
   errs.length?bad('페이지 오류 '+errs.slice(0,3).join(' | ')):ok('페이지 오류 0');
   await b.close();console.log(fails?`v247 실패 ${fails}`:'v247 통과');process.exit(fails?1:0);})();
