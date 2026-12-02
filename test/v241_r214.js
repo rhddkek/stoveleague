@@ -18,5 +18,8 @@ const F='file://'+path.resolve(__dirname,'../stoveleague.html');
   // 4. 남는 현금: 현금 = 연봉 예산 2시즌치 + 250억이면 할 일이 뜸(겨울 1주)
   {const r=await p.evaluate(()=>{const S=SL.state();for(let i=0;i<10&&S.phase==='season';i++)SL.testCmd('endSeason');UI.closeModal();const ut=SL.userTeam();const B=SL.budget();const c0=ut.cash;ut.cash=(B?B.wage*2:0)+500000;S.invSeen=null;const has=UI.todoItems().some(x=>x.k==='cash');ut.cash=c0;return {has,wk:S.week};});
     r.has?ok(`겨울 ${r.wk}주 · 현금 연봉 예산 2시즌치 + 250억 → 「남는 현금」 할 일`):bad('남는 현금 '+JSON.stringify(r));}
+  // 5. 남는 현금 창: 노랑 = 추천 증설 한 번 → 그 뒤 노랑 「다음 할 일 ▶」/「닫기」 · 투자 화면 ›는 테두리 · 할 일 사라짐
+  {const r=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();const B=SL.budget();ut.cash=(B?B.wage*2:0)+600000;S.invSeen=null;S.cashDid=null;const it=UI.todoItems().find(x=>x.k==='cash');UI.cashUse();const Y=()=>[...document.querySelectorAll('#modal button.primary')].map(b=>b.innerText.trim());const y0=Y();const gh=[...document.querySelectorAll('#modal .shbar button.ghost')].map(b=>b.innerText.trim());const lv0=ut.fac.train,c0=ut.cash;document.querySelector('#modal .shbar button.primary').click();const y1=Y();const gone=!UI.todoItems().some(x=>x.k==='cash');UI.closeModal();return {on:it&&it.on,y0,gh,y1,lv:[lv0,ut.fac.train],dc:c0-ut.cash,gone};});
+    r.on==='UI.cashUse()'&&r.y0.length===1&&/^훈련장 Lv\.\d · /.test(r.y0[0])&&r.gh.includes('투자 화면 ›')&&r.lv[1]===r.lv[0]+1&&r.dc>0&&r.y1.length===1&&/다음 할 일|닫기/.test(r.y1[0])&&r.gone?ok(`남는 현금 창 노랑 「${r.y0[0]}」 → 훈련장 Lv ${r.lv.join('→')} · 뒤 노랑 「${r.y1[0]}」 · 할 일 사라짐`):bad('남는 현금 창 '+JSON.stringify(r));}
   errs.length?bad('페이지 오류 '+errs.slice(0,3).join(' | ')):ok('페이지 오류 0');
   await b.close();console.log(fails?`v241 실패 ${fails}`:'v241 통과');process.exit(fails?1:0);})();
