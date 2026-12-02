@@ -441,7 +441,7 @@ const GROW_DIRECT=[/집중 훈련/,/2군 집중 육성/,/출장 보장/,/멘토/
 function growWhy(p,s){if(!p||!p.ledger)return [];s=s==null?S.season:s;const W={};for(const e of p.ledger){if(e.s!==s&&!(e.s===s-1&&/겨울|동계|캠프|파견/.test(e.l||'')))continue;if(!(e.d>0)||!e.f||!e.f.length)continue;const share=e.d/e.f.length;for(const t0 of e.f){if(/노화|부족|감소|태만|피로|분산|낮음|과도|벤치|−/.test(String(t0)))continue;const t=String(t0).replace(/\s*\([^)]*\)\s*$/,'');W[t]=(W[t]||0)+share;}}
   /* v212: 「직접」 = 감독이 그 선수에게 고른 일(일괄 「추천대로」 · 자동 지정 훈련은 빼기) + 그 몫 종합 +1 이상 — 단추 한 번에 7명 전원 「직접」이던 것 */
   return Object.entries(W).map(([t,v])=>{const bulk=/집중 훈련/.test(t)&&!!p.focusBy;const dir=GROW_DIRECT.some(re=>re.test(t));return {t,v:r1(v),direct:dir&&!bulk&&v>=GROW_FX.direct,mine:dir&&!bulk,bulk};}).filter(x=>x.v>=0.1).sort((a,b)=>b.v-a.v);}
-const GROW_FX={direct:1.0};
+const GROW_FX={direct:1.0,plan:0.10};
 function nextGrade(v){const T=[[50,'C'],[60,'B'],[70,'A'],[80,'S'],[88,'SS'],[95,'SSS']];const x=T.find(t=>Math.round(v)<t[0]);if(!x)return null;const prev=T[T.indexOf(x)-1];return {g:x[1],need:r1(Math.max(0.1,x[0]-0.5-v)),lo:prev?prev[0]-0.5:x[0]-10.5,hi:x[0]-0.5};}
 function growthTick(p,ctx){
   if(!p||p.retired)return;const ovr0=calcOvr(p);const isP=isPitcher(p);const ovr=calcOvr(p);const peak=p.peakAge;const f=[];
@@ -467,6 +467,7 @@ function growthTick(p,ctx){
   let traitF=1;if(p.traits.includes('성실')){traitF+=0.3;f.push('성실한 태도');}if(p.traits.includes('게으름')){traitF-=0.3;f.push('훈련 태만');}{const lv=skLv(p,'훈련벌레');if(lv){traitF+=0.2*SK_LV[lv];f.push('훈련벌레');}}
   {const wk=perOf(p).wk;traitF+=(wk-55)*0.0015;if(wk>=78&&!p.traits.includes('성실'))f.push('성실성 높음');else if(wk<=30&&!p.traits.includes('게으름'))f.push('성실성 낮음');}   // v100: 성실성 ±6%
   {const M=ctx.team&&(ctx.team.mentors||[]).find(x=>x.y===p.id);const mm=M&&P_(M.m);if(mm&&mm.teamId===ctx.team.id){const b=Math.max(0,perOf(mm).ld-50)*0.002;if(b>0){traitF+=b;f.push(`멘토 ${mm.name} (+${Math.round(b*100)}%)`);}}}
+  if(ctx.team&&ctx.team.isUser&&p.focus&&p.focus!=='balance'&&p.focusBy!=='auto'&&p.age<=25){traitF+=GROW_FX.plan;f.push(`감독 훈련 계획 (+${Math.round(GROW_FX.plan*100)}%)`);}   /* v230 (R203): 감독이 정한 훈련(추천대로 · 선수별)은 25세 이하 성장 +10% — 코치 자동 지정(auto)은 없음 · 숙제가 3년차 전력으로 남게 */
   const wint=ctx.kind==='winter'||ctx.kind==='dispatch'||ctx.kind==='rest';
   let pts=BAL.GROWTH_TICK*(wint?1.8:1/gf())*expF*gapF*ageF*facF*traitF*devM*(0.7+rnd()*0.6);if(ctx.campF&&ctx.campF!==1){pts*=ctx.campF;if(ctx.campL)f.push(ctx.campL);}
   if(gap<=0.5&&ageF>0)pts=rnd()*0.25/(wint?1:gf());
@@ -1506,7 +1507,7 @@ function startNewSeason(){
   sponAutoPick();osAIWeek(true);S.faM=null;
   compTick();sdAuto();
   S.season++;S.day=1;S.phase='season';S.week=0;S.clock++;S.inboxSeen=S.newsSeq||0;osTierInit();if(S.budget)S.budget.s=S.season;
-  try{const ut=userTeam();if(ut){const M=(ut.mentors||[]).filter(x=>(x.s||0)<S.season);if(M.length){ut.mentors=(ut.mentors||[]).filter(x=>(x.s||0)>=S.season);news(`[라커룸] 멘토 짝 ${M.length}쌍 끝 · 새 시즌 짝 고르기`,'growth');}let nf=0;for(const id of ut.roster.concat(ut.dev||[])){const p=P_(id);if(p&&p.focusBy==='rec'&&p.age<=25){p.focus='balance';delete p.focusBy;nf++;}}if(nf)news(`[훈련] 새 시즌 · 추천 훈련 ${nf}명 다시 정하기`,'growth');}}catch(e){}   /* v230 (R203): 멘토 짝 · 추천 훈련은 한 시즌 — 2년차 숙제가 5 ~ 7개로 마르던 것(평가봇 v229) */
+  try{const ut=userTeam();if(ut){const M=(ut.mentors||[]).filter(x=>(x.s||0)<S.season);if(M.length){ut.mentors=(ut.mentors||[]).filter(x=>(x.s||0)>=S.season);news(`[라커룸] 멘토 짝 ${M.length}쌍 끝 · 새 시즌 짝 고르기`,'growth');}let nf=0;for(const id of ut.roster.concat(ut.dev||[])){const p=P_(id);if(p&&p.focusBy==='rec'&&p.age<=25){p.focus='balance';delete p.focusBy;nf++;}}if(nf)news(`[훈련] 새 시즌 · 추천 훈련 ${nf}명 다시 정하기`,'growth');let nr=0;for(const id of ut.roster.concat(ut.dev||[])){const p=P_(id);if(p&&p.resFocus){delete p.resFocus;delete p.wgoal;nr++;}}if(nr)news(`[2군] 새 시즌 · 2군 집중 육성 ${nr}명 다시 정하기`,'growth');}}catch(e){}   /* v230 (R203): 멘토 짝 · 추천 훈련은 한 시즌 — 2년차 숙제가 5 ~ 7개로 마르던 것(평가봇 v229) */
   const pl=playLg();if(pl)for(const t of compTeams(pl)){t.rec={w:0,l:0,rs:0,ra:0};t.rotIdx=0;if(!t.isUser)autoLineup(t);}
   for(const t of Object.values(S.teams))if(LIGHT_LG.includes(t.league)&&t.league!==pl)t.rec={w:0,l:0,rs:0,ra:0};
   for(const t of liveTeams()){t.rec={w:0,l:0,rs:0,ra:0};t.fin=newFin();t.rotIdx=0;
