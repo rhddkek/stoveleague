@@ -7,7 +7,7 @@ const F='file://'+path.resolve(__dirname,'../stoveleague.html');
   {const r=await p.evaluate(()=>{UI.pickLg('KR');UI.ngStep(2);const a=document.querySelector('.tpvplan');const t=a&&a.innerText;UI.pickTeam(0);const b2=!!document.querySelector('.tpvplan');UI.pickTeam(9);return {t,strong:b2};});
     /재건 3년 계약/.test(r.t||'')&&!r.strong?ok(`새 게임 구단 칸 「${r.t}」 · 강팀 칸엔 없음`):bad('새 게임 '+JSON.stringify(r));}
   // 2. 피닉스로 시작: 계획(예상 10위 · 3년) · 1년차 목표 · 부임 창 문구
-  {const r=await p.evaluate(()=>{UI.setSeed(24680);UI.newGame();const S=SL.state();const P=S.mgr.plan;const g=S.mgr.cur.goal;const tut=(document.querySelector('.tut')||{}).innerText||'';return {P,g,tut:/재건 3년 계약/.test(tut)&&/해임 판정 2028 시즌 끝부터/.test(tut),T:SL.trustOf()};});
+  {const r=await p.evaluate(()=>{UI.setSeed(24680);UI.newGame();const S=SL.state();const P=S.mgr.plan;const g=S.mgr.cur.goal;const tut=(document.querySelector('.tut')||{}).innerText||'';return {P,g,tut:/재건 3년 계약/.test(tut)&&/2028 판정/.test(tut)&&/1 · 2년차 해임 없음/.test(tut),T:SL.trustOf()};});
     r.P&&r.P.er>=9&&r.P.yrs===3&&r.g.kind==='plan'&&r.g.y===1&&/재건 1\/3년/.test(r.g.text)&&r.tut&&r.T.safe?ok(`계획: 예상 ${r.P.er}위 · 1년차 「${r.g.text}」 · 부임 창 문구 · 해임 없음`):bad('계획 '+JSON.stringify(r).slice(0,400));}
   // 3. 해임 판정: 1 · 2년차 꼴찌여도 해임 · 경고 없음 → 3년차 끝 꼴찌 + 목표 미달이면 해임 / 계획이 없으면 예전 규칙(2년 연속 꼴찌 → 해임)
   {const r=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();const P=S.mgr.plan;const keep=JSON.stringify(S.mgr);const row=(s,rank)=>({s,team:ut.id,goalMet:false,rank});

@@ -21,7 +21,7 @@ const F='file://'+path.resolve(__dirname,'../stoveleague.html');
     r.res&&r.res.met&&r.res.proc&&half&&/과정 달성\(숙제\)/.test(r.t)&&/숙제가 바꾼 것/.test(r.t)&&/주전 평균 리그 차/.test(r.t)&&/지난 목표 과정 달성/.test(r.T.why.join())?ok(`1년차 과정 달성 · 보너스 ${r.bonus.w} = 묶음 절반 · 결산 「숙제가 바꾼 것」 · 신뢰 ${r.T.n} 「${r.T.why.join(' · ')}」`):bad('시즌 끝 과정 '+JSON.stringify({res:r.res,bonus:r.bonus,unit:r.unit,last:r.last,T:r.T,t:r.t.slice(0,300)}));}
   // 4. 3년차 목표 = 순위 또는 주전 차 +0(1년차 승률에 붙지 않음)
   {const r=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();const P=SL.planOf();const sv=S.season;S.season=P.s0+2;const g=SL.planGoal(P,ut);S.season=sv;return {t:g.text,wp:g.wp,g3:g.gap3};});
-    /5위 이내 또는 주전 평균 리그 차 \+0 이상/.test(r.t)&&r.wp==null&&r.g3===0?ok(`3년차 목표 「${r.t}」`):bad('3년차 '+JSON.stringify(r));}
+    /5위 이내 또는 주전 차 \+0 · 승률 \.480/.test(r.t)&&r.wp==null&&r.g3===0?ok(`3년차 목표 「${r.t}」`):bad('3년차 '+JSON.stringify(r));}
   // 5. 입찰 예약: 걸어 둔 FA 제시 연봉은 다른 계약 · 2차 드래프트 여유에서 빠짐 · 그 선수 자신은 빼지 않음 · 돈 칸 「입찰 예약」
   {const r=await p.evaluate(()=>{const S=SL.state();const M=S.faM;const ids=Object.keys((M&&M.m)||{}).map(Number).filter(id=>S.players[id]&&S.players[id].teamId==null);if(ids.length<2)return {skip:1};const a=S.players[ids[0]],b2=S.players[ids[1]];const F=M.m[a.id];
       const I0=SL.budgetInfo();F.mine={team:S.userTeamId,sal:F.ask.sal,yrs:F.ask.yrs,bonus:F.ask.bonus};const I1=SL.budgetInfo();const Iown=SL.budgetInfo(a.id);
