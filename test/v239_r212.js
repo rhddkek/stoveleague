@@ -1,10 +1,10 @@
-// v239 (R212): 노랑이 구단을 버리지 않게 · 해외 겨울 살리기 — 감독 제의: 재건 중이거나 제의 구단 전력이 낮으면 노랑 = 잔류 · 확인 창 노랑 = 취소 · 비교 한 줄 · 선택 업무 칸(하나씩 처리 밖) · 틀 문자열 노출 없음 / 일본 · 대만 · 미국 구단 전력 진단 = 맡은 리그 단위 순위(창이 열림) · 진단 안전망
+// v239 (R212): 노랑이 구단을 버리지 않게 · 해외 겨울 살리기 — 감독 제의: 재건 중이거나 제의 구단 전력이 낮으면 노랑 = 잔류 · 확인 창 노랑 = 취소 · 비교 한 줄 · 하나씩 처리 밖 · 틀 문자열 노출 없음 / 일본 · 대만 · 미국 구단 전력 진단 = 맡은 리그 단위 순위(창이 열림) · 진단 안전망
 const {chromium}=require('playwright');const path=require('path');let fails=0;const bad=m=>{fails++;console.log('  FAIL:',m);};const ok=m=>console.log('  OK',m);
 const F='file://'+path.resolve(__dirname,'../stoveleague.html');
 (async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message.slice(0,160)));
   await p.goto(F);await p.waitForTimeout(600);
   await p.evaluate(()=>{UI.setSeed(24680);UI.pickLg('KR');UI.newGame();UI.tutSkip&&UI.tutSkip();UI.closeModal();const S=SL.state();for(let i=0;i<10&&S.phase==='season';i++)SL.testCmd('endSeason');UI.closeModal();});await p.waitForTimeout(300);
-  // 1. 감독 제의(대만 구단) — 노랑 잔류 · 확인 창 노랑 취소 · 비교 줄 · 틀 문자열 없음 · 선택 업무
+  // 1. 감독 제의(대만 구단) — 노랑 잔류 · 확인 창 노랑 취소 · 비교 줄 · 틀 문자열 없음 · 하나씩 처리 밖
   {const r=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();const t=Object.values(S.teams).find(x=>x.league==='TW');S.jobOffers=[{id:S.nextOfferId++,team:t.id,kind:'job',goal:{text:'가을야구'},rankExp:3,n:6,expires:2,reason:'테스트'}];const o=S.jobOffers[0];
       UI.jobView(o.id);const pv=document.querySelector('.pv');const txt=pv?pv.innerText.replace(/\s+/g,' '):'';const prim=[...document.querySelectorAll('.pv .offerform button.primary')].map(x=>x.innerText.trim());const raw=/\$\{/.test(pv?pv.innerHTML:'');
       UI.confirmMove(o.id);const mprim=[...document.querySelectorAll('#modal button.primary')].map(x=>x.innerText.trim());UI.closeModal();UI.back&&UI.back();

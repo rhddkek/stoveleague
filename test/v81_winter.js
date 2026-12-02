@@ -45,7 +45,7 @@ const {chromium}=require('playwright');const path=require('path');
     await p.evaluate(()=>UI.closeModal());}
   // 9 (v82). 구직·구인 겨울 지원: 평판 부족 → 서류 탈락 / 평판 충분 → 감독 제의가 처리할 일에
   {const r=await p.evaluate(()=>{const S=SL.state();if(S.week>2)return {skip:true};const B=SL.jobBoard();if(!B.list.length)return {skip:true};const rep0=S.mgr.rep;const lo=B.list.find(x=>!x.ok);let e1=null;if(lo)e1=SL.applyJob(lo.t.id);
-      S.mgr.rep=99;const B2=SL.jobBoard();const hi=B2.list.find(x=>x.ok&&!x.applied);const e2=hi?SL.applyJob(hi.t.id):'없음';const offered=hi&&S.jobOffers.some(o=>o.team===hi.t.id);const again=hi?SL.applyJob(hi.t.id):null;UI.setTab('home');const t=UI.todoItems().map(x=>(x.tag||'')+' '+x.title).join('|');   /* v239 (R212): 감독 제의는 선택 업무(하나씩 처리 밖) — 할 일 목록에 있으면 됨 */
+      S.mgr.rep=99;const B2=SL.jobBoard();const hi=B2.list.find(x=>x.ok&&!x.applied);const e2=hi?SL.applyJob(hi.t.id):'없음';const offered=hi&&S.jobOffers.some(o=>o.team===hi.t.id);const again=hi?SL.applyJob(hi.t.id):null;UI.setTab('home');const t=UI.todoItems().map(x=>(x.tag||'')+' '+x.title).join('|');   /* v239 (R212): 감독 제의는 하나씩 처리 밖 — 할 일 목록에 있으면 됨 */
       S.jobOffers=S.jobOffers.filter(o=>!hi||o.team!==hi.t.id);S.mgr.rep=rep0;return {e1,e2,offered,again,inTodo:/감독 제의|감독 구인/.test(t),hi:hi&&hi.t.name};});
     r.skip?ok('구직 지원: 이 시드·주차엔 해당 없음'):(r.e2===null&&r.offered&&r.again&&r.inTodo&&(r.e1===null||/평판이 부족/.test(r.e1))?ok(`구직 지원: 평판 부족은 「${(r.e1||'-').slice(0,26)}…」 · 충분하면 ${r.hi} 감독 제의 → 처리할 일 · 같은 구단 재지원 막힘`):bad('구직 지원 '+JSON.stringify(r)));}
   // 8. 390×844 · 360×740 에서 겨울 감독실 「다음 주로」가 스크롤 없이 보임 (v120: 한 화면 → 단추 고정)

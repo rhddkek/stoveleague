@@ -2768,7 +2768,7 @@ function pcActsHtml(pid){const p=S.players[pid];const ut=SL.userTeam();const all
 // 2) 하나씩 처리 — 할 일을 아래 창으로 하나씩. 처리하면 다음 일, 다른 화면에 있으면 아래 알약
 const TASK_AUTO={'지명 차례':'draft','신인 계약':'rook','재계약 코치':'coach','겨울리그 파견':'disp','FA 보상':'comp','2차 드래프트':'sd'};
 function taskAutoKey(x){const s=(x.title||'')+' '+(x.tag||'');for(const k in TASK_AUTO)if(s.includes(k))return TASK_AUTO[k];return null;}
-function chainItems(){if(!S||(S.phase!=='offseason'&&S.phase!=='season'))return [];const wk=S.phase+S.season+'-'+(S.phase==='season'?Math.floor((S.day||0)/7):S.week);if(ui.chainWk!==wk){ui.chainWk=wk;ui.chainSkip=[];ui.chainOpen=null;}const sk=ui.chainSkip||[];   /* v235 (플레이봇): 건너뛴 일은 그 주에만 */return todoGroup(decisionItems()).filter(x=>{if(/^선택 업무/.test(x.title)||sk.includes(x.title))return false;const ak=taskAutoKey(x);return !(ak&&SL.autoOn(ak));});}   /* 코치진에 맡긴 일은 하나씩 처리에서 뺌 — 결과만 알림 */
+function chainItems(){if(!S||(S.phase!=='offseason'&&S.phase!=='season'))return [];const wk=S.phase+S.season+'-'+(S.phase==='season'?Math.floor((S.day||0)/7):S.week);if(ui.chainWk!==wk){ui.chainWk=wk;ui.chainSkip=[];ui.chainOpen=null;}const sk=ui.chainSkip||[];   /* v235 (플레이봇): 건너뛴 일은 그 주에만 */return todoGroup(decisionItems()).filter(x=>{if(/^선택 업무/.test(x.title)||/^감독 제의/.test(x.title)||/^감독 제의/.test(x.tag||'')||sk.includes(x.title))return false;const ak=taskAutoKey(x);return !(ak&&SL.autoOn(ak));});}   /* 코치진에 맡긴 일은 하나씩 처리에서 뺌 — 결과만 알림 */
 function chainLater(){return decisionItems().filter(x=>x.grp==='later');}
 function taskSheetHtml(){const L=chainItems();ui.chainTot=Math.max(ui.chainTot||0,L.length);const tot=ui.chainTot;
   if(!L.length)return taskDoneHtml();const x=L[0];const n=tot-L.length+1;const ak=taskAutoKey(x);
