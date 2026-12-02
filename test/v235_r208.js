@@ -24,7 +24,7 @@ const F='file://'+path.resolve(__dirname,'../stoveleague.html');
   {const r=await p.evaluate(()=>{const S=SL.state();UI.closeModal();if(S.liveGame){UI.step('game');UI.endGame&&UI.endGame();}UI.closeModal();for(let i=0;i<10&&S.phase==='season';i++)SL.testCmd('endSeason');UI.closeModal();UI.setTab('home');const C=UI.chk200;const L0=C.chainItems().map(x=>x.title);if(L0.length<2)return {skip:1,n:L0.length};UI.taskNext();UI.taskDo();UI.closeModal();UI.setTab('home');UI.taskNext();const m=document.querySelector('#modal');const t=m?m.innerText.replace(/\s+/g,' '):'';UI.closeModal();return {first:L0[0],second:L0[1],sheet:t.slice(0,120),hasSecond:t.includes(L0[1].slice(0,10)),hasFirst:t.includes(L0[0].slice(0,10))};});
     r.skip?ok(`할 일 ${r.n}개 — 건너뜀`):(r.hasSecond&&!r.hasFirst?ok(`「${r.first}」 열고 돌아옴 → 다시 하나씩 처리 = 「${r.second}」`):bad('하나씩 처리 되풀이 '+JSON.stringify(r)));}
   // 4. 소스: 알림 성공 = SL.udPaOk · 빈 꼬리 없음 · 결과만 단추
-  {const html=fs.readFileSync(path.resolve(__dirname,'../stoveleague.html'),'utf8');const a=/const k=SL\.udPaOk\(un0\.b,e\);/.test(html)&&/이번엔 막힘 · \$\{un0\.b\.name\}\$\{tx\?' · '\+tx:''\}/.test(html),b2=/udEnd\?'결과만 ▶'/.test(html),c2=/S\.ud=S\.ud\.slice\(0,80\)/.test(html);
+  {const html=fs.readFileSync(path.resolve(__dirname,'../stoveleague.html'),'utf8');const a=/const k=SL\.udPaOk\(un0\.b,e\);/.test(html)&&/if\(k\|\|good\)toast\(/.test(html)   /* v241 (R214): 막힘은 타석 알림 없이 경기 끝 한 줄 */,b2=/udEnd\?'결과만 ▶'/.test(html),c2=/S\.ud=S\.ud\.slice\(0,80\)/.test(html);
     a&&b2&&c2?ok('알림 = udPaOk · 빈 꼬리 없음 · 결과만 ▶ · 판정 80건 보관'):bad('소스 '+JSON.stringify({a,b2,c2}));}
   errs.length?bad('페이지 오류 '+errs.slice(0,3).join(' | ')):ok('페이지 오류 0');
   await b.close();console.log(fails?`v235 실패 ${fails}`:'v235 통과');process.exit(fails?1:0);})();

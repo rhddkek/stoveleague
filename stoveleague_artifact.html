@@ -14149,7 +14149,7 @@ window.ui_retNeg=function(){const r=ui.retNeg&&ui.retNeg.pid;ui.retNeg=null;retu
 /* v198 (R170): 검사용 — 화면 함수(같은 값을 화면이 씀) */
 A.chk198={stopLeft:x=>stopLeft(x),wAutoTxt:x=>wAutoTxt(x),skipSummary:()=>skipSummary(),tryPlan:x=>tryPlan(x)};
 /* v200 (R172): 검사용 — 하나씩 처리 목록 · 묶음 이름 */
-A.chk200={chainItems:()=>chainItems(),skip:()=>(ui.chainSkip||[]).slice(),grpOf:x=>((x.on||'').match(/todoGrp\('(\w+)'\)/)||[])[1]||x.grp};
+A.chk200={diagNone:()=>diagNoneNow(),chainItems:()=>chainItems(),skip:()=>(ui.chainSkip||[]).slice(),grpOf:x=>((x.on||'').match(/todoGrp\('(\w+)'\)/)||[])[1]||x.grp};
 A.chk203={mvp:(lg,m)=>mvpTalk(lg,m),wageNeed:x=>wageNeed(x)};
 
 return A;

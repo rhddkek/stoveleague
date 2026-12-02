@@ -36,7 +36,7 @@ const YF=`const yb=b=>{if(!b.offsetParent)return false;const r=b.getBoundingClie
     /보낼 수 없어 판정 안 함/.test(t4)&&!/경쟁보다 앞섬/.test(t4)?ok('보낼 수 없는 조건 → 「② 보낼 수 없어 판정 안 함」(✓ 앞섬과 같이 뜨지 않음)'):bad('판정 안 함 '+t4.slice(0,400));
     await p.evaluate(()=>{UI.leaveTable&&UI.leaveTable();UI.closeModal();UI.setTab('home');});}
   // 4. 진단 후보 없음 = 그 주 미리 잼 · 진단 창 노랑과 같음
-  {const r=await p.evaluate(()=>{const n=UI.diagNone();UI.diagView();const m=document.querySelector('#modal');const txt=m?m.innerText:'';UI.closeModal();return {n,none:/살 수 있는 보강 없음/.test(txt)};});
+  {const r=await p.evaluate(()=>{const n=UI.diagNone();UI.diagView();const m=document.querySelector('#modal');const txt=m?m.innerText:'';UI.closeModal();return {n,none:/살 수 있는 보강 없음|젊은 후보 없음 · 닫기/.test(txt)};});   /* v240 (R213): 재건 중 「젊은 후보 없음 · 닫기」도 후보 없음 */
     r.n===r.none?ok(`진단 미리 잼 「후보 없음 ${r.n}」 = 진단 창 「${r.none?'살 수 있는 보강 없음':'후보 있음'}」`):bad('진단 '+JSON.stringify(r));}
   // 5. 현금 → 영입 예산(구단주 승인)
   {const r=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();const B=S.budget;const sv={c:ut.cash,x:B.xfer,u:B.used,k:B.cash};ut.cash=Math.max(ut.cash,B.wage*4+SL.bsUnit().x*4);B.xfer=B.used||0;const I0=SL.budgetInfo();UI.diagView();const m=document.querySelector('#modal');const has=m&&/현금 → 영입 예산/.test(m.innerText);UI.cashX();const I1=SL.budgetInfo();UI.closeModal();const d=I1.xferLeft-I0.xferLeft;ut.cash=sv.c;B.xfer=sv.x;B.used=sv.u;B.cash=sv.k;return {has,d,u:SL.bsUnit().x};});
