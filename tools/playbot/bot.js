@@ -43,7 +43,8 @@ const look=()=>p.evaluate(()=>{
   let tiny=0,tinyEx='';for(const e of root.querySelectorAll('*')){if(e.children.length||!v(e))continue;const t=e.textContent.trim();if(!t)continue;const z=parseFloat(getComputedStyle(document.body).zoom)||1;const fs=parseFloat(getComputedStyle(e).fontSize)*z;if(fs<10&&!e.closest('svg,.fdf,.sprh,i.as,.srt')){tiny++;if(!tinyEx)tinyEx=`${t.slice(0,16)} ${fs.toFixed(1)}px`;}}
   if(tiny)iss.push({k:'작은 글자',d:`${tiny}곳 · 예: ${tinyEx}`});
   // 창 높이 · 아래로 밀린 주 단추
-  if(m){const r=m.getBoundingClientRect();const pri=[...m.querySelectorAll('.shbar button,button.primary')].filter(v);for(const e of pri){const q=e.getBoundingClientRect();if(q.bottom>vh+2||q.top<-2){iss.push({k:'화면 밖 단추',d:`「${e.textContent.trim().slice(0,16)}」 위치 ${Math.round(q.top)}~${Math.round(q.bottom)} · 화면 ${vh}`});break;}}}
+  const mAnim=m&&document.getAnimations&&document.getAnimations().some(a=>{const t=a.effect&&a.effect.target;return a.playState==='running'&&t&&t.nodeType===1&&(t===m||t.contains(m)||m.contains(t));});   /* v238: 창이 올라오는 중(애니메이션)에 잰 위치는 판정하지 않음 — 다음 볼 때 다시 잼 */
+  if(m&&!mAnim){const r=m.getBoundingClientRect();const pri=[...m.querySelectorAll('.shbar button,button.primary')].filter(v);for(const e of pri){const q=e.getBoundingClientRect();if(q.bottom>vh+2||q.top<-2){iss.push({k:'화면 밖 단추',d:`「${e.textContent.trim().slice(0,16)}」 위치 ${Math.round(q.top)}~${Math.round(q.bottom)} · 화면 ${vh}`});break;}}}
   const title=m?((m.querySelector('h3,.shh,.mh,.skch,b')||{}).textContent||'').trim().slice(0,30):'';
   const tabOn=(document.querySelector('button.on[onclick^="UI.navTap"]')||{}).getAttribute?.('onclick')||'';
   const ut=S&&SL.userTeam&&SL.userTeam();
