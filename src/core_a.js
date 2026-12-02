@@ -2,7 +2,7 @@
 const SL=(function(){
 'use strict';
 const VERSION=6;          // 저장 형식 버전 (바뀌면 migrate 필요)
-const GAME_VER='v232';     // 게임 버전 표시 (테스트 요청서에 적는 번호)
+const GAME_VER='v235';     // 게임 버전 표시 (테스트 요청서에 적는 번호)
 // ---------- 밸런스 상수 (여기서만 수정) ----------
 const BAL={
   // v101 (R084) 돈 규모 현실화: 내부 금액 1 = 5만원(WON). 화면은 money()·Ms()가 ×WON 해서 보여 줌 → 모든 금액이 같은 비율로 커져 경제 균형은 그대로, 예전 저장도 그대로 이어짐.
@@ -460,6 +460,12 @@ function genTeam(name,color,league,div,isUser){
 function campHomeN(){const lg=typeof S!=='undefined'&&S&&S.teams&&S.teams[S.userTeamId]?S.teams[S.userTeamId].league:'KR';return ({KR:['한국 캠프','남해안 · 비용 없음'],JP:['미야자키 캠프','일본 남부 · 비용 없음'],TW:['가오슝 캠프','대만 남부 · 비용 없음'],US:['플로리다 캠프','플로리다 · 비용 없음']})[lg]||['홈 캠프','비용 없음'];}
 function newFin(){return {grant:0,tickets:0,sponsor:0,ads:0,endorse:0,dividend:0,sales:0,salary:0,buys:0,scout:0,facility:0,other:0,dispatch:0,staff:0,cap:0};}
 function levelOf(t){return t.league==='KR'?BAL.LEVEL_OVR.KR1:BAL.LEVEL_OVR[t.league];}
+/* v233 (R206): 선발 값 — 어느 투수든 선발 공식(체력 포함)으로 · 포지션 SP는 +3 · 1군 하한 = 1군 수준 −15(21세 이하는 자동 등록 · 빈 선발에서 뒤로) */
+const ENTRY_FX={floor:15,kid:21,sp:3,eqFloor:10,weak:8};
+function spVal(p){const a=p.attrs;return a.stuff*.33+a.control*.3+a.movement*.25+a.stamina*.12+(p.pos==='SP'?ENTRY_FX.sp:0);}
+function entryFloor(t){return (levelOf(t)||60)-ENTRY_FX.floor;}
+function lowKid(t,p){return !!(t&&t.isUser&&p&&p.age<=ENTRY_FX.kid&&calcOvr(p)<entryFloor(t));}
+function spTier(t,p){return lowKid(t,p)?2:(p.pos==='SP'||(p.attrs.stamina||0)>=40)?0:1;}   /* 선발 후보 순서: 선발 체력 있는 투수 → 그 밖 → 하한 미만 21세 이하 */
 function addToTeam(p,t,contract,dev){p.teamId=t.id;(dev?t.dev:t.roster).push(p.id);if(contract&&t.league==='KR'&&contract.salary<minSal())contract.salary=minSal();   /* v159: 그 리그 최저 연봉 */p.contract=contract;if(!dev&&t.isUser&&t.entry&&!p.inj&&t.entry.length<entryCap(t))t.entry.push(p.id);}
 function devCap(t){return BAL.DEV_BASE+(t.fac?t.fac.youth:1)+(t.staff&&typeof staffP==='function'&&staffP(t,'dev')>=1.2?1:0);}
 function fillRoster(t){
@@ -515,7 +521,7 @@ function inEntry(t,pid){return !!(t.entry&&t.entry.includes(pid));}
 function autoEntry(t){const cap=entryCap(t);const ok=id=>{const p=S.players[id];return p&&!p.retired&&!p.inj;};
   const set=new Set([...t.lineup,...t.rotation,...(t.closer!=null?[t.closer]:[])].filter(id=>t.roster.includes(id)&&ok(id)));
   const rest=t.roster.filter(id=>!set.has(id)&&ok(id)).map(id=>S.players[id]);
-  const pits=rest.filter(isPitcher).sort((a,b)=>calcOvr(b)-calcOvr(a)),bats=rest.filter(p=>!isPitcher(p)).sort((a,b)=>calcOvr(b)-calcOvr(a));
+  const kidL=(a,b)=>lowKid(t,a)-lowKid(t,b);const pits=rest.filter(isPitcher).sort((a,b)=>kidL(a,b)||calcOvr(b)-calcOvr(a)),bats=rest.filter(p=>!isPitcher(p)).sort((a,b)=>kidL(a,b)||calcOvr(b)-calcOvr(a));   /* v233: 1군 하한 미만 21세 이하는 맨 뒤 */
   const nPit=entryPitN(t);let pc=[...set].filter(id=>isPitcher(S.players[id])).length;
   const fOK=p=>fgnCanEnter(Object.assign({},t,{entry:[...set]}),p);
   for(const p of pits){if(set.size>=cap||pc>=nPit)break;if(!fOK(p))continue;set.add(p.id);pc++;}
@@ -534,7 +540,7 @@ function fillEntry(t){const cap=entryCap(t);const e=new Set(t.entry||[]);const n
   while(e.size<cap&&guard++<40){const pc=[...e].filter(id=>isPitcher(S.players[id])).length;const cands=t.roster.filter(ok).map(id=>S.players[id]);if(!cands.length)break;
     const wantP=pc<nPit;let pool=cands.filter(p=>isPitcher(p)===wantP);if(!pool.length)pool=cands;
     if(!wantP&&[...e].filter(id=>S.players[id].pos==='C').length<2&&pool.some(p=>p.pos==='C'))pool=pool.filter(p=>p.pos==='C');
-    const best=pool.sort((a,b)=>calcOvr(b)-calcOvr(a))[0];e.add(best.id);names.push(best.name);}
+    const best=pool.sort((a,b)=>(lowKid(t,a)-lowKid(t,b))||calcOvr(b)-calcOvr(a))[0];e.add(best.id);names.push(best.name);}
   t.entry=[...e];applyEntry(t);return names;}
 function autoLineup(t,opt){
   if(t.league==='JP'&&typeof fgnActiveFix==='function'){const mv=fgnActiveFix(t);if(mv.length&&t.isUser&&typeof news==='function')news(`[외국인 규정] 1군 4명 · ${mv.join(' · ')} → 2군`,'contract');}
@@ -545,7 +551,8 @@ function autoLineup(t,opt){
   const fat=p=>opt.mode==='rest'?(p.fatigue||0)*0.2:0;
   const sps=pits.filter(p=>p.pos==='SP').sort((a,b)=>calcOvr(b)-fat(b)-calcOvr(a)+fat(a));const rps=pits.filter(p=>p.pos==='RP').sort((a,b)=>calcOvr(b)-calcOvr(a));
   let rot=sps.slice(0,5).map(p=>p.id);const extra=[...sps.slice(5),...rps];
-  while(rot.length<5&&extra.length)rot.push(extra.shift().id);
+  if(t.isUser&&sps.some(p=>lowKid(t,p))){const ok=sps.filter(p=>!lowKid(t,p));rot=ok.slice(0,5).map(p=>p.id);const cl=rps[0];const fill=pits.filter(p=>!rot.includes(p.id)&&p!==cl&&!(p.rpLock&&p.pos!=='SP')).sort((a,b)=>spTier(t,a)-spTier(t,b)||spVal(b)-spVal(a));while(rot.length<5&&fill.length)rot.push(fill.shift().id);}   /* v233 (R206): 우리 구단 자동 편성 — 1군 하한 미만 21세 이하 선발은 다른 투수가 없을 때만 */
+  while(rot.length<5&&extra.length){const x=extra.shift();if(!rot.includes(x.id))rot.push(x.id);}
   t.rotation=rot;t.bullpen=pits.filter(p=>!rot.includes(p.id)).sort((a,b)=>calcOvr(b)-calcOvr(a)).map(p=>p.id);
   t.closer=t.bullpen.length?t.bullpen[0]:null;
   autoEntry(t);
@@ -578,8 +585,10 @@ function fixLineup(t,o){if(t&&(t.league==='JP'||t.league==='TW')&&(t.isUser||t.l
   const cap=entryCap(t);for(const ps_ of needPos){if(Object.values(t.pos).includes(ps_)||t.entry.length>=cap)continue;let best=null,bv=-1e9;for(const id of t.roster){const p=S.players[id];if(!p||p.retired||p.inj||isPitcher(p)||alive.has(id)||!fgnCanEnter(t,p))continue;const v=fitScore(p,ps_,{});if(v>bv){bv=v;best=p;}}if(best){t.entry.push(best.id);alive.add(best.id);t.lineup.push(best.id);t.pos[best.id]=ps_;}}
   const pits=[...alive].map(id=>S.players[id]).filter(isPitcher);
   for(const p of pits)if(!t.rotation.includes(p.id)&&!t.bullpen.includes(p.id))t.bullpen.push(p.id);
-  while(t.rotation.length<5&&t.entry.length<cap){const up=t.roster.map(id=>S.players[id]).filter(p=>p&&!p.retired&&!p.inj&&isPitcher(p)&&!alive.has(p.id)&&fgnCanEnter(t,p)).sort((a,b)=>(b.pos==='SP')-(a.pos==='SP')||calcOvr(b)-calcOvr(a))[0];if(!up)break;t.entry.push(up.id);alive.add(up.id);t.bullpen.push(up.id);}
-  while(t.rotation.length<5&&t.bullpen.length){const sp=t.bullpen.filter(id=>S.players[id].pos==='SP').sort((a,b)=>calcOvr(S.players[b])-calcOvr(S.players[a]))[0]||t.bullpen.filter(id=>id!==t.closer&&!S.players[id].rpLock).sort((a,b)=>(S.players[b].attrs.stamina||0)-(S.players[a].attrs.stamina||0))[0]||t.bullpen[0];t.bullpen=t.bullpen.filter(id=>id!==sp);t.rotation.push(sp);}
+  /* v233 (R206): 빈 선발 = 선발 값 순(spVal — 포지션 SP는 +3까지만) · 1군 수준 −15 미만 21세 이하는 다른 투수가 없을 때만(평가봇 v232 ②: 18세 D 45가 5선발 65일) */
+  const spRank=(a,b)=>spTier(t,a)-spTier(t,b)||spVal(b)-spVal(a);
+  while(t.rotation.length<5&&t.entry.length<cap){const up=t.roster.map(id=>S.players[id]).filter(p=>p&&!p.retired&&!p.inj&&isPitcher(p)&&!alive.has(p.id)&&fgnCanEnter(t,p)).sort(spRank)[0];if(!up)break;t.entry.push(up.id);alive.add(up.id);t.bullpen.push(up.id);}
+  while(t.rotation.length<5&&t.bullpen.length){const sp=(t.bullpen.map(id=>S.players[id]).filter(p=>p&&p.id!==t.closer&&!(p.rpLock&&p.pos!=='SP')).sort(spRank)[0]||{}).id;const pick=sp!=null?sp:t.bullpen[0];t.bullpen=t.bullpen.filter(id=>id!==pick);t.rotation.push(pick);}
   if(t.closer==null&&t.bullpen.length)t.closer=[...t.bullpen].sort((a,b)=>calcOvr(S.players[b])-calcOvr(S.players[a]))[0];
   if(t.rotIdx>=t.rotation.length)t.rotIdx=0;
   const up=(o&&o.noFill)?[]:fillEntry(t);if(up.length&&t.isUser&&typeof news==='function')news(`1군 엔트리 보충: ${up.join(', ')} (2군에서 등록)`,'contract');

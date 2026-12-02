@@ -5,10 +5,10 @@ const F='file://'+path.resolve(__dirname,'../stoveleague.html');
   await p.goto(F);await p.waitForTimeout(600);
   await p.evaluate(()=>{UI.setSeed(24680);UI.pickLg('KR');UI.newGame();UI.tutSkip&&UI.tutSkip();UI.closeModal();});
   // 1. 훈련 화면: 「추천 훈련 n명」 카드 n = 25세 이하 균형 선수 · 줄마다 「추천 ○○」 = 가장 약한 능력 · 성장 배율 = 집중 몫 0.4 ÷ 균형 몫
-  {const r=await p.evaluate(()=>{UI.go('dev','train');const S=SL.state();const ut=SL.userTeam();const box=document.querySelector('.trrecb');const n=ut.roster.concat(ut.dev).map(id=>S.players[id]).filter(q=>q&&q.age<=25&&(q.focus||'balance')==='balance').length;
-      const tags=document.querySelectorAll('small.trrec').length;const ex=ut.roster.map(id=>S.players[id]).find(q=>q&&q.age<=25&&SL.isPitcher(q));const R=UI.recFocusOf(ex.id);const ks=['stuff','control','movement'].concat(ex.pos==='SP'?['stamina']:[]);const low=ks.reduce((a,k)=>ex.attrs[k]<ex.attrs[a]?k:a,ks[0]);
-      return {t:box&&box.innerText.replace(/\s+/g,' '),n,tags,k:R&&R.k,low,mult:R&&R.mult,want:Math.round(0.4*SL.PIT_KEYS.length*10)/10};});
-    new RegExp(`추천 훈련 ${r.n}명`).test(r.t||'')&&r.tags>0&&r.k===r.low&&r.mult===r.want&&/×1\.6 ~ 2/.test(r.t)?ok(`「${r.t}」 · 줄 ${r.tags}개 · 투수 추천 = 가장 약한 능력(${r.k}) · ×${r.mult}`):bad('훈련 추천 '+JSON.stringify(r));}
+  {const r=await p.evaluate(()=>{UI.go('dev','train');const S=SL.state();const ut=SL.userTeam();const box=document.querySelector('.trrecb');const n=ut.roster.concat(ut.dev).map(id=>S.players[id]).filter(q=>q&&q.age<=25&&(q.focus||'balance')==='balance'&&SL.focusBest(q)).length;
+      const tags=document.querySelectorAll('small.trrec').length;const ex=ut.roster.map(id=>S.players[id]).find(q=>q&&q.age<=25&&SL.isPitcher(q));const R=UI.recFocusOf(ex.id);const ks=Object.keys(SL.FOCUS_PIT).filter(k=>k!=='balance');const low=ks.reduce((a,k)=>SL.focusE(ex,k,ut,null)>SL.focusE(ex,a,ut,null)?k:a,ks[0]);const fb=SL.focusBest(ex);
+      return {t:box&&box.innerText.replace(/\s+/g,' '),n,tags,k:R&&R.k,low:fb?low:null,mult:R&&R.mult,want:fb?Math.round(fb.r*(1+SL.GROW_FX.plan)*100)/100:null};});
+    new RegExp(`추천 훈련 ${r.n}명`).test(r.t||'')&&r.tags>0&&r.k===r.low&&r.mult===r.want&&/종합 성장 ×[\d.]+/.test(r.t)?ok(`「${r.t}」 · 줄 ${r.tags}개 · 투수 추천 = 종합 가장 많이 오르는 능력(${r.k}) · ×${r.mult} (v233)`):bad('훈련 추천 '+JSON.stringify(r));}
   // 2. 「추천대로」 → 추천 대상 모두 그 능력 집중 · 카드 사라짐
   {const r=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();const L=ut.roster.concat(ut.dev).map(id=>S.players[id]).filter(q=>q&&q.age<=25&&(q.focus||'balance')==='balance').map(q=>({id:q.id,k:UI.recFocusOf(q.id)&&UI.recFocusOf(q.id).k})).filter(x=>x.k);
       UI.trainRecAll();const all=L.every(x=>S.players[x.id].focus===x.k);return {n:L.length,all,box:!!document.querySelector('.trrecb')};});

@@ -26,6 +26,6 @@ const F='file://'+path.resolve(__dirname,'../stoveleague.html');
     r.skip?ok('불펜 6위 밖 투수 없음 — 건너뜀'):(r.k==='pen'&&r.none?ok(`종합 ${r.o} RP(불펜 6위 ${r.six}) → 「${r.t}」 · 기본 2군`):bad('셋업 배치 '+JSON.stringify(r)));}
   // 5. 결산 「숙제가 바꾼 것」 첫 줄 = 결과(순위 · 예상) · 둘째 = 팀 전력(투수 포함) · 훈련 줄은 그 밖 선수와 같이
   {const r=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();S.hw=S.hw||{};Object.assign(S.hw,{s:S.season,set:4,done:3,log:[{kind:'train',t:'x',d:3},{kind:'call',t:'y',d:10,pid:ut.lineup[0]}]});S.mgr.seasons.push({s:S.season,team:ut.id,expRank:10,rank:7,powerStart:500.2,powerEnd:521.6});const e=UI.hwEff();S.mgr.seasons.pop();return e&&e.rows;});
-    r&&r[0][0]==='결과'&&/7위 · 개막 예상 10위 · 3계단 위/.test(r[0][1])&&!r.some(x=>/팀 전력/.test(x[0]))&&r.some(x=>/안 바꾼 \d+명 중 \d+명/.test(x[1]))?ok(`결산 첫 줄 「${r[0].join(' · ')}」 · 훈련 「${(r.find(x=>/안 바꾼/.test(x[1]))||[])[1]}」 (v230: 팀 전력 줄 없음)`):bad('숙제가 바꾼 것 '+JSON.stringify(r));}
+    r&&r[0][0]==='결과'&&/7위 · 개막 예상 10위 · 3계단 위/.test(r[0][1])&&!r.some(x=>/팀 전력/.test(x[0]))&&!r.some(x=>/안 바꾼/.test(x[1]))?ok(`결산 첫 줄 「${r[0].join(' · ')}」 (v230: 팀 전력 줄 없음 · v233: 대조군 비교 없음)`):bad('숙제가 바꾼 것 '+JSON.stringify(r));}
   errs.length?bad('페이지 오류 '+errs.slice(0,3).join(' | ')):ok('페이지 오류 0');
   await b.close();console.log(fails?`v227 실패 ${fails}`:'v227 통과');process.exit(fails?1:0);})();
