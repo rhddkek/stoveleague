@@ -1,4 +1,4 @@
-// v234 (R207): 첫 겨울 = 젊은 한 칸 위(2차) — 보강 n순위 카드 = 진단 규칙(단기 보강은 테두리 · 단추 「젊은 후보 찾기」 · 30세 이하 트레이드 후보) · 트레이드 1순위 단기 보강 뒤로 · FA 보상으로 나갈 선수 미리 보기(faCompPreview — 카드 「보상」 줄) · 진단 승인 뒤 후보 = 연봉 여유 승인도 묶음(「승인 n번 + ○○」) · 진단 마지막 줄 노랑 = 트레이드 찾기 · 창이 뜨면 뒤 화면 노랑 흐림
+// v234 (R207): 첫 겨울 = 젊은 한 칸 위(2차) — 보강 n순위 카드 = 진단 규칙(단기 보강은 테두리 · 단추 「젊은 후보 찾기」 · 30세 이하 트레이드 후보) · 트레이드 1순위 단기 보강 뒤로 · FA 보상으로 나갈 선수 미리 보기(faCompPreview — 카드 「보상」 줄) · 진단 승인 뒤 후보 = 연봉 여유 승인도 묶음(「승인 n번 + ○○」) · 진단 후보 없음 = 「트레이드 ›」 줄 없이 닫기 · 창이 뜨면 뒤 화면 노랑 흐림
 const {chromium}=require('playwright');const path=require('path');const fs=require('fs');let fails=0;const bad=m=>{fails++;console.log('  FAIL:',m);};const ok=m=>console.log('  OK',m);
 const F='file://'+path.resolve(__dirname,'../stoveleague.html');
 (async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message.slice(0,160)));
@@ -14,12 +14,12 @@ const F='file://'+path.resolve(__dirname,'../stoveleague.html');
   // 2. 창이 뜨면 뒤 화면 노랑 흐림(필터) · 창 안 노랑은 그대로
   {const r=await p.evaluate(()=>{UI.closeModal();UI.go('home');const yl=e=>{const m=getComputedStyle(e).backgroundColor.match(/[\d.]+/g);return m&&+m[0]>200&&+m[1]>150&&+m[2]<120&&(m[3]==null||+m[3]>0.5);};const gf=e=>{for(let x=e;x&&x!==document.body;x=x.parentElement){const f=getComputedStyle(x).filter;if(f&&f!=='none')return f;}return 'none';};const bs=[...document.querySelectorAll('#app button,#app .gxgo,#app .mkgo')].filter(b=>b.offsetParent&&yl(b));const f0=bs.map(gf);UI.diagView();const f1=bs.map(gf);const mi=[...document.querySelectorAll('#modal button.primary')].map(b=>getComputedStyle(b).filter);UI.closeModal();return {n:bs.length,f0:[...new Set(f0)],f1:[...new Set(f1)],mi:[...new Set(mi)]};});
     r.n&&r.f0.every(x=>x==='none')&&r.f1.every(x=>/grayscale/.test(x))&&r.mi.every(x=>x==='none')?ok(`뒤 화면 노랑 ${r.n}개 · 창 뜨면 ${r.f1[0]} · 창 안 노랑 그대로`):bad('뒤 노랑 흐림 '+JSON.stringify(r));}
-  // 3. 진단: 마지막 줄 노랑 = 트레이드 찾기(후보 없음은 테두리) · 승인 뒤 후보 = 연봉 여유 승인 묶음 · cashGo(n, nw, nx)
+  // 3. 진단: 살 수 있는 오르는 선수가 없으면 줄마다 「트레이드 ›」 빼고 노랑 = 닫기(트레이드 목록은 막다름 · 플레이봇) · 승인 뒤 후보 = 연봉 여유 승인 묶음 · cashGo(n, nw, nx)
   {const html=fs.readFileSync(path.resolve(__dirname,'../stoveleague.html'),'utf8');
-    const a=/<button class="ghost" onclick="UI\.closeModal\(\)">보강 후보 없음 · 닫기<\/button><button class="primary" onclick="UI\.closeModal\(\);UI\.go\('market','buy'\)">트레이드 찾기 ›<\/button>/.test(html);
+    const a=/<button class="ghost" onclick="UI\.closeModal\(\);UI\.go\('market','buy'\)">선수 맞교환 찾기 ›<\/button><button class="primary" onclick="UI\.closeModal\(\)">살 수 있는 보강 없음 · 닫기<\/button>/.test(html)&&/\$\{noneAll\?'':`<button onclick="UI\.closeModal\(\);UI\.buyUnit/.test(html);
     const b2=/const combos=\[\[0,1\],\[1,0\],\[1,1\],\[2,0\],\[0,2\],\[2,1\]\]/.test(html)&&/UI\.cashGo\(\$\{cx\.p\.id\},\$\{cx\.nw\|\|0\},\$\{cx\.nx\|\|0\}\)">승인 \$\{\(cx\.nw\|\|0\)\+\(cx\.nx\|\|0\)\}번 \+ /.test(html);
     const c2=/btn:st\?'젊은 후보 찾기':'후보',on:st\?`UI\.diagView\(\)`/.test(html)&&/hot:!st\}\);\}   \/\* v234 \(R207\): 단기 보강\(32세 이상\)은 뒤로/.test(html)&&/src:'tr'\}\)\)\.filter\(x=>x\.g&&x\.g\.d>=0\.5\)/.test(html);
-    a&&b2&&c2?ok('진단 노랑 = 트레이드 찾기 · 승인 뒤 후보 = 연봉 여유 · 영입 예산 묶음 · 보강 카드 단기 = 테두리 「젊은 후보 찾기」 · 30세 이하 트레이드 후보'):bad('소스 '+JSON.stringify({a,b2,c2}));}
+    a&&b2&&c2?ok('진단: 살 수 있는 후보 없으면 줄마다 「트레이드 ›」 없음 · 노랑 = 닫기 · 승인 뒤 후보 = 연봉 여유 · 영입 예산 묶음 · 보강 카드 단기 = 테두리 「젊은 후보 찾기」 · 30세 이하 트레이드 후보'):bad('소스 '+JSON.stringify({a,b2,c2}));}
   // 4. cashGo: 연봉 여유 1번 + 영입 예산 1번 → 구단주 승인 2번 · 예산 오름
   {const r=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();ut.cash=Math.max(ut.cash,3e6);const B=S.budget||SL.budget();const w0=B.wage,x0=B.xfer,c0=B.cash||0;const pid=ut.roster[0];UI.cashGo(pid,1,1);UI.closeModal();const U=SL.bsUnit();return {dw:B.wage-w0,dx:B.xfer-x0,dc:(B.cash||0)-c0,U};});
     r.dw===r.U.w&&r.dx===r.U.x&&r.dc===2?ok(`승인 2번 · 연봉 여유 +${r.dw} · 영입 예산 +${r.dx}`):bad('cashGo '+JSON.stringify(r));}

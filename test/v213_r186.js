@@ -16,7 +16,7 @@ const F='file://'+path.resolve(__dirname,'../stoveleague.html');
     r.skip||(/^우리 \S+ · 남 \S+ · 확신 \d+% · /.test(r.t)&&r.t.length<=32)?ok(`보석 알림 「${r.t||'건너뜀'}」`):bad('보석 알림 '+JSON.stringify(r));}
   // 4. 겨울 진단: FA 후보가 없으면 노랑 = 해외 보강 또는 트레이드 찾기(「닫기」 노랑 없음)
   {const r=await p.evaluate(()=>{const S=SL.state();for(let i=0;i<10&&S.phase==='season';i++)SL.testCmd('endSeason');UI.closeModal();const fa0=S.fa,m0=S.faM&&S.faM.m;S.fa=[];if(S.faM)S.faM.m={};UI.diagView();const m=document.querySelector('#modal');const prim=[...m.querySelectorAll('button.primary')].map(x=>x.textContent);const t=m.innerText;UI.closeModal();S.fa=fa0;if(S.faM)S.faM.m=m0;return {prim,none:/FA · 해외로 오르는 선수 없음|· 해외/.test(t),dn:S.diagNone};});
-    r.prim.length===1&&/^(해외 보강 · |트레이드 후보 · |보강 후보 없음 · 닫기)/.test(r.prim[0])&&r.none?ok(`FA 0명 진단 노랑 「${r.prim[0]}」`):bad('진단 막다름 '+JSON.stringify(r));
+    r.prim.length===1&&/^(해외 보강 · |트레이드 후보 · |살 수 있는 보강 없음 · 닫기|승인 \d+번 \+ )/.test(r.prim[0])&&r.none?ok(`FA 0명 진단 노랑 「${r.prim[0]}」`):bad('진단 막다름 '+JSON.stringify(r));
     // 5. 같은 겨울 다음 주: 코치 추천 「○○ 전력 n위 · 전력 진단」 접힘(진단 후보 0이었으면)
     const r2=await p.evaluate(()=>{const S=SL.state();const k=S.diagNone;if(!k)return {skip:1};SL.advanceWeek();UI.closeModal();const RE=/(외야|내야|포수|선발진|불펜|지명타자) 전력 \d+위/;const dn=S.diagNone;S.diagNone=null;UI.go('home');const a=RE.test(document.querySelector('.content').innerText);S.diagNone=dn;UI.render();const b=RE.test(document.querySelector('.content').innerText);return {a,b};});
     r2.skip||(r2.a&&!r2.b)||(!r2.a&&!r2.b)?ok(`진단 후보 0 → 다음 주 코치 추천 「○○ 전력 n위」 ${r2.a?'있다가 접힘':'(이번 판엔 없음)'}`):bad('추천 접기 '+JSON.stringify(r2));}
