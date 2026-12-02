@@ -3,7 +3,7 @@
 - 현재 버전: **v217** (2026-12-02)
 - 플레이: https://rhddkek.github.io/stoveleague/ · 테스트 모드 https://rhddkek.github.io/stoveleague/?test=1
 - 다음 요청 번호: **R191**
-- 마지막 전체 검사: **v214** (엔진 · 저장 형식을 건드리거나 그 뒤 3버전째면 다시 — CLAUDE.md 4번)
+- 마지막 전체 검사: **v217** (엔진 · 저장 형식을 건드리거나 그 뒤 3버전째면 다시 — CLAUDE.md 4번)
 
 ## 요청 목록
 
