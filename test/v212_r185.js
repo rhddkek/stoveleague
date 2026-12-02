@@ -24,7 +24,7 @@ const F='file://'+path.resolve(__dirname,'../stoveleague.html');
     r.n>0&&r.one===0?ok(`추천대로 ${r.n}명 = 일괄 · 한 명 따로 고르면 직접`):bad('일괄 표시 '+JSON.stringify(r));}
   // 6. 시즌 중 진행: 결과 창 재건 줄과 전반기 결산이 같은 잣대(주전 평균 리그 차)
   {const r=await p.evaluate(()=>{const S=SL.state();let g=0;while(S.phase==='season'&&!S.half&&g++<30){UI.autoDays(7);UI.closeModal();}UI.closeModal();UI.halfView();const t=(document.querySelector('#modal .hfg')||{}).innerText||'';UI.closeModal();const gp=SL.goalProgress();return {t,p:gp&&gp.parts[0].text};});
-    /^재건 1\/3년 · 목표 (안|밖) · 주전 평균 리그 차/.test(r.t)&&r.t.includes(r.p)?ok(`전반기 결산 「${r.t}」`):bad('전반기 목표 줄 '+JSON.stringify(r));}
+    /^재건 1\/3년 · 목표 (안|밖) · 주전 차 \S+ · 기준 \S+ · 목표 \S+$/.test(r.t)&&r.t.endsWith(r.p.replace(/^주전 평균 리그 차 \S+ → /,'주전 차 ').replace('지금 기준','기준'))?ok(`전반기 결산 「${r.t}」`):bad('전반기 목표 줄 '+JSON.stringify(r));}
   // 7. 등급 오름 큰 컷: 꺾은선 + 이유 칸
   {const r=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();const q=S.players[ut.lineup[0]];window.__cutTest=true;S.cuts=null;S.gup=(S.gup||[]).concat([{pid:q.id,from:'B',to:'A',s:S.season,d:S.day,w:'',ovr:70,hg:0,gem:0}]);UI.render();const d=document.getElementById('bigcut');const o={svg:!!(d&&d.querySelector('.bcg svg'))};window.__cutTest=false;UI.cutClose&&UI.cutClose(1);return o;});
     r.svg?ok('등급 오름 큰 컷 꺾은선 칸'):bad('큰 컷 '+JSON.stringify(r));}
