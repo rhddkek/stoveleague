@@ -1,4 +1,4 @@
-// v227 (R200): 숙제 = 이득 — 콜업 계획 한 함수(SL.callPlan: 올릴 선수 ≥ 내릴 선수 +2 · 그 자리 주전 이상 · 최근 30일 콜업 · 영입 선수는 안 내림 · 숙제로 내린 선수 30일 재콜업 없음) · 숙제 문구 = 실행 · 반기 ↓에 이번 시즌 콜업 선수 없음 · 셋업 = 불펜 6위 안 · 결산 「숙제가 바꾼 것」 첫 줄 = 결과 · 전력
+// v227 (R200) · v230: 숙제 = 이득 — 콜업 계획 한 함수(SL.callPlan: 올릴 선수 ≥ 내릴 선수 +2 · 그 자리 주전 이상 · 최근 30일 콜업 · 영입 선수는 안 내림 · 숙제로 내린 선수 30일 재콜업 없음) · 숙제 문구 = 실행 · 반기 ↓에 이번 시즌 콜업 선수 없음 · 셋업 = 불펜 6위 안 · 결산 「숙제가 바꾼 것」 첫 줄 = 결과 · 전력
 const {chromium}=require('playwright');const path=require('path');let fails=0;const bad=m=>{fails++;console.log('  FAIL:',m);};const ok=m=>console.log('  OK',m);
 const F='file://'+path.resolve(__dirname,'../stoveleague.html');
 (async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message.slice(0,160)));
@@ -26,6 +26,6 @@ const F='file://'+path.resolve(__dirname,'../stoveleague.html');
     r.skip?ok('불펜 6위 밖 투수 없음 — 건너뜀'):(r.k==='pen'&&r.none?ok(`종합 ${r.o} RP(불펜 6위 ${r.six}) → 「${r.t}」 · 기본 2군`):bad('셋업 배치 '+JSON.stringify(r)));}
   // 5. 결산 「숙제가 바꾼 것」 첫 줄 = 결과(순위 · 예상) · 둘째 = 팀 전력(투수 포함) · 훈련 줄은 그 밖 선수와 같이
   {const r=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();S.hw=S.hw||{};Object.assign(S.hw,{s:S.season,set:4,done:3,log:[{kind:'train',t:'x',d:3},{kind:'call',t:'y',d:10,pid:ut.lineup[0]}]});S.mgr.seasons.push({s:S.season,team:ut.id,expRank:10,rank:7,powerStart:500.2,powerEnd:521.6});const e=UI.hwEff();S.mgr.seasons.pop();return e&&e.rows;});
-    r&&r[0][0]==='결과'&&/7위 · 개막 예상 10위 · 3계단 위/.test(r[0][1])&&r[1][0]==='팀 전력(투수 포함)'&&/500 → 522/.test(r[1][1])&&r.some(x=>/그 밖 \d+명 중 \d+명/.test(x[1]))?ok(`결산 첫 줄 「${r[0].join(' · ')}」 · 「${r[1].join(' · ')}」 · 훈련 「${(r.find(x=>/그 밖/.test(x[1]))||[])[1]}」`):bad('숙제가 바꾼 것 '+JSON.stringify(r));}
+    r&&r[0][0]==='결과'&&/7위 · 개막 예상 10위 · 3계단 위/.test(r[0][1])&&!r.some(x=>/팀 전력/.test(x[0]))&&r.some(x=>/안 바꾼 \d+명 중 \d+명/.test(x[1]))?ok(`결산 첫 줄 「${r[0].join(' · ')}」 · 훈련 「${(r.find(x=>/안 바꾼/.test(x[1]))||[])[1]}」 (v230: 팀 전력 줄 없음)`):bad('숙제가 바꾼 것 '+JSON.stringify(r));}
   errs.length?bad('페이지 오류 '+errs.slice(0,3).join(' | ')):ok('페이지 오류 0');
   await b.close();console.log(fails?`v227 실패 ${fails}`:'v227 통과');process.exit(fails?1:0);})();

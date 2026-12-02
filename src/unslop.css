@@ -1711,3 +1711,7 @@ html:root.ea[data-theme="light"] :is(.gwhy i,small.trrec){color:var(--text);bord
 /* v229 (R202): 감독실 경기 카드 언더독 대결 한 줄 · 숙제 완료 창 */
 .gx .gxud{padding:8px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rsheet.hwdone .hkh{margin-bottom:4px}
+/* v231 (R204): 제안서 아래 단추 줄이 대화 말풍선 위로(「거절」 노랑을 말풍선이 덮던 것) */
+.offerform{z-index:6}
+/* v232 (R205): 중계 언더독 타석 띠 */
+.cmctl .cmud{margin:0 0 8px;padding:8px 12px;border:1px solid var(--gold);border-radius:10px;color:var(--gold);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

@@ -1,0 +1,25 @@
+// v230 (R203): 숙제 = 3년 이득 — RP 배치(셋업 = 불펜 상위 2 위 · 6위 안 = 중간 · 그 밖 2군, 다친 선수가 있어도) · 장비 추천은 역할 능력만(지명타자 · 1루수 · 포수 주력 장비 없음) · 멘토 짝 · 추천 훈련은 한 시즌 · 결산 「숙제가 바꾼 것」(숙제 0이면 「숙제 없음」 · 팀 전력 줄 없음 · 훈련 25세 이하끼리)
+const {chromium}=require('playwright');const path=require('path');const fs=require('fs');let fails=0;const bad=m=>{fails++;console.log('  FAIL:',m);};const ok=m=>console.log('  OK',m);
+const F='file://'+path.resolve(__dirname,'../stoveleague.html');
+(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message.slice(0,160)));
+  await p.goto(F);await p.waitForTimeout(600);
+  await p.evaluate(()=>{UI.setSeed(24680);UI.pickLg('KR');UI.newGame();UI.tutSkip&&UI.tutSkip();UI.closeModal();for(let i=0;i<4;i++){UI.autoDays(7);UI.closeModal();}});await p.waitForTimeout(400);await p.evaluate(()=>UI.closeModal());
+  // 1. RP 배치 규칙 — 선수단의 불펜 밖 RP 모두 · 불펜 투수 하나를 다치게 해도 낮은 RP는 셋업이 아님
+  {const r=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();const bpv=()=>ut.bullpen.filter(id=>id!==ut.closer).map(id=>S.players[id]).filter(q=>q&&!q.inj).map(SL.calcOvr).sort((a,b)=>b-a);
+      const out=[];const chk=()=>{const bp=bpv();for(const q of ut.roster.map(id=>S.players[id]).filter(q=>q&&q.pos==='RP'&&!ut.bullpen.includes(q.id)&&ut.closer!==q.id&&!q.inj)){const o=SL.calcOvr(q);const pl=SL.placePlan(q.id);const want=bp.length<2||o>bp[1]?'setup':o>=(bp.length>=6?bp[5]:bp[bp.length-1])+1?'mid':'pen';out.push({n:q.name,o:Math.round(o),k:pl&&pl.kind,want});}};
+      chk();const hurt=S.players[ut.bullpen.filter(id=>id!==ut.closer)[0]];const sv=hurt.inj;hurt.inj={left:20,role:'pen'};chk();hurt.inj=sv;return out;});
+    const wrong=r.filter(x=>x.k!==x.want);const lowSetup=r.filter(x=>x.k==='setup'&&x.o<60);r.length&&!wrong.length&&!lowSetup.length?ok(`불펜 밖 RP ${r.length}건(부상 1명 포함) 배치 = 규칙 · ${[...new Set(r.map(x=>`${x.n} ${x.o} ${x.k}`))].slice(0,4).join(' · ')}`):bad('RP 배치 '+JSON.stringify({wrong,lowSetup,n:r.length}));}
+  // 2. 장비 추천: 지명타자 · 1루수 · 포수에게 주력 장비 없음
+  {const r=await p.evaluate(()=>{const ut=SL.userTeam();const L=SL.eqBest('b_spk',9).map(x=>({n:x.p.name,pos:ut.pos[x.p.id]||x.p.pos}));const dh=ut.lineup.map(id=>SL.state().players[id]).find(q=>ut.pos[q.id]==='DH');return {L,fitDH:dh?SL.eqFits(ut,dh,'b_spk'):null,fitDHbat:dh?SL.eqFits(ut,dh,'b_bal'):null};});
+    !r.L.some(x=>['DH','1B','C'].includes(x.pos))&&r.fitDH!==true&&r.fitDHbat!==false?ok(`경량 스파이크 추천 ${r.L.length}명 · 지명타자 · 1루수 · 포수 없음 (${r.L.map(x=>x.pos).join(' · ')})`):bad('장비 역할 '+JSON.stringify(r));}
+  // 3. 결산 「숙제가 바꾼 것」: 숙제 0이면 「숙제 없음」 · 팀 전력 줄 없음 · 훈련 25세 이하
+  {const r=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();const H0=S.hw;S.hw={s:S.season,set:5,done:0,log:[],seen:{}};const a=UI.hwEff();S.hw={s:S.season,set:5,done:2,log:[{kind:'train',t:'x',d:3}],seen:{}};S.mgr.seasons.push({s:S.season,team:ut.id,expRank:10,rank:9,powerStart:60,powerEnd:65});const b2=UI.hwEff();S.mgr.seasons.pop();S.hw=H0;return {a:a&&a.rows,b:b2&&b2.rows};});
+    r.a&&r.a.length===1&&r.a[0][0]==='숙제 없음'&&r.b&&!r.b.some(x=>/팀 전력/.test(x[0]))&&r.b.some(x=>/25세 이하 · 훈련 바꾼 \d+명 중 등급 오름 \d+명 · 안 바꾼 \d+명 중 \d+명/.test(x[1]))?ok(`숙제 0 → 「${r.a[0].join(' · ')}」 · 숙제 있음 → 「${r.b.map(x=>x[0]).join(' / ')}」`):bad('숙제가 바꾼 것 '+JSON.stringify(r));}
+  // 4. 새 시즌: 지난 시즌 멘토 짝 끝 · 추천 훈련(25세 이하) 다시 정하기
+  {const r=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();const ps=ut.roster.map(id=>S.players[id]).filter(Boolean);const y=ps.find(q=>q.age<=25&&!SL.isPitcher(q));const m=ps.find(q=>q.age>=30&&!SL.isPitcher(q));ut.mentors=[{m:m.id,y:y.id,s:S.season}];y.focus='contact';y.focusBy='rec';
+      for(let i=0;i<10&&S.phase==='season';i++)SL.testCmd('endSeason');UI.closeModal();let g=0;while(S.phase==='offseason'&&g++<10){if(S.week>=SL.BAL.OFFSEASON_WEEKS)break;SL.advanceWeek();}const r0=SL.startNewSeason();if(!r0.ok){SL.autoFillUser();SL.startNewSeason();}const S2=SL.state();const ut2=SL.userTeam();const y2=S2.players[y.id];return {ph:S2.phase,men:(ut2.mentors||[]).length,focus:y2.focus,by:y2.focusBy||null,news:S2.news.filter(n=>n.s===S2.season&&/멘토 짝|추천 훈련/.test(n.text||n.t||'')).map(n=>n.text||n.t)};});
+    r.ph==='season'&&r.men===0&&r.focus==='balance'&&!r.by&&r.news.length>=2?ok(`새 시즌 · 멘토 짝 0 · 추천 훈련 균형으로 · 소식 「${r.news.join(' / ')}」`):bad('새 시즌 '+JSON.stringify(r));}
+  // 5. 소스: 장비 숙제 2년차 4주 · 원석 숙제는 선수단 36명 밖이면 없음 · 겨울에 고른 멘토는 다음 시즌 짝
+  {const html=fs.readFileSync(path.resolve(__dirname,'../stoveleague.html'),'utf8');const a=/planYear\(P\)===1\?3:4;/.test(html),b2=/ut\.roster\.length<SL\.BAL\.AI_ROSTER\?\(S\.fa\|\|\[\]\):\[\]/.test(html),c2=/s:S\.phase==='offseason'\?S\.season\+1:S\.season\}\)/.test(html);a&&b2&&c2?ok('장비 숙제 2년차 4주 · 원석 숙제 선수단 36명 안 · 겨울 멘토 = 다음 시즌'):bad('소스 '+JSON.stringify({a,b2,c2}));}
+  errs.length?bad('페이지 오류 '+errs.slice(0,3).join(' | ')):ok('페이지 오류 0');
+  await b.close();console.log(fails?`v230 실패 ${fails}`:'v230 통과');process.exit(fails?1:0);})();
