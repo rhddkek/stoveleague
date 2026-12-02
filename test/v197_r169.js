@@ -13,7 +13,7 @@ const F='file://'+path.resolve(__dirname,'../stoveleague.html');
       return {n,out,chip,chipBad,seg,segBad};});
     !r.out.length&&r.chip>20&&!r.chipBad&&r.seg>10&&!r.segBad?ok(`화면 ${r.n}개: 노란 채움 단추 ≤ 1 · 고른 칩 ${r.chip}곳 테두리 · 보기 전환 ${r.seg}곳 채움 없음`):bad('노랑 '+JSON.stringify(r));}
   // 2. 매물 등록: 줄마다 단추 없음 · 눌러 고르기 · 아래 「판매 등록」 하나 · 등록 = 고른 선수
-  {const r=await p.evaluate(()=>{const S=SL.state();UI.go('market','list');const a=document.querySelector('#app');const rows=[...a.querySelectorAll('.mlr')];const per=rows.filter(x=>!x.classList.contains('on')&&x.querySelector('button')).length;const go=a.querySelector('.selmg .primary');const d0=go.disabled;
+  {const r=await p.evaluate(()=>{const S=SL.state();UI.go('market','list');const a=document.querySelector('#app');const rows=[...a.querySelectorAll('.mlr')];const per=rows.filter(x=>!x.classList.contains('on')&&x.querySelector('button')).length;const go=a.querySelector('.selmg button');const d0=go.disabled&&!go.classList.contains('primary');   /* v242 (R215): 고른 게 없으면 꺼진 테두리(꺼진 노랑 없음) */
       const ids=[];for(const i of [1,4]){const x=[...document.querySelectorAll('#app .mlr')][i];x.click();}const sel=(document.querySelector('#app .selmg span')||{}).textContent;const L0=S.market.listed.length;document.querySelector('#app .selmg .primary').click();
       const after=document.querySelectorAll('#app .mlr .sm').length;return {rows:rows.length,per,d0,sel,added:S.market.listed.length-L0,after,btn:[...document.querySelectorAll('#app button')].filter(e=>e.offsetParent).length};});
     r.rows===12&&r.per===0&&r.d0&&/^선택 2명 · 가치 /.test(r.sel)&&r.added===2&&r.after===2&&r.btn<=26?ok(`매물 등록: 후보 12줄(더 보기) · 줄 단추 0 · 「${r.sel}」 → 판매 등록 2명 · 등록 중 줄에 해제 2 · 단추 ${r.btn}개`):bad('매물 등록 '+JSON.stringify(r));}

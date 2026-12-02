@@ -4,8 +4,8 @@ const F='file://'+path.resolve(__dirname,'../stoveleague.html');
 (async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message.slice(0,160)));
   await p.goto(F);await p.waitForTimeout(600);
   await p.evaluate(()=>{UI.setSeed(24680);UI.pickLg('KR');UI.newGame();UI.tutSkip&&UI.tutSkip();UI.closeModal();const S=SL.state();let k=0;while(S.phase!=='offseason'&&k++<20)SL.testCmd('endSeason');UI.closeModal();UI.go('home');});
-  // 1. 한국 첫 겨울 남는 현금 할 일 → 창 노랑 = 훈련장 증설
-  {const r=await p.evaluate(()=>{const ut=SL.userTeam();const B=SL.budget();const it=UI.todoItems().find(x=>x.k==='cash');let y=null;if(it){UI.cashUse();y=[...document.querySelectorAll('#modal button.primary')].map(b=>b.innerText.trim());UI.closeModal();}return {cash:Math.round(ut.cash*0.0005),res:Math.round(((B?B.wage*2:0)+400000)*0.0005),it:it&&it.title,y};});
+  // 1. 한국 첫 겨울(2주차) 남는 현금 할 일 → 창 노랑 = 훈련장 증설
+  {const r=await p.evaluate(()=>{const S=SL.state();S.auto=S.auto||{};for(const a of Object.keys(SL.AUTO_KEYS))S.auto[a]=true;SL.autoRun();if(SL.draftTurn&&SL.draftTurn())SL.draftAuto();SL.advanceWeek();UI.closeModal();for(const a of Object.keys(SL.AUTO_KEYS))S.auto[a]=false;const ut=SL.userTeam();const B=SL.budget();const it=UI.todoItems().find(x=>x.k==='cash');let y=null;if(it){UI.cashUse();y=[...document.querySelectorAll('#modal button.primary')].map(b=>b.innerText.trim());UI.closeModal();}return {cash:Math.round(ut.cash*0.0005),res:Math.round(((B?B.wage*2:0)+400000)*0.0005),it:it&&it.title,y};});
     r.it&&r.y&&r.y.some(t=>/^훈련장 Lv\.\d · /.test(t))?ok(`한국 첫 겨울 · 현금 ${r.cash}억(남길 돈 ${r.res}억) → 할 일 「${r.it}」 · 노랑 「${r.y[0]}」`):bad('남는 현금 '+JSON.stringify(r));}
   // 2. 캠프 기본 = 효과 큰 캠프
   {const r=await p.evaluate(()=>{UI.campOpen();const on=document.querySelector('#modal .campr.on');const t=on?on.innerText.replace(/\s+/g,' '):'';UI.closeModal();return t;});
