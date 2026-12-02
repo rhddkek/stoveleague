@@ -2788,7 +2788,7 @@ Object.assign(A,{gemWhy(pid){const p=S.players[pid];if(!p||!p.scout)return;toast
   trainRecAll(){const ut=SL.userTeam();const RL=recFocusList(ut);for(const x of RL)UI.setFocus(x.p.id,x.r.k,'rec');autosave();toast(`추천 훈련 ${RL.length}명 · 약한 능력 집중`,2400);render();},
   rcptOf(pid){return signReceipt(S.players[pid]);},   /* 검사용: 영입 완료 영수증 */
   planExplain(g){return planExplain(g);},
-  myAll(){ui.myAllOn=1;if(document.querySelector('#modal .rsheet'))modal(resultSheetHtml());else render();},
+  myAll(){ui.myAllOn=1;if(document.querySelector('#modal .rsheet'))modal(resultSheetHtml());else if(document.querySelector('#modal .myact'))A.sheet('result');else render();},
   msPair(a,b){return MsPair(a,b);},faceHtml(p){return face(p,44);},rebuildNow(){return rebuildTask(SL.userTeam());},   /* 검사용 v214 */
   shiftAsk(pid,n,k,y,b,sal){let ok=0,e=null;const I0=SL.budgetInfo();for(let i=0;i<n;i++){e=k==='c'?SL.budgetCash(1):SL.budgetShift(1);if(e)break;ok++;}const I1=SL.budgetInfo();if(e&&ok<n){toast(e,3500);render();return;}UI.setF('years',y);UI.setF('bonus',b);UI.setF('salary',sal);autosave();toast(`${k==='c'?'구단주 승인':'예산 전환'} ${ok}번 · 연봉 여유 ${Ms(I0.wageLeft)} → ${Ms(I1.wageLeft)} · 요구대로`,3000);render();},   /* v213 */
   shiftNeg(pid,n,k){const ut=SL.userTeam();const I0=SL.budgetInfo();let ok=0,e=null;for(let i=0;i<n;i++){e=k==='c'?SL.budgetCash(1):SL.budgetShift(1);if(e)break;ok++;}const I1=SL.budgetInfo();autosave();if(e&&ok<n){toast(e,3500);render();return;}toast(k==='c'?`구단주 승인 ${ok}번 · 연봉 여유 ${Ms(I0.wageLeft)} → ${Ms(I1.wageLeft)}`:`예산 전환 ${ok}번 · 영입 ${Ms(Math.max(0,I0.xferLeft))} → ${Ms(Math.max(0,I1.xferLeft))} · 연봉 여유 ${Ms(I0.wageLeft)} → ${Ms(I1.wageLeft)}`,3200);UI.closeModal();UI.openTable(pid);},   /* v213 */
