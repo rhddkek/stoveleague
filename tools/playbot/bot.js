@@ -62,8 +62,10 @@ const tap=async(s,bt,why)=>{if(!bt)return false;const sel=`[data-pb="${bt.i}"]`;
   if(!inView.ok){await settle();const again=await p.evaluate(sel=>{const e=document.querySelector(sel);if(!e)return null;const r=e.getBoundingClientRect();const x=r.left+r.width/2,y=r.top+r.height/2;const h=document.elementFromPoint(x,y);return {x,y,ok:!!h&&(h===e||e.contains(h))};},sel);if(!again)return 'stale';if(again.ok){Object.assign(inView,again);}}
   if(!inView.ok){await issue(s,'가려진 단추',`「${bt.t.slice(0,20)}」 가운데를 「${inView.hit}」이 덮음`);await p.evaluate(sel=>{const e=document.querySelector(sel);e&&e.click();},sel);}
   else await p.mouse.click(inView.x,inView.y);
+  lastTap={w:where(s),t:bt.t};
   log.steps.push({i:log.steps.length,s:s.season,ph:s.phase,d:s.day,wk:s.week,at:where(s),act:bt.t.slice(0,30),y:bt.y?1:0,why,sg:(s.sig||'').slice(0,60)});cur.taps++;if(process.env.PB_DEBUG)console.log('STEP',JSON.stringify(log.steps[log.steps.length-1]));if(process.env.PB_DUMP&&log.steps.length===+process.env.PB_DUMP){fs.writeFileSync(path.join(OUT,'dump.json'),await p.evaluate(()=>SL.serialize()));await p.screenshot({path:path.join(OUT,'dump.png')});console.log('DUMPED');process.exit(0);}if(/^(계속|다음|확인|닫기|넘기고|시즌 계속|다음 주|다음 경기|7경기|시즌 끝까지)/.test(bt.t))cur.cont++;
   await p.waitForTimeout(80);await settle();return true;};
+let lastTap=null;const declined=new Set();
 const where=s=>s.live?'경기 화면':s.modal?`창:${s.mt||s.mtext.slice(0,20)}`:s.tab==='home'||!s.tab?'감독실':`${s.tab}${s.sub?'/'+s.sub:''}`;
 const issue=async(s,k,d)=>{const key=k+'|'+where(s)+'|'+d.replace(/\d[\d.,]*/g,'#').slice(0,60);const first=!seenIssue.has(key);seenIssue.add(key);
   const it=log.issues.find(x=>x.key===key);if(it){it.n++;return;}const o={key,k,at:where(s),d,n:1,step:log.steps.length,s:s.season,ph:s.phase,day:s.day,wk:s.week};log.issues.push(o);
@@ -121,6 +123,7 @@ for(let step=0;step<MAX;step++){
     if(!bt&&PER!=='lazy'&&/써 보기/.test(s.mtext))bt=pick(bs,/써 보기/);
     if(!bt&&PER==='lazy')bt=pick(bs,/결과만|이 경기 자동|자동/);
     const okY=x=>x.y&&!BAD_ACT.test(x.t)&&!(PER==='lazy'&&/경기 보기|직접|경기 시작/.test(x.t))&&!avoid.has(where(s)+'>'+x.t);
+    if(!bt&&!bs.some(okY)&&bs.some(x=>x.y&&BAD_ACT.test(x.t))){const c=pick(bs,/^취소$/)||pick(bs,/닫기|✕|×/);if(c&&lastTap){avoid.add(lastTap.w+'>'+lastTap.t);declined.add(lastTap.w+'>'+lastTap.t);bt=c;}}   /* 되돌릴 수 없는 확인 창은 취소 · 연 단추는 피함 */
     if(!bt)bt=bs.find(x=>okY(x)&&x.bar)||bs.find(okY)||pick(bs,/^(계속|다음|확인|넘기고|시즌 계속|감독실|건너뛰|7경기 더)/);   /* v223: 노랑이 「직접 보기」뿐이면 경기 안 보는 초보는 진행 단추 */
     if(!bt){bt=pickOrd(bs,[/동계훈련|잔류/,/^거절|모두 거절/,/나중에/,/유지|그대로|기본/]);if(bt)await issue(s,'기본 선택 없음',`할 일 창에 노란 단추 없음 · 「${bt.t.slice(0,16)}」 골라 넘어감`);}
     if(!bt)bt=pick(bs,/닫기|✕|×/)||pick(bs,/^취소$/);
@@ -146,7 +149,7 @@ for(let step=0;step<MAX;step++){
   if(!bt&&s.phase!=='season'){bt=pick(bs,/^다음 주|시즌 개막|개막 ▶|일정 진행/,/개막까지/)||(avoidChain?pick(bs,/개막까지/):null);if(bt){cur.winterTaps++;why='겨울 진행';}}
   if(!bt&&s.sacked){bt=pick(bs,/^부임/);why='새 구단';}
   if(!bt){bt=bs.find(x=>x.y&&!BAD_ACT.test(x.t)&&!/경기 보기/.test(x.t)&&!avoid.has(where(s)+'>'+x.t));why='노란 단추';}   /* 반복으로 끊은 단추는 다시 누르지 않음 */
-  if(!bt){bt=pickOrd(bs,[/지명 안 함/,/건너뛰기/,/나중에/,/그대로/,/돌아가기/,/^‹$/]);if(bt){why='기본 선택';await issue(s,'기본 선택 없음',`노란 단추 없음(흐린 단추뿐) · 「${bt.t.slice(0,16)}」 골라 넘어감`);}}
+  if(!bt){bt=pickOrd(bs,[/지명 안 함/,/건너뛰기/,/나중에/,/그대로/,/돌아가기/,/^‹$/]);if(bt){const dec=bs.some(x=>x.y&&declined.has(where(s)+'>'+x.t));why=dec?'확인 창 거절 뒤':'기본 선택';if(!dec)await issue(s,'기본 선택 없음',`노란 단추 없음(흐린 단추뿐) · 「${bt.t.slice(0,16)}」 골라 넘어감`);}}
   if(!await tap(s,bt,why)){await issue(s,'막힘',`누를 단추 없음 · ${where(s)} · ${s.phase} ${s.phase==='season'?s.day+'일':s.week+'주'}`);noBtn++;await p.evaluate(()=>{try{UI.closeModal();}catch(e){}});await home();if(noBtn>=25){log.abort=`누를 단추 없음이 ${noBtn}번 — 봇 멈춤 (${where(s)})`;break;}}else noBtn=0;
   if(s.phase==='season'&&!s.post&&why==='자동 진행'){/* 멈춘 이유는 다음 걸음 창 제목으로 */}
 }
