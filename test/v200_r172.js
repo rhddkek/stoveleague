@@ -31,6 +31,6 @@ const F='file://'+path.resolve(__dirname,'../stoveleague.html');
     dOk&&oOk?ok(`묶음 창: 파견 ${r.disp}건 → 「기준대로 처리」 한 번에 남은 요청 ${r.left ?? '-'} · 이적 제안 「나중에」 → 다음 일 「${r.next||'-'}」`):bad('묶음 창 '+JSON.stringify(r));}
   // 5. 소스: 회신 뒤 「수정한 금액으로 제안」은 테두리 · 협상 결렬 상대 말은 「」
   {const u=fs.readFileSync(path.resolve(__dirname,'../src/ui2.js'),'utf8'),k=fs.readFileSync(path.resolve(__dirname,'../src/core_c.js'),'utf8');
-    /\$\{rep\?'ghost':'primary'\} big" onclick="UI\.tableSubmit\(\)"/.test(u)&&/협상 결렬`,last\?`「\$\{last\.text\}」`/.test(k)?ok('이적료 회신 뒤 노랑 하나(「요구대로」) · 결렬 줄 상대 말 「」'):bad('소스');}
+    /\$\{rep(\|\|pcC\.length)?\?'ghost':'primary'\} big" onclick="UI\.tableSubmit\(\)"/.test(u)&&/협상 결렬`,last\?`「\$\{last\.text\}」`/.test(k)?ok('이적료 회신 뒤 노랑 하나(「요구대로」) · 결렬 줄 상대 말 「」'):bad('소스');}
   errs.length?bad('페이지 오류 '+errs.slice(0,3).join(' / ')):ok('페이지 오류 0');
   await b.close();console.log(fails?`실패 ${fails}`:'v200 검사 통과');process.exit(fails?1:0);})();
