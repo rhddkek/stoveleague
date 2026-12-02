@@ -488,7 +488,7 @@ function renderCompare(v){const a=S.players[v.id];if(!a)return '';const ut=SL.us
 function stepBar(cur){const st=['조건 제안','회신','계약'];return `<div class="steps3">${st.map((x,i)=>`<span class="${i===cur?'on':i<cur?'done':''}">${x}</span>`).join('')}</div>`;}
 function offerWhen(o){if(!o)return '-';if(o.ph==='season')return `${mkYear(o.s)}시즌 ${o.d}일차`;return `${mkYear(o.s)}.11 ${o.w}주차`;}
 function renderTable(v){const p=S.players[v.pid];const ut=SL.userTeam();if(!p)return '';const neg=S.market.negs.find(n=>n.pid===v.pid);const done=v.result;const fromT=v.fromTeam!=null?S.teams[v.fromTeam]:null;const stage=neg?neg.stage:'done';
-  if(done&&done.done&&p.teamId===ut.id)return renderPlaceMock(p,v);
+  if(done&&done.done&&p.teamId===ut.id){if(v.mode==='renew'){const c=p.contract;return `<div class="pv"><div class="pvbar gut"><button aria-label="뒤로" onclick="UI.back()">‹</button><span class="t">재계약 완료</span></div><div class="content gut"><div class="sgdone"><i>✓</i><b>재계약 완료</b><span>${esc(p.name)} ${p.pos} ${gv(Math.round(SL.calcOvr(p)))}${c?` · ${c.years}년 ${Ms(c.salary)}`:''}</span></div><div class="gobar lugo in grgo"><button class="primary" onclick="UI.back()">확인</button></div></div></div>`;}return renderPlaceMock(p,v);}   /* v247 (플레이봇 일본 2시즌): 재계약은 배치 화면으로 가지 않음(「영입 완료 · 배치 확정」 6번 그대로이던 것) */
   if(done&&done.pending&&!neg&&SL.faM(p.id)&&SL.faM(p.id).mine)return faWaitView(v,p);   /* v130 (R105 시안 16) */
   if(neg&&stage==='club'&&!v.result)return clubFeeView(v,p,neg,fromT);   /* v129 (R105 시안 18) */
   if(!neg&&!done){v.result={done:false,msg:'협상 끝남 · 기한 지남 또는 이번 시즌 기회 다 씀',log:[]};return renderTable(v);}   /* v203 (플레이봇): 협상이 사라진 뒤에도 옛 조건표 · 「제안하기」가 남아 같은 일을 되풀이하던 것 → 끝난 화면(다음 후보 · 돌아가기) */
@@ -586,7 +586,7 @@ Object.assign(A,{
   recF(k,v){ui.recF=ui.recF||{m:'season',sp:'month'};ui.recF[k]=v;ui.keepScroll=true;render();},
   tblEdit(on){ui.tblEdit=!!on;ui.keepScroll=true;render();},
   tableSubmit(){ui.tblEdit=false;ui.plRole=null;tableSubmit0.call(A);},
-  placeRole(pid,role){S=SL.state();const ut=SL.userTeam();let e=null;if(role==='plan'){const pl=SL.placePlan(pid);if(pl&&!pl.none&&!pl.done)e=SL.placeApply(pid);else if(!SL.inEntry(ut,pid))e=SL.entryUp(pid);}
+  placeRole(pid,role){S=SL.state();const ut=SL.userTeam();let e=null;if(role==='plan'){const pl=SL.placePlan(pid);if(pl&&!pl.none&&!pl.done)e=SL.placeApply(pid);else if(!SL.inEntry(ut,pid)){e=SL.entryUp(pid);if(e){toast(`2군 유지 · ${e}`,2600);e=null;}}}   /* v247: 1군에 못 올리면 2군 그대로(배치 단추가 같은 오류만 되풀이하던 것) */
     else if(role==='pen'||role==='bench'){if(!SL.inEntry(ut,pid))e=SL.entryUp(pid);if(!e&&role==='pen'&&!ut.bullpen.includes(pid)&&!ut.rotation.includes(pid))ut.bullpen.push(pid);}
     else if(role==='res'){if(SL.inEntry(ut,pid))e=SL.entryDown(pid);}
     else if(role==='sp'){if(!SL.inEntry(ut,pid))e=SL.entryUp(pid);if(!e&&!ut.rotation.includes(pid)){ut.bullpen=ut.bullpen.filter(x=>x!==pid);if(ut.closer===pid)ut.closer=null;if(ut.rotation.length<5)ut.rotation.push(pid);else{const o=ut.rotation[4];ut.rotation[4]=pid;if(o!=null&&!ut.bullpen.includes(o))ut.bullpen.push(o);}SL.actAdd&&SL.actAdd(S.players[pid],'rot',{slot:ut.rotation.indexOf(pid)+1});}}   /* v220 (R193): 선발 투수 영입 → 5선발(역할 칸에 선발이 없던 것) */

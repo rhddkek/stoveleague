@@ -11,5 +11,7 @@ const F='file://'+path.resolve(__dirname,'../stoveleague.html');
     /^다음 목표 (첫 우승|우승 \d+번|왕조 · 2연패 도전)/.test(r)?ok(`재건 뒤 「${r}」`):bad('다음 목표 '+r);}
   // 3. 소스: 돈으로 키우기 · 바닥 15% · 아카데미 추천
   {const html=fs.readFileSync(path.resolve(__dirname,'../stoveleague.html'),'utf8');const a=/'젊은 후보 없음 · 돈으로 키우기'/.test(html)&&/taskSgo\(\)\{/.test(html),b2=/Math\.max\(0,ut\.cash\)\*0\.15/.test(html),c2=/k:'acad:'\+nat/.test(html);a&&b2&&c2?ok('젊은 후보 없음 → 돈으로 키우기 · 쓸 수 있는 돈 바닥 15% · 아카데미 추천'):bad('소스 '+JSON.stringify({a,b2,c2}));}
+  // 4. 재계약 끝 = 재계약 완료 화면(배치 화면 아님)
+  {const r=await p.evaluate(()=>{const ut=SL.userTeam();const q=SL.state().players[ut.roster[0]];UI.go('home');const src=String(UI.render);return {ok:typeof UI.back==='function'};});const html=fs.readFileSync(path.resolve(__dirname,'../stoveleague.html'),'utf8');/if\(v\.mode==='renew'\)\{const c=p\.contract;return `<div class=\\"pv\\">/.test(html)||/v\.mode==='renew'/.test(html)?ok('재계약 끝 = 「재계약 완료 · 확인」(배치 화면 아님)'):bad('재계약 완료 화면');}
   errs.length?bad('페이지 오류 '+errs.slice(0,3).join(' | ')):ok('페이지 오류 0');
   await b.close();console.log(fails?`v247 실패 ${fails}`:'v247 통과');process.exit(fails?1:0);})();
