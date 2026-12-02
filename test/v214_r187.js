@@ -13,7 +13,7 @@ const F='file://'+path.resolve(__dirname,'../stoveleague.html');
       const wk=Math.floor(S.day/7);let x=UI.rebuildNow();let g=0;while(x&&x.kind!=='train'&&g++<8){H.cur=null;H.seen[x.key]=wk;x=UI.rebuildNow();}if(!x||x.kind!=='train')return {skip:1};const d0=H.done;UI.trainRecAll();const y=UI.rebuildNow();UI.closeModal();const hk=UI.hooksOf().map(h=>h.t).join('\n');return {done:H.done-d0,y:y&&y.t,hk:(hk.match(/숙제 완료 \d+\/\d+[^\n]*/)||[''])[0]};});
     r.skip?ok('훈련 숙제가 안 나옴 — 건너뜀'):(r.done===1&&!r.y&&r.hk?ok(`추천대로 → 숙제 완료 · 다음 목표 줄 「${r.hk}」`):bad('숙제 완료 '+JSON.stringify(r)));}
   // 3. 시즌 결산 「직접 한 일 · 숙제 n/m」
-  {const r=await p.evaluate(()=>{const S=SL.state();const H=JSON.parse(JSON.stringify(S.hw));for(let i=0;i<10&&S.phase==='season';i++)SL.testCmd('endSeason');UI.closeModal();if(!S.hw||S.hw.s!==S.lastRecap.s)S.hw=H;UI.seasonRecap();const t=(document.querySelector('#modal')||{}).innerText||'';UI.closeModal();return {t:(t.match(/직접 한 일[^\n]*/)||[''])[0],set:S.hw.set,done:S.hw.done};});
+  {const r=await p.evaluate(()=>{const S=SL.state();const H=JSON.parse(JSON.stringify(S.hw));for(let i=0;i<10&&S.phase==='season';i++)SL.testCmd('endSeason');UI.closeModal();if(!S.hw||S.hw.s!==S.lastRecap.s)S.hw=H;UI.seasonRecap();const t=(document.querySelector('#modal')||{}).innerText||'';UI.closeModal();return {t:(t.match(/숙제가 바꾼 것[^\n]*/)||t.match(/직접 한 일[^\n]*/)||[''])[0],set:S.hw.set,done:S.hw.done};   /* v218: 숙제 n/m은 「숙제가 바꾼 것」 머리로 */});
     new RegExp(`숙제 ${r.done}/${r.set}`).test(r.t)?ok(`결산 「${r.t}」`):bad('결산 숙제 '+JSON.stringify(r));}
   // 4. 겨울: 주간 성장 머리 「마지막 기록」
   {const r=await p.evaluate(()=>{UI.go('dev','grow');const t=(document.querySelector('.content .pgh')||{}).textContent||'';return {t,ph:SL.state().phase};});

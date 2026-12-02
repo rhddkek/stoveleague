@@ -22,6 +22,6 @@ const F='file://'+path.resolve(__dirname,'../stoveleague.html');
   // 6. 3년차 둘째 길: 1년차 승률 +.080 · 주전 차 0 이상이면 순위 밖이어도 달성 · 3년차 미달 꼴찌 = 해임 대신 1년 연장
   {const r=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();const P=S.mgr.plan;const keep=JSON.stringify(S.mgr);const sv=S.season;P.res=[{y:1,s:P.s0,met:false,rank:9,wp:0.42,gap:-1}];S.season=P.s0+2;const g=SL.planGoal(P,ut);S.season=sv;
       const rec0=JSON.stringify(ut.rec);ut.rec.w=75;ut.rec.l=69;const gp=SL.planOf?null:null;const chk=(()=>{const o=SL.lgGap;return null;})();Object.assign(S.mgr,JSON.parse(keep));ut.rec=JSON.parse(rec0);return {t:g.text,wp:g.wp};});
-    /승률 \.500 · 주전 차 \+0 이상/.test(r.t)&&r.wp===0.5?ok(`3년차 목표 「${r.t}」`):bad('3년차 길 '+JSON.stringify(r));}
+    /5위 이내 또는 주전 평균 리그 차 \+0 이상/.test(r.t)&&r.wp==null?ok(`3년차 목표 「${r.t}」(v218: 1년차 승률에 붙지 않음)`):bad('3년차 길 '+JSON.stringify(r));}
   errs.length?bad('페이지 오류 '+errs.slice(0,3).join(' | ')):ok('페이지 오류 0');
   await b.close();console.log(fails?`v215 실패 ${fails}`:'v215 통과');process.exit(fails?1:0);})();
