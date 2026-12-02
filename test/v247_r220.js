@@ -24,5 +24,11 @@ const F='file://'+path.resolve(__dirname,'../stoveleague.html');
   {const r=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();const qs=Object.values(S.players).filter(x=>x.teamId==null&&!x.drafted).slice(0,2);S.draft=S.draft||{pool:[],picks:[],done:true};const add=[];for(const q of qs){q.drafted={team:ut.id,round:2,no:50,ask:ut.cash+1,dest:'dev'};if(!S.draft.pool.includes(q.id)){S.draft.pool.push(q.id);add.push(q.id);}}
       UI.go('market','draft');const t=document.body.innerText;const y=[...document.querySelectorAll('button.primary')].filter(e=>/모두 계약|명 계약/.test(e.textContent)).length;for(const q of qs)delete q.drafted;S.draft.pool=S.draft.pool.filter(id=>!add.includes(id));UI.go('home');return {y,has:/현금 부족/.test(t)};});
     !r.y&&r.has?ok('막힌 신인 둘 = 「모두 계약」 노랑 없음 · 「현금 부족」'):bad('모두 계약 '+JSON.stringify(r));}
+  // 7. 선수단 · 육성군 가득 참 = 신인 계약 창 노랑 「○○ 방출 · 계약」 → 누르면 계약(가치 낮은 비주전 한 명과 바꿈)
+  {const r=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();const B=SL.BAL;const mx=B.MAX_ROSTER,db=B.DEV_BASE;B.MAX_ROSTER=ut.roster.length;B.DEV_BASE=-100;
+      const q=Object.values(S.players).filter(x=>x.teamId==null&&!x.drafted&&x.age<=21).sort((a,b)=>SL.calcValue(b)-SL.calcValue(a))[0];q.drafted={team:ut.id,round:1,no:3,ask:1000,dest:'dev'};S.draft=S.draft||{pool:[],picks:[],done:true};if(!S.draft.pool.includes(q.id))S.draft.pool.push(q.id);
+      const blk=SL.draftSignBlock(q.id);UI.dsignView(q.id);const m=document.querySelector('.modal');const y=m?[...m.querySelectorAll('button.primary')].map(e=>e.textContent.trim()):[];const n0=ut.roster.length+ut.dev.length;
+      const btn=m&&[...m.querySelectorAll('button.primary')].find(e=>/방출 · 계약/.test(e.textContent));if(btn)btn.click();const signed=q.teamId===ut.id;const n1=ut.roster.length+ut.dev.length;UI.closeModal();B.MAX_ROSTER=mx;B.DEV_BASE=db;return {blk,y,signed,n0,n1};});
+    r.signed&&r.n0===r.n1&&/방출 · 계약/.test(r.y.join())?ok(`가득 참(${r.blk}) → 노랑 「${r.y.join()}」 → 계약 · 인원 ${r.n0} → ${r.n1}`):bad('가득 참 신인 '+JSON.stringify(r));}
   errs.length?bad('페이지 오류 '+errs.slice(0,3).join(' | ')):ok('페이지 오류 0');
   await b.close();console.log(fails?`v247 실패 ${fails}`:'v247 통과');process.exit(fails?1:0);})();
