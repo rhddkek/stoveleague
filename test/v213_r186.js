@@ -26,6 +26,6 @@ const F='file://'+path.resolve(__dirname,'../stoveleague.html');
     r.skip?ok('전환이 필요한 FA 없음 — 건너뜀'):(/예산 전환 \d번 · 협상/.test(r.prim.join())&&r.w1>r.w0&&r.tbl&&/계약 확정|제안하기/.test(r.pb.join())?ok(`카드 「${r.prim[0]}」 → 연봉 여유 ${r.w0} → ${r.w1} · 협상 「${r.pb[0]}」`):bad('전환 후 협상 '+JSON.stringify(r)));
     // 7. 협상에서 막히면(연봉 여유 밖으로 다시) 노랑 = 「예산 전환 n번 · 요구대로」 · 단계 화살표는 채움 없음
     if(!r.skip){const r2=await p.evaluate(()=>{const S=SL.state();const B=S.budget;const I0=SL.budgetInfo();B.wage=I0.pay+2000;B.shift=0;UI.render();const pb=[...document.querySelectorAll('.gobar button.primary')].map(x=>x.textContent);const on=document.querySelector('.steps3 span.on');const bg=on?getComputedStyle(on).backgroundColor:'';const btn=document.querySelector('.gobar button.primary');btn&&btn.click();UI.render();const pb2=[...document.querySelectorAll('.gobar button.primary')].map(x=>x.textContent);return {pb,bg,pb2};});
-      /예산 전환 \d번 · 요구대로/.test(r2.pb.join())&&!/242, 193, 78/.test(r2.bg)&&/계약 확정|제안하기/.test(r2.pb2.join())?ok(`막힌 협상 노랑 「${r2.pb[0]}」 → 「${r2.pb2[0]}」 · 단계 칸 바탕 ${r2.bg}`):bad('막힌 협상 '+JSON.stringify(r2));}}
+      /예산 전환 \d번 · (요구대로|이 조건)/.test(r2.pb.join())   /* v228: 제안이 요구 이상이면 「이 조건」 */&&!/242, 193, 78/.test(r2.bg)&&/계약 확정|제안하기/.test(r2.pb2.join())?ok(`막힌 협상 노랑 「${r2.pb[0]}」 → 「${r2.pb2[0]}」 · 단계 칸 바탕 ${r2.bg}`):bad('막힌 협상 '+JSON.stringify(r2));}}
   errs.length?bad('페이지 오류 '+errs.slice(0,3).join(' | ')):ok('페이지 오류 0');
   await b.close();console.log(fails?`v213 실패 ${fails}`:'v213 통과');process.exit(fails?1:0);})();
