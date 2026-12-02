@@ -1701,3 +1701,10 @@ html:root.ea[data-theme="light"] :is(.gwhy i,small.trrec){color:var(--text);bord
 :root body:not(.ingame) .cfst b.on{background:var(--card)!important;color:var(--gold,#f2c14e)!important;border-color:var(--gold,#f2c14e)!important}
 :root body:not(.ingame) details.fbox.cflog[open]>summary,:root.ea[data-theme="dark"] body:not(.ingame) details.fbox.cflog[open]>summary{background:var(--card)!important;color:var(--gold,#f2c14e)!important;border:1px solid var(--gold,#f2c14e)!important}
 .stv .eqslots button>i{font-size:12px!important;font-style:normal}   /* v217 (플레이봇): 장비 칸 「빼기」 7.9px */
+/* v220 (R193): 결산 줄 — 이름 · 경기 수와 기록 사이 띄움(「장비 후 6경기밸런스 배트」처럼 붙던 것) */
+.grkv.lines.rcacts>.rline{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;column-gap:12px;row-gap:2px}.grkv.lines.rcacts>.rline>span{color:var(--muted);font-size:13px}.grkv.lines.rcacts>.rline>b{font-weight:500;text-align:right;margin-left:auto}
+/* v220: 전력 진단 순위 배지 = 테두리(노랑 채움은 화면마다 하나) */
+.dg1 .r>u{background:transparent!important;color:#f2c14e!important;border:1px solid #f2c14e}
+:root[data-theme="light"] .dg1 .r>u{color:#8a6100!important;border-color:#8a6100}
+/* v220 (R193): 큰 컷 아래 기록 줄 */
+.bigcut .bcr{margin:12px auto 0;max-width:420px;border:1px solid var(--line);border-radius:12px;background:var(--sunk);padding:4px 12px}.bigcut .bcr>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;text-align:left}.bigcut .bcr>div+div{border-top:1px solid var(--line)}.bigcut .bcr small{font-size:12px;color:var(--muted);flex:none}.bigcut .bcr b{font-size:14px;font-weight:500;text-align:right}
