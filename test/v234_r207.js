@@ -18,8 +18,8 @@ const F='file://'+path.resolve(__dirname,'../stoveleague.html');
   {const html=fs.readFileSync(path.resolve(__dirname,'../stoveleague.html'),'utf8');
     const a=/<button class="ghost" onclick="UI\.closeModal\(\);UI\.go\('market','buy'\)">선수 맞교환 찾기 ›<\/button><button class="primary" onclick="UI\.closeModal\(\)">살 수 있는 보강 없음 · 닫기<\/button>/.test(html)&&/\$\{noneAll\?'':`<button onclick="UI\.closeModal\(\);UI\.buyUnit/.test(html);
     const b2=/const combos=\[\[0,1\],\[1,0\],\[1,1\],\[2,0\],\[0,2\],\[2,1\]\]/.test(html)&&/UI\.cashGo\(\$\{cx\.p\.id\},\$\{cx\.nw\|\|0\},\$\{cx\.nx\|\|0\}\)">승인 \$\{\(cx\.nw\|\|0\)\+\(cx\.nx\|\|0\)\}번 \+ /.test(html);
-    const c2=/btn:st\?'젊은 후보 찾기':'후보',on:st\?`UI\.diagView\(\)`/.test(html)&&/hot:!st\}\);\}   \/\* v234 \(R207\): 단기 보강\(32세 이상\)은 뒤로/.test(html)&&/src:'tr'\}\)\)\.filter\(x=>x\.g&&x\.g\.d>=0\.5\)/.test(html);
-    a&&b2&&c2?ok('진단: 살 수 있는 후보 없으면 줄마다 「트레이드 ›」 없음 · 노랑 = 닫기 · 승인 뒤 후보 = 연봉 여유 · 영입 예산 묶음 · 보강 카드 단기 = 테두리 「젊은 후보 찾기」 · 30세 이하 트레이드 후보'):bad('소스 '+JSON.stringify({a,b2,c2}));}
+    const c2=/sbtn:st\?'젊은 후보 없음 · 넘기기':null/.test(html)&&/hot:!st\}\);\}   \/\* v234 \(R207\): 단기 보강\(32세 이상\)은 뒤로/.test(html)&&/src:'tr'\}\)\)\.filter\(x=>x\.g&&x\.g\.d>=0\.5\)/.test(html);
+    a&&b2&&c2?ok('진단: 살 수 있는 후보 없으면 줄마다 「트레이드 ›」 없음 · 노랑 = 닫기 · 승인 뒤 후보 = 연봉 여유 · 영입 예산 묶음 · 보강 카드 단기 = 테두리 · 하나씩 처리 노랑 「젊은 후보 없음 · 넘기기」(v238) · 30세 이하 트레이드 후보'):bad('소스 '+JSON.stringify({a,b2,c2}));}
   // 4. cashGo: 연봉 여유 1번 + 영입 예산 1번 → 구단주 승인 2번 · 예산 오름
   {const r=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();ut.cash=Math.max(ut.cash,3e6);const B=S.budget||SL.budget();const w0=B.wage,x0=B.xfer,c0=B.cash||0;const pid=ut.roster[0];UI.cashGo(pid,1,1);UI.closeModal();const U=SL.bsUnit();return {dw:B.wage-w0,dx:B.xfer-x0,dc:(B.cash||0)-c0,U};});
     r.dw===r.U.w&&r.dx===r.U.x&&r.dc===2?ok(`승인 2번 · 연봉 여유 +${r.dw} · 영입 예산 +${r.dx}`):bad('cashGo '+JSON.stringify(r));}
