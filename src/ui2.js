@@ -2814,7 +2814,7 @@ function nextBar(){const B=(c,t,on)=>`<button class="${c}" onclick="UI.closeModa
 {const eg=A.endGame;A.endGame=function(){ui.fromLive=1;ui.lastRun=0;return eg.apply(A,arguments);};const ar=A.autoRun;A.autoRun=function(n){ui.lastRun=n>=60&&S.post?0:n;return ar.apply(A,arguments);};const sg=A.startGame;A.startGame=function(){ui.lastRun=0;return sg.apply(A,arguments);};}
 {const hs=A.halfStart;A.halfStart=function(){const lr=ui.lastRun||0;hs.apply(A,arguments);if(mflow()&&lr>=7&&S.phase==='season'&&!S.liveGame){toast(lr>=999?'후반기 — 시즌 끝까지 계속':'후반기 — 7경기 자동 계속',1800);setTimeout(()=>A.autoRun(lr>=999?999:7),60);}};}   /* 올스타 브레이크 뒤에도 고른 진행 방식 그대로 */
 {const r0=render;render=function(){r0.apply(this,arguments);try{chainPill();}catch(e){}};}
-Object.assign(A,{gemWhy(pid){const p=S.players[pid];if(!p||!p.scout)return;toast(`우리 ${p.scout.lo}~${p.scout.hi} · 남 ${SL.consOf(p)} · 확신 ${Math.round(p.scout.conf*100)}%${SL.gemOf(p)?' · 보석':' · 관찰 전엔 높게 보이기 쉬움'}`,3200);   /* v213: 머리줄에서 잘리던 것 — 짧게 */},   /* v211: 「보석?」 뜻 — 누르면 */
+Object.assign(A,{gemWhy(pid){const p=S.players[pid];if(!p||!p.scout)return;toast(`우리 ${p.scout.lo}~${p.scout.hi} · 남 ${SL.consOf(p)} · 확신 ${Math.round(p.scout.conf*100)}%${SL.gemOf(p)?' · 보석':' · 관찰 필요'}`,3200);   /* v213: 머리줄에서 잘리던 것 — 짧게 */},   /* v211: 「보석?」 뜻 — 누르면 */
   trainRecAll(){const ut=SL.userTeam();const RL=recFocusList(ut);for(const x of RL)UI.setFocus(x.p.id,x.r.k,'rec');autosave();toast(`추천 훈련 ${RL.length}명 · 약한 능력 집중`,2400);render();},
   rcptOf(pid){return signReceipt(S.players[pid]);},   /* 검사용: 영입 완료 영수증 */
   planExplain(g){return planExplain(g);},
