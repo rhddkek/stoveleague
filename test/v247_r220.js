@@ -20,5 +20,9 @@ const F='file://'+path.resolve(__dirname,'../stoveleague.html');
     const yel=r.bg.filter(c=>{const m=c.match(/[\d.]+/g);return m&&+m[0]>200&&+m[1]>150&&+m[2]<120&&(m[3]===undefined||+m[3]>.5);});
     !yel.length?ok('꺼진 노랑 단추 = 테두리 '+r.bg.join(' / ')):bad('꺼진 노랑 '+r.bg.join(' / '));
     /계약 불가 · 현금 부족/.test(r.t)&&r.y.join()==='나중에'?ok('못 하는 신인 계약 = 이유 + 노랑 나중에'):bad('신인 계약 창 '+r.t.slice(0,120)+' 노랑 '+r.y.join());}
+  // 6. 플레이봇 미국 2시즌: 모두 막힌 신인 둘 = 「모두 계약」 노랑 없음 · 이유 줄
+  {const r=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();const qs=Object.values(S.players).filter(x=>x.teamId==null&&!x.drafted).slice(0,2);S.draft=S.draft||{pool:[],picks:[],done:true};const add=[];for(const q of qs){q.drafted={team:ut.id,round:2,no:50,ask:ut.cash+1,dest:'dev'};if(!S.draft.pool.includes(q.id)){S.draft.pool.push(q.id);add.push(q.id);}}
+      UI.go('market','draft');const t=document.body.innerText;const y=[...document.querySelectorAll('button.primary')].filter(e=>/모두 계약|명 계약/.test(e.textContent)).length;for(const q of qs)delete q.drafted;S.draft.pool=S.draft.pool.filter(id=>!add.includes(id));UI.go('home');return {y,has:/현금 부족/.test(t)};});
+    !r.y&&r.has?ok('막힌 신인 둘 = 「모두 계약」 노랑 없음 · 「현금 부족」'):bad('모두 계약 '+JSON.stringify(r));}
   errs.length?bad('페이지 오류 '+errs.slice(0,3).join(' | ')):ok('페이지 오류 0');
   await b.close();console.log(fails?`v247 실패 ${fails}`:'v247 통과');process.exit(fails?1:0);})();
