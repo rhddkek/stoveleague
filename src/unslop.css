@@ -1719,3 +1719,5 @@ html:root.ea[data-theme="light"] :is(.gwhy i,small.trrec){color:var(--text);bord
 .cmv.gp .cmgo .gold.big{background:#f2c14e;color:#14161b}
 /* v234 (R207): 창이 뜨면 뒤 화면의 노랑은 흐리게 — 한 화면에 노랑 둘로 보이던 것(겨울 안내 창 · 영입 완료) */
 body:has(>#modal.modal-bg) #app :is(button.primary,.nextb,.mkgo:not(.sub),.gxgo,.gold:not(.gxgo *)){filter:grayscale(1) brightness(.7)}
+/* v239 (R212): 감독 제의 비교 한 줄 */
+.jcmp{margin:0 0 8px;padding:8px 12px;border:1px solid var(--line,rgba(255,255,255,.1));border-radius:10px;color:var(--dim,#a3a9b6)}.jcmp b{color:var(--fg,#e8ecf4);font-weight:600;margin-right:6px}

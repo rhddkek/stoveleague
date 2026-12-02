@@ -66,7 +66,7 @@ const tap=async(s,bt,why)=>{if(!bt)return false;const sel=`[data-pb="${bt.i}"]`;
   lastTap={w:where(s),t:bt.t};
   log.steps.push({i:log.steps.length,s:s.season,ph:s.phase,d:s.day,wk:s.week,at:where(s),act:bt.t.slice(0,30),y:bt.y?1:0,why,sg:(s.sig||'').slice(0,60)});cur.taps++;if(process.env.PB_DEBUG)console.log('STEP',JSON.stringify(log.steps[log.steps.length-1]));if(process.env.PB_DUMP&&log.steps.length===+process.env.PB_DUMP){fs.writeFileSync(path.join(OUT,'dump.json'),await p.evaluate(()=>SL.serialize()));await p.screenshot({path:path.join(OUT,'dump.png')});console.log('DUMPED');process.exit(0);}if(/^(계속|다음|확인|닫기|넘기고|시즌 계속|다음 주|다음 경기|7경기|시즌 끝까지)/.test(bt.t))cur.cont++;
   await p.waitForTimeout(80);await settle();return true;};
-let lastTap=null;const declined=new Set();
+let lastTap=null,team0=null;const declined=new Set();
 const where=s=>s.live?'경기 화면':s.modal?`창:${s.mt||s.mtext.slice(0,20)}`:s.tab==='home'||!s.tab?'감독실':`${s.tab}${s.sub?'/'+s.sub:''}`;
 const issue=async(s,k,d)=>{const key=k+'|'+where(s)+'|'+d.replace(/\d[\d.,]*/g,'#').slice(0,60);const first=!seenIssue.has(key);seenIssue.add(key);
   const it=log.issues.find(x=>x.key===key);if(it){it.n++;return;}const o={key,k,at:where(s),d,n:1,step:log.steps.length,s:s.season,ph:s.phase,day:s.day,wk:s.week};log.issues.push(o);
@@ -107,6 +107,7 @@ const home=async()=>{await p.evaluate(()=>{const b=document.querySelector('butto
 for(let step=0;step<MAX;step++){
   s=await look();if(s.season&&cur.s!==s.season){cur.rec=log.seasons.length?cur.rec:null;season(s);}
   if(s.season>SEASONS)break;
+  {const tm=await p.evaluate(()=>{try{const S=SL.state();return {id:S.userTeamId,sack:!!(S.mgr&&S.mgr.sacked),n:SL.userTeam().name};}catch(e){return null;}});if(tm){if(team0==null)team0=tm;else if(tm.id!==team0.id){if(!tm.sack&&!team0.left)await issue(s,'구단 이탈',`${team0.n} → ${tm.n} · 해임 아닌 이직`);team0=Object.assign({},tm,{left:1});}}}   /* v239: 노랑만 따라 키우던 구단을 떠나면 높음 */
   if(s.rec)cur.rec=s.rec;
   for(const x of s.iss)await issue(s,x.k,x.d);
   await keyShot(s);
