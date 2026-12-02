@@ -15,7 +15,7 @@ const F='file://'+path.resolve(__dirname,'../stoveleague.html');
     r.hint===false&&r.gem===true&&r.gem0===false&&r.hintTag?ok(`확신 0.3 → 보석 아님 · 후보 목록 「보석?」 · 확신 0.6 → 보석 · 차이 3 → 아님`):bad('보석 판정 '+JSON.stringify(r));}
   // 3. 드래프트: 우리 차례에 보석 지명 → p.gem(공개 · 우리 평가 · 예상 순위 · 지명 순위) · 소식 「[보석]」 · 지명판 칩 「보석 n」
   {const r=await p.evaluate(()=>{const S=SL.state();for(let i=0;i<8&&S.phase==='season';i++)SL.testCmd('endSeason');UI.closeModal();let k=0;while(!SL.draftTurn()&&S.draft&&!S.draft.done&&k++<8){SL.advanceWeek();}if(!SL.draftTurn())return {skip:true};
-      const av=SL.draftAvail();const q=av[av.length-1];const c=SL.consOf(q);q.scout={est:c+9,lo:c+5,hi:c+13,conf:0.8};UI.go('dev','draft');const chip=[...document.querySelectorAll('.chiprow button')].map(x=>x.textContent).find(t=>/보석/.test(t));const tag=!!document.querySelector('.drrow .gemt, .gemt');
+      const av=SL.draftAvail();const fl=SL.gemFloor();const q=av.slice().reverse().find(x=>SL.consOf(x)+9>=fl)||av[0];const c=SL.consOf(q);q.scout={est:c+9,lo:c+5,hi:c+13,conf:0.8};   /* v226: 보석 바닥(v213 gemFloor) 위인 선수로 — 맨 끝 후보는 바닥 밑일 수 있음 */UI.go('dev','draft');const chip=[...document.querySelectorAll('.chiprow button')].map(x=>x.textContent).find(t=>/보석/.test(t));const tag=!!document.querySelector('.drrow .gemt, .gemt');
       const mk=SL.draftMock()[q.id];UI.draftPick(q.id,'dev');UI.closeModal();const nw=S.news.find(n=>/^\[보석\]/.test(n.text));return {g:q.gem,mk,chip,nw:nw&&nw.text,pid:q.id};});
     r.skip?ok('지명 차례가 오지 않음 — 건너뜀'):(r.g&&r.g.mock===r.mk&&r.g.no>0&&r.g.cons<r.g.est&&/보석/.test(r.chip||'')&&r.nw?ok(`보석 지명: 예상 ${r.g.mock}순위 → ${r.g.no}순위 · 칩 「${r.chip}」 · 「${r.nw}」`):bad('보석 지명 '+JSON.stringify(r)));
     // 4. 계약하면 우리 선수 카드 「보석」 줄 · 명단 이름 옆 보석 표시
