@@ -2849,7 +2849,7 @@ function bidRsv(ex){const M=S.faM;let w=0,x=0,n=0;if(M&&M.m&&S.phase==='offseaso
 function budgetInfo(ex){const B=budget();const ut=userTeam();const pay=payCommitted(ut);const R=bidRsv(ex);return {wage:B.wage,pay,wageLeft:B.wage-pay-R.w,xfer:B.xfer,xferLeft:B.xfer-B.used-R.x,shift:B.shift,why:B.why,rsv:R.w,rsvX:R.x,rsvN:R.n};}
 // 연봉 1억 ↔ 이적 3억 (FM의 예산 조정 비율)
 function bsUnit(){const u=userTeam();const ef=u&&u.league!=='KR'?(LG_ECON[u.league]||1):1;return {x:Math.round(30000*ef/1000)*1000,w:Math.round(10000*ef/1000)*1000};}   /* v159: 예산 전환 한 묶음 — 해외 리그는 그 리그 살림 크기 */
-function budgetShift(dir){const B=budget();const U=bsUnit();if(dir>0){if(B.xfer-B.used<U.x)return '이적 예산이 '+money(U.x)+' 이상 남아 있어야 연봉 예산으로 돌릴 수 있음';if(B.shift>=3)return '이번 겨울 조정 한도(3번)를 다 씀';B.xfer-=U.x;B.wage+=U.w;B.shift++;return null;}
+function budgetShift(dir){const B=budget();const U=bsUnit();if(dir>0){if(B.xfer-B.used<U.x)return '예산 전환 불가 · 남은 이적 예산 '+money(U.x)+' 이상 필요';if(B.shift>=3)return '이번 겨울 조정 한도(3번)를 다 씀';B.xfer-=U.x;B.wage+=U.w;B.shift++;return null;}
   if(B.shift<=-3)return '이번 겨울 조정 한도(3번)를 다 씀';if(B.wage-U.w<payCommitted(userTeam()))return '연봉 예산을 지금 연봉 총액 밑으로 줄일 수 없음';B.wage-=U.w;B.xfer+=U.x;B.shift--;return null;}
 /* v203 (R175): 현금 → 연봉 한도 — 쌓인 현금으로 연봉 한도를 늘리는 길. 구단주 승인 조건 = 늘린 뒤 연봉 한도 2시즌치가 현금에 있음 · 시즌 3번. 현금은 바로 줄지 않고 늘어난 한도만큼 연봉으로 나감 */
 function budgetCashOk(n){n=n||1;const B=budget();const U=bsUnit();const ut=userTeam();const left=Math.max(0,3-(B.cash||0));if(n>left)return left?`이번 시즌 구단주 승인 ${left}번 남음`:'이번 시즌 구단주 승인 3번 다 씀';const need=(B.wage+n*U.w)*2;if(ut.cash<need)return `구단주 반대 · 현금 ${money(ut.cash)} < 연봉 예산 2시즌치 ${money(need)}`;return null;}
