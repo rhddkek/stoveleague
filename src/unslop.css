@@ -1708,3 +1708,6 @@ html:root.ea[data-theme="light"] :is(.gwhy i,small.trrec){color:var(--text);bord
 :root[data-theme="light"] .dg1 .r>u{color:#8a6100!important;border-color:#8a6100}
 /* v220 (R193): 큰 컷 아래 기록 줄 */
 .bigcut .bcr{margin:12px auto 0;max-width:420px;border:1px solid var(--line);border-radius:12px;background:var(--sunk);padding:4px 12px}.bigcut .bcr>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;text-align:left}.bigcut .bcr>div+div{border-top:1px solid var(--line)}.bigcut .bcr small{font-size:12px;color:var(--muted);flex:none}.bigcut .bcr b{font-size:14px;font-weight:500;text-align:right}
+/* v229 (R202): 감독실 경기 카드 언더독 대결 한 줄 · 숙제 완료 창 */
+.gx .gxud{padding:8px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rsheet.hwdone .hkh{margin-bottom:4px}
