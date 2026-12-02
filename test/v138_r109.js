@@ -16,7 +16,7 @@ const {chromium}=require('playwright');const path=require('path');
   {await p.evaluate(()=>{UI.setTab('home');UI.autoDays(7);});await p.waitForTimeout(700);
     const r=await p.evaluate(()=>{const m=document.querySelector('#modal .rsheet');const o={sheet:!!m,btn:[...document.querySelectorAll('#modal .rsheet .shbar button')].map(x=>x.textContent).join('|'),hk:[...document.querySelectorAll('#modal .hk b')].map(x=>x.textContent).join(' / '),fold:m?[...m.querySelectorAll('button')].filter(x=>/접기/.test(x.textContent)&&x.offsetParent).length:-1};
       const b=[...document.querySelectorAll('#modal .rsheet .shbar button')].find(x=>/다음 경기/.test(x.textContent));if(b)b.click();   /* v217: 숙제가 있는 주는 노랑 「숙제 ▶」가 끝에 붙음 */o.live=!!SL.state().liveGame;return o;});
-    r.sheet&&/^7경기 자동\|다음 경기 ▶(\|숙제 · .+ ▶)?$/.test(r.btn)&&r.fold===0&&r.live?ok(`7경기 자동 → 결과 창이 저절로 · 다음 목표 「${r.hk||'(없음)'}」 · [${r.btn}] → 다음 경기 화면`):bad('결과 창 '+JSON.stringify(r));}
+    r.sheet&&/^(7경기 자동\|다음 경기 ▶|다음 경기 ▶\|숙제 · .+ ▶)$/.test(r.btn)&&r.fold===0&&r.live?ok(`7경기 자동 → 결과 창이 저절로 · 다음 목표 「${r.hk||'(없음)'}」 · [${r.btn}] → 다음 경기 화면`):bad('결과 창 '+JSON.stringify(r));}
   // 3. 경기를 끝내도 결과 창 → [다음 경기 ▶]로 이어짐
   {await p.evaluate(()=>{const lg=SL.state().liveGame;let g=0;while(lg&&!lg.done&&g++<400)SL.stepGame(lg);UI.endGame();});await p.waitForTimeout(700);
     const r=await p.evaluate(()=>({sheet:!!document.querySelector('#modal .nxs'),t:((document.querySelector('#modal .nxs .nxh')||{}).innerText||'').replace(/\s+/g,' '),btn:[...document.querySelectorAll('#modal .nxs .shbar button')].map(x=>x.textContent).join('|')}));   /* v139: 직접 본 경기는 결과를 다시 띄우지 않고 「다음 경기」 창 */
