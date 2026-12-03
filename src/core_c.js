@@ -1830,7 +1830,7 @@ function savePrune(){const uid=S.userTeamId;for(const id in S.players){const p=S
 /* ======================= v172 (R143): 10시즌 자동 진행 점검 — 리그 수준 닻 · AI 자금 바닥 · 스타 해외 진출 / 라이벌 · 상대 구단 소식 · 출전 불만 =======================
    새 규칙은 게임 난수를 쓰지 않는다(idHash). 수치는 LONG_FX 한곳. */
 const LVA0={JP:71.2,US:80.7,TW:58.1};
-const LONG_FX={plGrow:{TW:1},chaseGap:8,chaseWp:0.6,chaseUp:3,chaseN:2,poachMax:4,rookK:0.6,ballK:0.5,ballDead:0.04,ballStep:0.035,nudge:0.8,nudgeMax:1.5,nudgeMaxPl:1.5,nudgePl:{TW:0},dead:0.6,cutAge:30,cutGap:2,cutP:0.5,farmAge:29,refill:2,refillMax:6,aiFloor:300000,starOut:0.6,starMax:3,cmpMax:2,cmpGap:2,cmpEvery:10,cmpFrom:30,cmpMor:6,stayBase:0.3,rvMor:1,rvRep:1};
+const LONG_FX={plGrow:{TW:1},chaseGap:8,chaseWp:0.6,chaseUp:3,chaseN:2,poachMax:4,rookK:0.6,ballK:0.5,ballDead:0.03,ballStep:0.05,ballLo:0.9,ballHi:1.12,nudge:0.8,nudgeMax:1.5,nudgeMaxPl:1.5,nudgePl:{TW:0},dead:0.6,cutAge:30,cutGap:2,cutP:0.5,farmAge:29,refill:2,refillMax:6,aiFloor:300000,starOut:0.6,starMax:3,cmpMax:2,cmpGap:2,cmpEvery:10,cmpFrom:30,cmpMor:6,stayBase:0.3,rvMor:1,rvRep:1};
 function lgStarters(lg){const a=[];for(const t of Object.values(S.teams))if(t.league===lg&&!t.isUser&&activeT(t))for(const id of (t.lineup||[]).concat(t.rotation||[])){const q=P_(id);if(q&&!q.retired)a.push(q);}return a;}
 function lgLevelNow(lg){const a=lgStarters(lg);return a.length>=18?a.reduce((x,q)=>x+calcOvr(q),0)/a.length:null;}
 function lgAnchorInit(){S.lvA={};for(const lg of Object.keys(BAL.LEAGUES)){if(lg==='KR')continue;const v=lgLevelNow(lg);if(v!=null)S.lvA[lg]=r1(v);}}
@@ -1901,7 +1901,7 @@ function aiWinterNews(){const ut=userTeam();const all=compTeams(compOf(ut)).filt
 /* 공인구: 우리 리그의 경기당 득점이 기준(RG0)에서 벗어나면 다음 시즌 반발력(S.ball)을 ±8% 안에서 조정 — 실제 리그가 공인구를 손보는 것처럼. 모든 구단에 똑같이 */
 const RG0={KR:4.5,JP:3.35,TW:4.35,US:4.3};
 function ballUpdate(){const ut=userTeam();const L=ut.league;if(!RG0[L])return null;const ts=lrLgTeams(L);const ids=new Set(ts.map(t=>t.id));let G=0,R=0;for(const g of S.schedule||[]){if(g.post||!g.res||!ids.has(g.home)||!ids.has(g.away))continue;G+=2;R+=g.res.hs+g.res.as;}if(G<ts.length*60)return null;   /* 일정표 결과로 셈(해외 리그는 시즌 끝에 구단 전적이 먼저 비워짐) */const rg=R/G;S.ball=S.ball||{};const b0=S.ball[L]||1;
-  if(Math.abs(rg-RG0[L])/RG0[L]<LONG_FX.ballDead)return {rg,b:b0};const nb=Math.round(clamp(clamp(b0*Math.pow(RG0[L]/rg,LONG_FX.ballK),b0-LONG_FX.ballStep,b0+LONG_FX.ballStep),0.92,1.08)*200)/200;if(Math.abs(nb-b0)<0.005)return {rg,b:b0};S.ball[L]=nb;news(`[리그] 공인구 반발력 ${nb<b0?'↓':'↑'} · 경기당 ${rg.toFixed(1)}점(기준 ${RG0[L]})`,'league');return {rg,b:nb};}
+  if(Math.abs(rg-RG0[L])/RG0[L]<LONG_FX.ballDead)return {rg,b:b0};const nb=Math.round(clamp(clamp(b0*Math.pow(RG0[L]/rg,LONG_FX.ballK),b0-LONG_FX.ballStep,b0+LONG_FX.ballStep),LONG_FX.ballLo,LONG_FX.ballHi)*200)/200;if(Math.abs(nb-b0)<0.005)return {rg,b:b0};S.ball[L]=nb;news(`[리그] 공인구 반발력 ${nb<b0?'↓':'↑'} · 경기당 ${rg.toFixed(1)}점(기준 ${RG0[L]})`,'league');return {rg,b:nb};}
 /* ======================= v173 (R144): 돈 쓸 곳 — 새 시설(의료센터 · 전력분석실 · 2군 구장) · 구장 증축/새 구장 · 해외 유소년 아카데미 · 팬 마케팅 · 성과 보너스 =======================
    우리 구단만(AI 구단은 기준값). 금액은 한국 기준 × 리그 돈 규모(invF). 수치는 INV 한곳. 1억 = 2000 */
 const INV={max:5,fac:{med:{ko:'의료센터',cost:40000,up:6000},lab:{ko:'전력분석실',cost:30000,up:4000},farm:{ko:'2군 구장',cost:40000,up:6000}},medInj:0.05,medRec:0.05,labMul:0.08,labConf:0.03,farmGrow:0.04,

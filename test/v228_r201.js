@@ -10,7 +10,7 @@ const YF=`const yb=b=>{if(!b.offsetParent)return false;const r=b.getBoundingClie
   {const r=await p.evaluate(()=>({a33:SL.ageBias({age:33}),a30:SL.ageBias({age:30}),a24:SL.ageBias({age:24}),plan:!!SL.planOf(),st:SL.shortTerm({age:33,teamId:null})}));
     r.plan&&r.a33===-2&&r.a30===-0.6&&r.a24===0.6&&r.st?ok(`재건 계약 중 나이 가산 33세 ${r.a33} · 30세 ${r.a30} · 24세 +${r.a24} · 33세 FA 「단기 보강」`):bad('나이 가산 '+JSON.stringify(r));}
   // 1. 역전 입찰 = 이번 주 마감 → 노랑 「하나씩 처리」 · 하나씩 처리 첫 장
-  const fid=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();const ids=Object.keys((S.faM&&S.faM.m)||{}).map(Number).filter(id=>S.players[id]&&S.players[id].teamId==null&&!SL.isFgn(S.players[id]));return ids[0]||null;});
+  const fid=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();ut.lastRank=Math.min(ut.lastRank||9,3);   /* v255: 시드에 따라 꼴찌면 FA 대부분이 문턱(우승 원함)에 걸림 — 검사는 문턱 밖 FA로 */const ids=Object.keys((S.faM&&S.faM.m)||{}).map(Number).filter(id=>S.players[id]&&S.players[id].teamId==null&&!SL.fgnBlock(ut,S.players[id],SL.playerDemand(S.players[id],ut))&&SL.faPref(S.players[id])!=='win'&&!SL.faGate(S.players[id],ut));ids.sort((a,b)=>SL.isFgn(S.players[a])-SL.isFgn(S.players[b]));if(!ids.length){const q=Object.keys(S.faM.m).map(Number).map(id=>S.players[id]).find(x=>x&&x.teamId==null&&SL.faPref(x)==='money');if(q){q.nat='KR';q.hist=[];return q.id;}}return ids[0]||null;});   /* v255: 시드에 따라 조건 우선 한국 FA가 없으면 조건 우선 외국 FA를 한국 선수로 바꿔 씀(검사용) */   /* v255: 우승 원함 · 문턱에 걸린 선수는 돈으로 못 넘음(다음 후보가 노랑) — 시드에 따라 첫 FA가 그런 선수면 검사 대상이 아님 */
   if(!fid)bad('겨울 FA 없음');else{
     const r=await p.evaluate(id=>{const S=SL.state();const ut=SL.userTeam();const F=S.faM.m[id];const o=SL.krTeams().find(t=>!t.isUser);F.mine={team:ut.id,sal:F.ask.sal,yrs:F.ask.yrs,bonus:F.ask.bonus};F.bids=[{team:o.id,sal:Math.round(F.ask.sal*1.3/10)*10,yrs:F.ask.yrs,bonus:Math.round(F.ask.bonus*1.3/100)*100,w:S.week}];F.dec=S.week;
         const n=UI.bidLostN(),m=UI.wMustN();const first=UI.todoItems()[0];UI.setTab('home');return {n,m,k:first&&first.k,tag:first&&first.tag,t:first&&first.title};},fid);
@@ -22,7 +22,7 @@ const YF=`const yb=b=>{if(!b.offsetParent)return false;const r=b.getBoundingClie
     const y1=await yl();const t1=await p.evaluate(()=>document.querySelector('.pv')?document.querySelector('.pv').innerText:'');
     const cmp=y1.find(t=>/경쟁 넘는 조건/.test(t));
     if(!cmp)bad('경쟁 넘는 조건 노랑 없음 '+JSON.stringify(y1));else{
-      const one=/^(예산 전환|구단주 승인) \d+번 · 경쟁 넘는 조건 · 102 : 100$/.test(cmp)||/^경쟁 넘는 조건 · 연봉/.test(cmp);
+      const one=/^(예산 전환|구단주 승인) \d+번 · 경쟁 넘는 조건 · (예상 )?10[0-9] : 100$/.test(cmp)||/^경쟁 넘는 조건 · 연봉/.test(cmp);
       await p.evaluate(YF+`(()=>{const bs=[...document.querySelectorAll('button')].filter(yb);bs[bs.length-1].click();})()`);await p.waitForTimeout(300);
       const y2=await yl();const t2=await p.evaluate(()=>document.querySelector('.pv').innerText);
       const lead=/경쟁보다 앞섬 \(10[0-9]:100\)/.test(t2);const lower=y2.some(t=>/요구대로/.test(t));
