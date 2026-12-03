@@ -1734,3 +1734,7 @@ body:has(.chainpill) #app .content{padding-bottom:64px}
 :root.ea body:not(.ingame) .rseg button.on.keep{color:var(--green,#3fb950)!important}
 :root.ea body:not(.ingame) .rseg button.on.neg{color:var(--orange,#f0a64a)!important}
 :root.ea body:not(.ingame) .rseg button.on.cut{color:var(--red,#e5484d)!important}
+/* v256 (평가봇 v255 ②): 면담 창 고르기 — 코치 권고 쪽이 노랑(선수가 나가는 결정 창 규칙 v201) */
+body:not(.ingame) .gopt.rec{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}body:not(.ingame) .gopt.rec span{color:var(--acc-ink);opacity:.8}
+/* v256 (평가봇 v255 ②): 지명 화면 「계약 자리 n · 남은 지명 n」은 단추 위 한 줄(세 단추 옆에서 두 줄로 접히던 것) */
+.drauto{flex-wrap:wrap}.drauto>span.small{flex:0 0 100%;margin-bottom:2px}
