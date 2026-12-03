@@ -2,7 +2,7 @@
 const SL=(function(){
 'use strict';
 const VERSION=6;          // 저장 형식 버전 (바뀌면 migrate 필요)
-const GAME_VER='v252';     // 게임 버전 표시 (테스트 요청서에 적는 번호)
+const GAME_VER='v253';     // 게임 버전 표시 (테스트 요청서에 적는 번호)
 // ---------- 밸런스 상수 (여기서만 수정) ----------
 const BAL={
   // v101 (R084) 돈 규모 현실화: 내부 금액 1 = 5만원(WON). 화면은 money()·Ms()가 ×WON 해서 보여 줌 → 모든 금액이 같은 비율로 커져 경제 균형은 그대로, 예전 저장도 그대로 이어짐.
@@ -467,7 +467,8 @@ function entryFloor(t){return (levelOf(t)||60)-ENTRY_FX.floor;}
 function lowKid(t,p){return !!(t&&t.isUser&&p&&p.age<=ENTRY_FX.kid&&calcOvr(p)<entryFloor(t));}
 function spTier(t,p){return lowKid(t,p)?2:(p.pos==='SP'||(p.attrs.stamina||0)>=40)?0:1;}   /* 선발 후보 순서: 선발 체력 있는 투수 → 그 밖 → 하한 미만 21세 이하 */
 function addToTeam(p,t,contract,dev){p.teamId=t.id;try{if(S&&S.phase)p.join={s:S.season,ph:S.phase,t:t.id};}catch(e){}   /* v236 (R209): 들어온 시즌 · 때 — 올겨울 영입 자동 보호(2차 드래프트 · FA 보상) */(dev?t.dev:t.roster).push(p.id);if(contract&&t.league==='KR'&&contract.salary<minSal())contract.salary=minSal();   /* v159: 그 리그 최저 연봉 */p.contract=contract;if(!dev&&t.isUser&&t.entry&&!p.inj&&t.entry.length<entryCap(t))t.entry.push(p.id);}
-function devCap(t){return BAL.DEV_BASE+(t.fac?t.fac.youth:1)+(t.staff&&typeof staffP==='function'&&staffP(t,'dev')>=1.2?1:0);}
+const DEV_LG={US:24,JP:8,TW:4};   /* v253 (평가봇 v252 ①): 맡은 해외 리그 우리 구단의 하부 · 육성 자리(미국 40인 밖 마이너 · 일본 육성 · 대만 2군) — 지명 신인을 해마다 대학으로 보내던 것(8판 166명) */
+function devCap(t){return BAL.DEV_BASE+(t.fac?t.fac.youth:1)+(t.staff&&typeof staffP==='function'&&staffP(t,'dev')>=1.2?1:0)+(t.isUser&&t.league!=='KR'?(DEV_LG[t.league]||0):0);}
 function fillRoster(t){
   const lvl=levelOf(t);const nat=t.league==='KR'?'KR':t.league;
   const have={};for(const pid of t.roster)have[S.players[pid].pos]=(have[S.players[pid].pos]||0)+1;
