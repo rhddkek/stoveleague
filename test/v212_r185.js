@@ -5,7 +5,7 @@ const F='file://'+path.resolve(__dirname,'../stoveleague.html');
   await p.goto(F);await p.waitForTimeout(600);
   await p.evaluate(()=>{UI.setSeed(24680);UI.pickLg('KR');UI.newGame();});await p.waitForTimeout(300);
   // 1. 1년차 목표 = 시작 차 + 1.3(한국) · 맡김 예상 = + 1.1 · 부임 창에 기준 설명
-  {const r=await p.evaluate(()=>{const S=SL.state();const P=S.mgr.plan;const g=S.mgr.cur.goal;const m=document.querySelector('.tut');const t=m?m.innerText:'';const r1=v=>Math.round(v*10)/10;return {g0:P.gap0,gap:g.gap,auto:g.auto,want:r1(P.gap0+SL.PLAN_FX.gapUp.KR),wantA:r1(P.gap0+SL.PLAN_FX.autoUp.KR),ex:/주전 차 = 우리 주전\(타자 9 \+ 선발 5 · 장비 제외\) − 리그 평균 · 맡김 예상 .+ · 목표 /.test(t)};});
+  {const r=await p.evaluate(()=>{const S=SL.state();const P=S.mgr.plan;const g=S.mgr.cur.goal;const m=document.querySelector('.tut');const t=m?m.innerText:'';const r1=v=>Math.round(v*10)/10;return {g0:P.gap0,gap:g.gap,auto:g.auto,want:r1(P.gap0+SL.PLAN_FX.gapUp.KR),wantA:r1(P.gap0+SL.PLAN_FX.autoUp.KR),ex:/주전 차 = 우리 주전 − 리그 평균\(타자 9 · 선발 5\) · 목표 /.test(t)};});
     r.gap===r.want&&r.auto===r.wantA&&r.ex?ok(`1년차 목표 ${r.g0} → ${r.gap}(맡김 예상 ${r.auto}) · 부임 창 기준 설명`):bad('1년차 목표 '+JSON.stringify(r));}
   // 2. 주전 평균은 부상에 안 흔들림(라인업에서 빠져도 같음) · 내 팀 화면 설명 줄
   {const r=await p.evaluate(()=>{UI.tutSkip&&UI.tutSkip();UI.closeModal();const ut=SL.userTeam();const S=SL.state();const g0=SL.lgGap(ut);const id=ut.lineup[0];const L0=ut.lineup.slice();ut.lineup=ut.lineup.filter(x=>x!==id);const g1=SL.lgGap(ut);ut.lineup=L0;UI.go('club','mgr');const e=document.querySelector('.plnl .r4');return {g0,g1,r4:e&&e.innerText};});
