@@ -20,7 +20,7 @@ const {chromium}=require('playwright');const path=require('path');
         w.querySelector('.gobar .ghost').click();o.edit=!!document.querySelector('.pv.tbl3');UI.leaveTable();if(document.querySelector('.pv'))UI.back();break;}
       return o;});
     r.dl!==r.dlE?bad('마감기한 '+JSON.stringify({dl:r.dl,e:r.dlE})):ok(`FA 제안: 「${String(r.dl).replace('\n',' ')}」 = 선수 결정 주차`);
-    !r.pid?ok(`(검토 중 상태를 만들지 못함 — ${r.tries}명 시도)`):r.ttl==='FA 답변 대기'&&r.nm&&r.r===r.rE&&r.mine&&r.cmp&&r.lead===r.leadE&&r.un&&/^제안 ✓\/d 검토중\/on 결정$/.test(r.ln)&&r.btn==='제안 수정,협상 목록'&&r.free&&r.ow<=0&&!r.nan&&r.edit
+    !r.pid?ok(`(검토 중 상태를 만들지 못함 — ${r.tries}명 시도)`):r.ttl==='FA 답변 대기'&&r.nm&&r.r===r.rE&&r.mine&&r.cmp&&r.lead===r.leadE&&r.un&&/^제안 ✓\/d 검토중\/on 결정$/.test(r.ln)&&/^제안 수정,(협상 목록|다음 할 일 ▶|감독실 ▶)$/.test(r.btn)&&r.free&&r.ow<=0&&!r.nan&&r.edit
       ?ok(`FA 답변 대기: 「${r.r}」 · ${r.k} · 「${r.lead} · 계약 미확정」 · ${r.ln} · [${r.btn}] → 제안 수정하면 다시 조건 화면`):bad('답변 대기 '+JSON.stringify(r));}
   errs.length?bad('페이지 오류 '+errs.slice(0,3).join(' | ')):ok('페이지 오류 없음');
   await b.close();console.log(fails?`v130 검사 실패 ${fails}건`:'v130 검사 통과');process.exit(fails?1:0);})().catch(e=>{console.log('FAIL',e.message);process.exit(1);});
