@@ -17,8 +17,8 @@ const F='file://'+path.resolve(__dirname,'../stoveleague.html');
   // 3. 이적 제안: 주전이면 노랑 = 거절 · 「전력 순위」 「코치 권고」 줄 / 2군 선수면 노랑 = 수락
   {const mk=pid=>p.evaluate(pid=>{const S=SL.state();const t=SL.krTeams().find(x=>!x.isUser);const o={id:S.nextOfferId++,type:'buy',pid,team:t.id,fee:3000,max:3500,expires:S.clock+3,counters:0,status:'open',willing:true,pw:.8,reasons:['좋은 기회'],unsolicited:true};S.market.offers.push(o);UI.closeModal();UI.openOffer(o.id);
       const v=document.querySelector('.pv');const f=__fills(v);return {txt:v.innerText,y:f.map(e=>e.textContent.trim()),id:o.id};},pid);
-    const ids=await p.evaluate(()=>{const ut=SL.userTeam();const core=ut.lineup[0];const im=x=>SL.unitImpact(ut,[x]);const bench=ut.roster.find(x=>!ut.lineup.includes(x)&&!ut.rotation.includes(x)&&ut.closer!==x&&!im(x).core);return {core,bench};});
-    const a=await mk(ids.core);await p.evaluate(()=>UI.back());const bb=ids.bench!=null?await mk(ids.bench):null;await p.evaluate(()=>UI.back());
+    const ids=await p.evaluate(()=>{const ut=SL.userTeam();const core=ut.lineup[0];const im=x=>SL.unitImpact(ut,[x]);const bench=ut.roster.find(x=>!ut.lineup.includes(x)&&!ut.rotation.includes(x)&&ut.closer!==x&&!im(x).core&&!SL.grownKeep(SL.state().players[x],ut));return {core,bench};});   /* v258: 키운 선수 · 현금 넉넉도 노랑 거절 — 벤치 수락 확인은 키운 선수 아닌 벤치 · 현금 적을 때 */
+    const a=await mk(ids.core);await p.evaluate(()=>UI.back());const cash0=await p.evaluate(()=>{const ut=SL.userTeam();const c=ut.cash;ut.cash=1000;return c;});const bb=ids.bench!=null?await mk(ids.bench):null;await p.evaluate(c=>{SL.userTeam().cash=c;},cash0);await p.evaluate(()=>UI.back());
     a.y.length===1&&a.y[0]==='거절'&&/전력 순위/.test(a.txt)&&/코치 권고\s*거절/.test(a.txt)&&(!bb||(bb.y.length===1&&bb.y[0]==='수락'&&/코치 권고\s*수락 가능/.test(bb.txt)))?ok(`이적 제안: 주전 → 노랑 「${a.y[0]}」 · 전력 순위 줄 / 비주전 → 노랑 「${bb?bb.y[0]:'-'}」`):bad('제안 '+JSON.stringify({a:a.y,b:bb&&bb.y,t:a.txt.slice(0,300)}));
     await p.screenshot({path:'/tmp/v201_offer.png'});}
   // 4. 겨울로: 해외 진출 요청 창 — 주전 = 노랑 거절 · 「허락: 주전 ○○ 빠짐 · …」 · 「거절: 팀 전력 유지」
