@@ -66,8 +66,9 @@ const tap=async(s,bt,why)=>{if(!bt)return false;const sel=`[data-pb="${bt.i}"]`;
   else await p.mouse.click(inView.x,inView.y);
   lastTap={w:where(s),t:bt.t};
   log.steps.push({i:log.steps.length,s:s.season,ph:s.phase,d:s.day,wk:s.week,at:where(s),act:bt.t.slice(0,30),y:bt.y?1:0,why,sg:(s.sig||'').slice(0,60)});if(log.steps.length%20===0){try{fs.writeFileSync(path.join(OUT,'progress.json'),JSON.stringify({t:new Date().toISOString(),n:log.steps.length,last:log.steps.slice(-20)}));}catch(e){}}   /* 멈춘 판을 볼 수 있게 20걸음마다 */cur.taps++;if(process.env.PB_DEBUG)console.log('STEP',JSON.stringify(log.steps[log.steps.length-1]));if(process.env.PB_DUMP&&log.steps.length===+process.env.PB_DUMP){fs.writeFileSync(path.join(OUT,'dump.json'),await p.evaluate(()=>SL.serialize()));await p.screenshot({path:path.join(OUT,'dump.png')});console.log('DUMPED');process.exit(0);}if(/^(계속|다음|확인|닫기|넘기고|시즌 계속|다음 주|다음 경기|7경기|시즌 끝까지)/.test(bt.t))cur.cont++;
+  if(s.phase==='offseason'&&s.modal&&!/넘기기|닫기|나중에/.test(bt.t)){const m=/(보강 \d순위|트레이드 1순위)[^]*?· (\S+(?: \S+)?) \+\d/.exec(s.sig||'');if(m){const k=s.season+'|'+m[2];cardSeen[k]=(cardSeen[k]||0)+1;if(cardSeen[k]===3)await issue(s,'같은 일 반복',`같은 보강 카드 한 겨울 3번 · ${m[2]}`);}}   /* v254 (평가봇 v252 ③): 결렬된 선수를 매주 1순위로 다시 띄우던 것 */
   await p.waitForTimeout(80);await settle();return true;};
-let lastTap=null,team0=null;const declined=new Set();
+let lastTap=null,team0=null,avoidWk='';const declined=new Set();const cardSeen={};
 const where=s=>s.live?'경기 화면':s.modal?`창:${s.mt||s.mtext.slice(0,20)}`:s.tab==='home'||!s.tab?'감독실':`${s.tab}${s.sub?'/'+s.sub:''}`;
 const issue=async(s,k,d)=>{const key=k+'|'+where(s)+'|'+d.replace(/\d[\d.,]*/g,'#').slice(0,60);const first=!seenIssue.has(key);seenIssue.add(key);
   const it=log.issues.find(x=>x.key===key);if(it){it.n++;return;}const o={key,k,at:where(s),d,n:1,step:log.steps.length,s:s.season,ph:s.phase,day:s.day,wk:s.week};log.issues.push(o);
@@ -116,6 +117,7 @@ for(let step=0;step<MAX;step++){
   const fp=[s.season,s.phase,s.day,s.week,s.modal,s.mt,s.tab,s.sub,s.sig].join('|');
   if(fp===last){if(++same>=6){await issue(s,'막힘',`같은 화면에서 6번 눌러도 그대로 · ${where(s)} · ${s.mtext.slice(0,60)}`);same=0;await p.evaluate(()=>{try{UI.closeModal();}catch(e){}});await home();continue;}}else{last=fp;same=0;}
   {const L=log.steps.slice(-12).map(x=>x.at+'>'+x.act),LS=log.steps.slice(-12).map(x=>x.at+'>'+x.act+'#'+(x.sg||''));for(const n of [2,3,4]){if(L.length<n*4)continue;const c=L.slice(-n).join('»'),cs=LS.slice(-n).join('»');let rep=1;for(let k=2;k<=4;k++)if(LS.slice(-n*k,-n*(k-1)).join('»')===cs)rep++;if(rep>=4){await issue(s,'같은 일 반복',`${c} — ${rep}번 넘게 되풀이`);for(const x of L.slice(-n))avoid.add(x);avoidChain=true;await p.evaluate(()=>{try{UI.closeModal();}catch(e){}});await home();log.steps.push({i:log.steps.length,s:s.season,ph:s.phase,at:'봇',act:'반복 끊기',why:'반복'});break;}}}
+  {const wk=s.season+'|'+s.phase+'|'+(s.phase==='season'?Math.floor((s.day||0)/7):s.week);if(wk!==avoidWk){avoidWk=wk;avoid.clear();}}   /* v254: 피하는 단추는 그 주에만 — 「감독실>계약 확정」 하나를 피하면 그 뒤 모든 협상 표에서 뒤로 가던 것(보강 카드 3번 오판) */
   if(s.tut){const tb=s.btns.filter(x=>x.tut);const bt=pick(tb,/건너뛰기|닫기|시작|확인|다음/)||tb[0];if(await tap(s,bt,'안내'))continue;}
   // 탐험형: 시점마다 모든 화면
   if(PER==='explorer'&&!s.modal&&!s.live){const tag=s.phase==='season'?(s.day<=2?'시즌 첫날':(s.day>=60&&s.day<=70?'시즌 중반':'')):(s.phase==='offseason'?`겨울 ${s.week}주`:'');if(tag&&/첫날|중반|겨울 1주|겨울 3주/.test(tag)&&!sweepDone.has(s.season+tag)){await sweep(s.season+tag);continue;}}

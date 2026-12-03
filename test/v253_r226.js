@@ -3,7 +3,7 @@ const {chromium}=require('playwright');const path=require('path');const fs=requi
 const F='file://'+path.resolve(__dirname,'../stoveleague.html');
 (async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message.slice(0,160)));
   await p.goto(F);await p.waitForTimeout(600);
-  await p.evaluate(()=>{UI.setSeed(19);UI.pickLg('US');UI.newGame();UI.tutSkip&&UI.tutSkip();UI.closeModal();const S=SL.state();for(let i=0;i<14&&S.phase==='season';i++)SL.testCmd('endSeason');UI.closeModal();});
+  await p.evaluate(()=>{UI.setSeed(19);UI.pickLg('US');UI.pickTeam(0);UI.newGame();UI.tutSkip&&UI.tutSkip();UI.closeModal();const S=SL.state();for(let i=0;i<14&&S.phase==='season';i++)SL.testCmd('endSeason');UI.closeModal();});
   // 1. 해외 구단 하부 · 육성 자리(미국 40인 밖) · 계약 자리 수
   {const r=await p.evaluate(()=>{const ut=SL.userTeam();return {cap:SL.devCap(ut),dev:ut.dev.length,slots:SL.draftSlots(ut),rm:SL.rosterMax(ut),r:ut.roster.length};});
     r.cap>=28&&r.slots===r.cap-r.dev+Math.max(0,r.rm-r.r)-0?ok(`미국 육성 자리 ${r.dev}/${r.cap} · 계약 자리 ${r.slots}`):bad('육성 자리 '+JSON.stringify(r));}
@@ -11,11 +11,11 @@ const F='file://'+path.resolve(__dirname,'../stoveleague.html');
   {const r=await p.evaluate(()=>{const M=SL.tradeMarket();const S=SL.state();return {lgs:[...new Set(M.teams.map(t=>S.teams[t.id].league))],n:M.teams.length,aims:[...new Set(M.teams.map(t=>t.aim))],sell:M.sell.map(x=>S.teams[x.tid].league)};});
     r.lgs.length===1&&r.lgs[0]==='US'&&r.n===29&&r.aims.every(a=>a)&&r.sell.every(l=>l==='US')?ok(`트레이드 시장 미국 ${r.n}구단 · 목표 ${r.aims.join('·')} · 매물 ${r.sell.length}`):bad('트레이드 시장 '+JSON.stringify(r));}
   // 3. 계약 자리가 없으면 노랑 = 「지명 안 함」 · 맡김 지명도 지명 안 함 · 우리 차례가 아니면 지명 단추는 테두리
-  {const r=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();let g=0;while(S.draft&&!S.draft.done&&!SL.draftTurn()&&g++<400)SL.draftStep();if(!SL.draftTurn())return {none:1};
+  {const r=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();let g=0;while(S.draft&&!S.draft.done&&!SL.draftTurn()&&g++<400)SL.draftStep();if(!SL.draftTurn())return {none:1};for(let i=0;i<2&&SL.draftTurn();i++)SL.draftPick(null);if(!SL.draftTurn())return {none:1};   /* v254: 1 ~ 2라운드는 방출 · 계약 길이 있으면 지명이 노랑 — 3라운드에서 잼 */
       const fill=Object.values(S.players).filter(q=>q.teamId==null&&!q.retired&&!q.drafted&&!(S.draft.pool||[]).includes(q.id));let k=0;while(SL.draftSlots(ut)>0&&k<fill.length){const q=fill[k++];q.teamId=ut.id;ut.dev.push(q.id);}
       UI.closeModal();UI.go('dev','draft');const y=[...document.querySelectorAll('#app button.primary')].map(x=>x.textContent.trim());const n0=S.draft.picks.length;SL.draftAutoOne();const pk=S.draft.picks[n0];
       for(let i=0;i<k;i++){const id=ut.dev.pop();if(S.players[id])S.players[id].teamId=null;}return {y,slots:SL.draftSlots(ut),pass:pk&&pk.pid==null};});
-    r.none?bad('우리 지명 차례 없음'):r.y.length===1&&/자리 없음 · 지명 안 함/.test(r.y[0])&&r.pass?ok(`자리 0 → 노랑 「${r.y[0]}」 · 맡김 지명도 안 함`):bad('자리 없는 지명 '+JSON.stringify(r));}
+    r.none?bad('우리 지명 차례 없음'):r.y.length===1&&/자리 없음 · (남은 \d+번 )?지명 안 함|보류 \d+명 정리/.test(r.y[0])&&r.pass?ok(`자리 0 → 노랑 「${r.y[0]}」 · 맡김 지명도 안 함`):bad('자리 없는 지명 '+JSON.stringify(r));}
   {const s=fs.readFileSync(path.resolve(__dirname,'../src/ui2.js'),'utf8');/class="\$\{noRoom\|\|!myTurn\?'ghost':'primary'\}" \$\{myTurn\?'':'disabled'\}/.test(s)?ok('우리 차례 아닐 때 지명 단추 테두리(꺼진 노랑 없음)'):bad('지명 단추 꺼진 노랑');}
   // 4. 개막 전 확인: 계약 안 한 지명 신인 + 자리 가득 → 노랑 「지명 신인 n명 계약 ▶」(방출 · 계약) · 「그대로 진행」 테두리
   {const r=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();let g=0;while(S.draft&&!S.draft.done&&g++<600){if(SL.draftTurn()){const a=SL.draftAvail();if(SL.draftPending().length<2&&a.length)SL.draftPick(a[0].id,'dev');else SL.draftPick(null);}else SL.draftStep();}
