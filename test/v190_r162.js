@@ -11,7 +11,8 @@ for(const lg of ['TW','JP']){
   tk===ai.length&&sal===ai.length&&moved===ai.length?ok(`${lg}: AI ${ai.length}구단 모두 입장 수입 · 연봉 지급 · 현금 변화`):bad(`${lg} 돈 `+JSON.stringify({n:ai.length,tk,sal,moved}));
   // 2. 시즌 중 성장 없음(예전 해외 방식) — 부상 · 나이 말고 능력이 그대로
   let same=0,tot=0;for(const t of ai)for(const id of t.roster){if(att0[id]==null)continue;tot++;if(JSON.stringify(S.players[id].attrs)===att0[id])same++;}
-  same/tot>=0.95?ok(`${lg}: 시즌 중 AI 선수 능력 그대로 ${same}/${tot}`):bad(`${lg} 시즌 중 성장 ${same}/${tot}`);
+  if((SL.LONG_FX.plGrow||{})[lg])same/tot<0.8?ok(`${lg}: 맡은 리그 AI도 시즌 중 성장(v252) — 그대로 ${same}/${tot}`):bad(`${lg} 시즌 중 성장 안 함 ${same}/${tot}`);   /* v252: 대만은 맡으면 AI도 시즌 중 성장 */
+  else same/tot>=0.95?ok(`${lg}: 시즌 중 AI 선수 능력 그대로 ${same}/${tot}`):bad(`${lg} 시즌 중 성장 ${same}/${tot}`);
   let one=0,two=0,chk=0;for(const id of Object.keys(yrs)){const p=S.players[id];if(!p||!p.contract||!ai.some(t=>t.id===p.teamId))continue;chk++;const d=yrs[id]-p.contract.years;if(d===1)one++;else if(d>=2)two++;}
   two===0&&one>=chk*0.9&&chk>10?ok(`${lg}: 계약 햇수 시즌 끝에 1년씩 (${one}/${chk}, 두 번 깎임 0)`):bad(`${lg} 계약 `+JSON.stringify({one,two,chk}));
   // 3. 겨울: 현금은 고정값으로 깎이지 않음

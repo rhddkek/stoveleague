@@ -1727,3 +1727,10 @@ body:has(.chainpill) #app .content{padding-bottom:64px}
 
 /* v247 (플레이봇 대만 2시즌): 꺼진 노랑 금지 — 노랑 채움 단추가 disabled면 어디서나 테두리(누를 수 없는 노랑을 따르다 멈추지 않게) */
 :root.ea body:not(.ingame) button:disabled:not(._a):not(._b):not(._c):is(.primary,.go,.pick,.nextb,.gold){background:transparent!important;color:var(--muted,#9aa0ad)!important;border:1px solid var(--line,#2a2d35)!important;box-shadow:none!important}
+/* v252 (플레이봇 미국 2주차 되풀이): 머리줄 「⚠ 확인 n」은 빨간 테두리 — 노랑 채움이던 것(:root.ea .club .nextb가 이김)이 재계약 화면 「추천 선택」과 노랑 둘 → 봇 · 사람이 머리줄만 눌러 「진행 전 확인」을 되풀이 */
+:root.ea body:not(.ingame) .club .nextb.must,:root.ea[data-theme="dark"] body:not(.ingame) .club .nextb.must{background:transparent!important;color:var(--red,#e5484d)!important;border:1px solid var(--red,#e5484d)!important;box-shadow:none!important}
+/* v252 (플레이봇 대만 5년차 2주차 「추천 선택 ↔ 협상」 1,700걸음 되풀이): 재계약 고른 칸(수락 · 협상 · 결별)은 채우지 않음 — 색 테두리 + 색 글자(v197 고른 칸 규칙). 주황 채움 「협상」이 노랑처럼 보여 다시 누르면 선택이 풀리던 것 */
+:root.ea body:not(.ingame) .rseg button.on{background:transparent!important;box-shadow:inset 0 0 0 1px currentColor!important}
+:root.ea body:not(.ingame) .rseg button.on.keep{color:var(--green,#3fb950)!important}
+:root.ea body:not(.ingame) .rseg button.on.neg{color:var(--orange,#f0a64a)!important}
+:root.ea body:not(.ingame) .rseg button.on.cut{color:var(--red,#e5484d)!important}
