@@ -27,10 +27,10 @@ const F='file://'+path.resolve(__dirname,'../stoveleague.html');
   {const r=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();const q=Object.values(S.players).find(x=>!x.retired&&x.nat==='KR'&&SL.faPref(x)==='win'&&x.teamId!=null&&x.teamId!==ut.id);const tid=q.teamId;const keepT=q.teamId;const lr=ut.lastRank;q.teamId=null;
       ut.lastRank=10;const lo=SL.willingInfo?SL.willingInfo(q,ut):null;ut.lastRank=1;const hi=SL.willingInfo?SL.willingInfo(q,ut):null;ut.lastRank=lr;q.teamId=keepT;return {lo:lo&&lo.pw,hi:hi&&hi.pw,why:lo&&lo.reasons.join(' · ')};});
     r.lo==null?ok('willingInfo 내보내기 없음(건너뜀)'):r.hi-r.lo>0.15?ok(`우승 원함 의향 1위 ${r.hi.toFixed(2)} > 10위 ${r.lo.toFixed(2)} · 「${(r.why||'').slice(0,40)}」`):bad('의향 '+JSON.stringify(r));}
-  // 5. 문턱: 지난 시즌 8 ~ 10위 구단엔 우승 원함 스타가 협상 안 함(친정 · 고향 예외) · AI 입찰도 같음 · 표 노랑 = 다음 후보
+  // 5. 문턱(v250 두 단계 — +8 = 3위 이내 · +4 = 5위 이내): 우승 원함 스타가 문턱 밖 구단과 협상 안 함(친정 · 고향 예외) · AI 입찰도 같음 · 표 노랑 = 다음 후보
   {const r=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();const keep=ut.lastRank;ut.lastRank=10;const ps=Object.values(S.players).filter(x=>!x.retired&&x.teamId!=null&&x.teamId!==ut.id&&SL.faPref(x)==='win'&&SL.faStar(x)&&!SL.faHomeTeam(x,ut));const q=ps[0];
-      const g10=SL.faGate(q,ut);ut.lastRank=7;const g7=SL.faGate(q,ut);ut.lastRank=10;const ai=Object.values(S.teams).find(t=>t.league==='KR'&&!t.isUser);const k2=ai.lastRank;ai.lastRank=9;const ga=SL.faGate(q,ai);ai.lastRank=k2;
+      const g10=SL.faGate(q,ut);ut.lastRank=(SL.faGateTop(q,ut)||7);const g7=SL.faGate(q,ut);ut.lastRank=10;const ai=Object.values(S.teams).find(t=>t.league==='KR'&&!t.isUser);const k2=ai.lastRank;ai.lastRank=9;const ga=SL.faGate(q,ai);ai.lastRank=k2;
       const nonStar=Object.values(S.players).find(x=>!x.retired&&SL.faPref(x)==='win'&&!SL.faStar(x));const gn=SL.faGate(nonStar,ut);ut.lastRank=keep;return {g10,g7,ga,gn,n:ps.length};});
-    r.g10&&!r.g7&&r.ga&&!r.gn?ok(`10위 「${r.g10}」 · 7위 열림 · AI 9위도 막힘 · 스타 아니면 열림 (해당 ${r.n}명)`):bad('문턱 '+JSON.stringify(r));}
+    r.g10&&!r.g7&&r.ga&&!r.gn?ok(`10위 「${r.g10}」 · 문턱 순위면 열림 · AI 9위도 막힘 · 스타 아니면 열림 (해당 ${r.n}명)`):bad('문턱 '+JSON.stringify(r));}
   errs.length?bad('페이지 오류 '+errs.slice(0,3).join(' | ')):ok('페이지 오류 0');
   await b.close();console.log(fails?`v248 실패 ${fails}`:'v248 통과');process.exit(fails?1:0);})();
