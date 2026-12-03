@@ -1,6 +1,6 @@
 // 1위까지 몇 년(광우, 2026-12-03 「4 ~ 5년 정도에 1위」) — 초보(노랑만) 봇을 여러 시드 · 여러 시즌 돌려 시즌마다 순위 · 승패를 표로
 // 쓰임: node tools/playbot/pace.js [--lg KR] [--seasons 5] [--seeds 19,31,43] [--ff winter|none] [--par 3] [--out out/playbot/pace_KR]
-// --file <빌드 사본>(예전 버전과 비교) · --ff winter(기본) = 시즌은 엔진 자동 · 겨울만 노랑 / --ff none = 시즌 숙제 · 결과 창까지 노랑(느림)
+// --file <빌드 사본>(예전 버전과 비교) · --ff winter(기본) = 1년차 시즌만 엔진으로 넘기고 그 뒤는 시즌 · 겨울 모두 노랑 / --ff none = 1년차 시즌부터 노랑
 const {spawn}=require('child_process');const path=require('path');const fs=require('fs');
 const A=(k,d)=>{const i=process.argv.indexOf('--'+k);return i>0?process.argv[i+1]:d;};
 const LG=A('lg','KR'),N=A('seasons','5'),SEEDS=A('seeds','19,31,43').split(','),FF=A('ff','winter'),PAR=+A('par','3');const OUT=path.resolve(A('out',`out/playbot/pace_${LG}${FF==='none'?'_full':''}`));fs.mkdirSync(OUT,{recursive:true});
