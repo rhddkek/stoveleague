@@ -8,7 +8,7 @@ const {chromium}=require('playwright');const fs=require('fs');const path=require
 const A=(k,d)=>{const i=process.argv.indexOf('--'+k);return i>0?process.argv[i+1]:d;};
 const LG=A('lg','KR'),PER=A('persona','lazy'),SEASONS=+A('seasons',1),TEAM=A('team',''),SEED=+A('seed',24680),W=+A('w',390),H=+A('h',844),MAX=+A('max',5000);
 const OUT=path.resolve(A('out',`out/playbot/${LG}_${PER}`));fs.mkdirSync(path.join(OUT,'shots'),{recursive:true});
-const FILE='file://'+path.resolve(__dirname,'../../stoveleague.html');
+const FILE='file://'+path.resolve(A('file','')||path.join(__dirname,'../../stoveleague.html'));   /* --file: 빌드 사본(예전 버전과 비교할 때) */
 const BAD_ACT=/방출|보내기|해지|삭제|포기|은퇴|해임|사퇴|초기화|새 게임|불러오기|닫기 전|저장 지우기/;
 const log={lg:LG,persona:PER,seed:SEED,w:W,h:H,start:new Date().toISOString(),ver:null,steps:[],issues:[],seasons:[],chains:[],errs:[],screens:[]};
 const seenIssue=new Set();let shotN=0;

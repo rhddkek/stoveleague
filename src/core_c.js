@@ -519,7 +519,7 @@ function willingInfo(p,t){const from=p.teamId!=null?S.teams[p.teamId]:null;let p
   if(from&&from.league==='KR'&&t.league==='KR'){pw=0.7;r.push('한국 구단 간 이적에 소극적');}
   else if(from){const lf=levelOf(from),lt=levelOf(t);if(lt>=lf+3){pw=0.85;r.push('더 높은 무대 진출 희망');}else if(lt<=lf-3){pw=p.age>=31?0.55:0.3;r.push(p.age>=31?'수준은 낮지만 출장 기회를 원하는 베테랑':'수준 낮은 무대로의 이동 기피');}else{pw=0.55;r.push('비슷한 수준 무대 — 조건 중시');}
     if(from.league!=='KR'&&t.league==='KR'&&p.nat!=='KR'){pw-=0.08;r.push('타국 생활 부담');}}
-  else r.push('FA — 조건 우선');
+  else r.push('FA · '+faPrefKo(p));
   const starter=t.roster.map(P_).filter(x=>x&&x.pos===p.pos&&x.id!==p.id).sort((a,b)=>calcOvr(b)-calcOvr(a))[0];
   if(!starter||calcOvr(p)>=calcOvr(starter)){pw+=0.08;r.push('주전 출장 가능');}else{pw-=0.12;r.push('출장 역할 보장 필요 (현 주전보다 낮음)');}
   if(p.homecoming===t.id){pw=0.95;r.length=0;r.push('친정 복귀 희망');}
@@ -2942,10 +2942,10 @@ const FA_PREF={win:[[0.2,1.10],[0.4,1.05],[0.6,1],[0.8,0.94],[1.01,0.88]],home:1
 const HS_CITY={경북고:'대구',부산고:'부산',광주일고:'광주',대구상원고:'대구',서울고:'서울',덕수고:'서울',천안북일고:'대전',유신고:'수원',마산용마고:'창원',인천고:'인천',청주고:'대전',군산상고:'광주',세광고:'대전',장충고:'서울',휘문고:'서울',성남고:'서울',북일고:'대전',야탑고:'수원'};
 const _faHome={};
 function faHome(p){if(!p)return null;if(_faHome[p.id]!==undefined)return _faHome[p.id];let c=null;const lg=['KR','JP','TW','US'].includes(p.nat)?p.nat:null;
-  if(lg){if(lg==='KR'&&p.school&&HS_CITY[p.school])c=HS_CITY[p.school];else if(idHash(p.id,79)%100<70){const cs=[...new Set(Object.values(S.teams).filter(t=>t.league===lg).map(t=>t.name.split(' ')[0]))].sort();if(cs.length)c=cs[idHash(p.id,77)%cs.length];}}
+  if(lg){if(lg==='KR'&&p.school&&HS_CITY[p.school])c=HS_CITY[p.school];else if(idHash(p.id,79)<0.70){const cs=[...new Set(Object.values(S.teams).filter(t=>t.league===lg).map(t=>t.name.split(' ')[0]))].sort();if(cs.length)c=cs[Math.floor(idHash(p.id,77)*cs.length)];}}
   return (_faHome[p.id]=c);}
 function faHomeTeam(p,t){const c=faHome(p);return !!(c&&t&&t.name.split(' ')[0]===c);}
-function faPref(p){if(!p)return 'money';const h=idHash(p.id,78)%100;const lv=BAL.LEVEL_OVR[faMktLg(p)==='KR'?'KR1':faMktLg(p)]||BAL.LEVEL_OVR.KR1;const star=calcOvr(p)>=lv+6;
+function faPref(p){if(!p)return 'money';const h=Math.floor(idHash(p.id,78)*100);const lv=BAL.LEVEL_OVR[faMktLg(p)==='KR'?'KR1':faMktLg(p)]||BAL.LEVEL_OVR.KR1;const star=calcOvr(p)>=lv+6;
   const win=25+(p.age>=31?20:0)+(star?10:0);const home=faHome(p)?20:0;return h<win?'win':h<win+home?'home':'money';}
 function faWinFrac(t){if(!t||!t.lastRank)return null;const n=Math.max(2,compTeams(compOf(t)).length);return (t.lastRank-1)/(n-1);}
 function faWinMul(t){const f=faWinFrac(t);if(f==null)return 1;for(const [x,m] of FA_PREF.win)if(f<x)return m;return 1;}
