@@ -17,7 +17,7 @@ const F='file://'+path.resolve(__dirname,'../stoveleague.html');
       const out={w:SL.faScore(W,o(t1))/SL.faScore(W,o(t10)),h:hT?SL.faScore(H,o(hT))/SL.faScore(H,o(ts.find(t=>!SL.faHomeTeam(H,t)&&t.lastRank===hT.lastRank+(hT.lastRank<10?1:-1))||ts[5])):null,
         m:SL.faScore(M,{team:ts[5].id,sal:10000,yrs:3,bonus:0})/(30000+6000),why:null};
       S.teams[SL.userTeam().id].lastRank=10;const W2=Object.assign({},o(t1));out.why=null;keep.forEach(([t,v])=>t.lastRank=v);return out;});
-    Math.abs(r.w-1.10/0.88*1.03)<0.03?ok(`우승 원함 1위 : 10위 = ${r.w.toFixed(3)}(×1.10 · 1위 +3% / ×0.88)`):bad('우승 배율 '+r.w);
+    Math.abs(r.w-1.06/0.92*1.03)<0.03?ok(`우승 원함 1위 : 10위 = ${r.w.toFixed(3)}(×1.06 · 1위 +3% / ×0.92)`):bad('우승 배율 '+r.w);
     r.h&&r.h>1.08&&r.h<1.2?ok(`고향 구단 : 이웃 순위 구단 = ${r.h.toFixed(3)}`):bad('고향 배율 '+r.h);
     Math.abs(r.m-1)<0.01?ok(`조건 우선 = 돈만(배율 없음 ${r.m.toFixed(3)})`):bad('조건 우선 '+r.m);}
   // 3. 선수 카드 · FA 성향 줄 + 이유(faWhy)
