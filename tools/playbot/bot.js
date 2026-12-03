@@ -157,6 +157,7 @@ for(let step=0;step<MAX;step++){
   if(s.phase==='season'&&!s.post&&why==='자동 진행'){/* 멈춘 이유는 다음 걸음 창 제목으로 */}
 }
 s=await look();log.end=new Date().toISOString();log.final={season:s.season,phase:s.phase,day:s.day,week:s.week,rec:s.rec};
+try{log.mgr=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();return {team:ut.name,lg:ut.league,seasons:(S.mgr&&S.mgr.seasons||[]).map(x=>({s:x.s,team:x.team,rank:x.rank,w:x.w,l:x.l,ps:x.ps,n:x.n})),pre:(S.mgr&&S.mgr.plan)?{start:S.mgr.plan.s0,yrs:S.mgr.plan.yrs}:null,cash:Math.round(ut.cash*0.0005)};});}catch(e){log.mgrErr=String(e).slice(0,120);}   /* 1위까지 몇 년(광우 2026-12-03 「4 ~ 5년」) — 시즌마다 순위 · 승패 */
 fs.writeFileSync(path.join(OUT,'log.json'),JSON.stringify(log,null,1));
 console.log(`끝 · ${LG} ${PER} · 걸음 ${log.steps.length} · 문제 ${log.issues.length}종 · 오류 ${log.errs.length} · ${OUT}`);
 await b.close();})();
