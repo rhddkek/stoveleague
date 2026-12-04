@@ -14,9 +14,9 @@ function createGame(homeId,awayId,userGame){
   const lg={home:homeId,away:awayId,inn:1,half:0,outs:0,balls:0,strikes:0,bases:[null,null,null],score:[0,0],innScores:[[],[]],halfRuns:0,
     lineup:[[...A.lineup],[...H.lineup]],pos:[{...A.pos},{...H.pos}],bat:[0,0],pitcher:[null,null],used:[[],[]],subbed:[[],[]],pc:{},box:{},log:[],done:false,finalized:false,
     por:[null,null],lossP:null,leadSide:-1,entryLead:{},userGame:!!userGame,paCount:0,hits:[0,0],tc:{e:[0,0],dp:[0,0]},last:null};
-  for(const side of [0,1]){const t=side===1?H:A;let sp=t.rotation.length?t.rotation[t.rotIdx%t.rotation.length]:null;
+  for(const side of [0,1]){const t=side===1?H:A;const rl=(S.post&&!S.post.done&&t.rotation.length>4)?4:t.rotation.length;   /* v261 (R234): 가을야구는 4선발 — 1선발이 1 · 5차전 */let sp=t.rotation.length?t.rotation[t.rotIdx%rl]:null;
     if(sp==null||!S.players[sp]||S.players[sp].inj){sp=(t.rotation.map(id=>S.players[id]).find(p=>p&&!p.inj&&p.id!==sp)||t.roster.map(id=>S.players[id]).filter(p=>p&&isPitcher(p)&&!p.inj)[0]||{}).id;}
-    if(t.rotation.length)t.rotIdx=(t.rotIdx+1)%t.rotation.length;
+    if(t.rotation.length)t.rotIdx=(t.rotIdx+1)%rl;
     lg.pitcher[side]=sp;lg.used[side].push(sp);const b=ensureBox(lg,sp);b.pGS=1;b.pG=1;lg.entryLead[sp]=0;}
   /* v121 (R104): 좌투·우투 상대 타순 — 상대 선발이 던지는 손에 맞춰 따로 짜 둔 타순(t.plt.L / t.plt.R)이 있고 9명이 모두 뛸 수 있으면 그 타순으로 */
   for(const side of [0,1]){const t=side===1?H:A;if(!t.plt)continue;const op=S.players[lg.pitcher[1-side]];const k=op&&op.throws==='L'?'L':'R';const x=t.plt[k];if(x&&pltOk(t,x)){lg.lineup[side]=[...x.lineup];lg.pos[side]={...x.pos};lg.pltUsed=lg.pltUsed||{};lg.pltUsed[side]=k;}}

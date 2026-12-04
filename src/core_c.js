@@ -2061,7 +2061,7 @@ function tradeVal(t,p){const a=aimOf(t)||'race';let v=calcValue(p);const ovr=cal
   if(a==='contend')v*=ovr>=lvl?1.15:0.9;else if(a==='rebuild')v*=p.age<=24?1.25:p.age>=30?0.75:1;else if(a==='money')v*=p.contract?clamp(1.1-p.contract.salary/Math.max(1,calcValue(p))*0.8,0.7,1.1):1;
   if(p.age<=23&&a!=='contend')v*=1.08;return v;}   // 도움말: 연차가 적은 유망주는 트레이드 시장에서 환영받는다
 /* v259 (R232 — 속도: 노랑이 AI 구단의 22세 A73 · 21세 A74 주전을 트레이드로 사 와 3년차 1위 · 우승): AI도 키운 유망주를 지킴 — 25세 이하 · 잠재 ≥ 리그 수준 +4 · 종합 ≥ 리그 수준 −4(1군급)면 재건 구단이라도 트레이드 불가 · 매물 · 젊은 후보에서 빠짐. 우리 쪽 「키운 선수 지키기」(v258 grownKeep)와 같은 생각 — 약팀은 남이 키운 유망주를 사 오지 않고 드래프트 · 육성 · FA · 외국인으로 큼 */
-function aiKeep(p,t){if(!p||!t||t.isUser||p.teamId!==t.id||p.age>25||p.loan||isFgnIn(p,t.league))return false;const lv=levelOf(t);return (p.pot||0)>=lv+4&&calcOvr(p)>=lv-4;}
+function aiKeep(p,t){if(!p||!t||t.isUser||p.teamId!==t.id||p.age>25||p.loan||isFgnIn(p,t.league))return false;const lv=levelOf(t);return (p.pot||0)>=lv+8&&calcOvr(p)>=lv-4;}   /* v262 (R235): 잠재 +4 → +8(리그 수준) — 일본에서 젊은 보강 길이 거의 막혀 해마다 오름이 깨지던 것(첫 1위 없음 · 5 · 없음 → 5 · 5 · 5) */
 function tradeCore(t){const top=t.roster.map(P_).filter(Boolean).sort((a,b)=>calcValue(b)-calcValue(a)).slice(0,2).map(p=>p.id);if(!t.isUser)for(const id of t.roster){if(!top.includes(id)&&aiKeep(P_(id),t))top.push(id);}return top;}
 function tradeEval(tid,give,get,cash,pk){const t=S.teams[tid];const ut=userTeam();cash=Math.max(0,Math.round(+cash||0));const G=give.map(P_).filter(Boolean),R=get.map(P_).filter(Boolean);const why=[];const GP=((pk&&pk.give)||[]).filter(k=>t&&pickOwner(k)===ut.id),RP=((pk&&pk.get)||[]).filter(k=>t&&pickOwner(k)===tid);   /* v251: 지명권 */
   if(!t||t.isUser||t.league!==ut.league||!lrLiveLg(t.league))return {ok:false,why:['같은 리그 AI 구단과만 트레이드 가능']};
@@ -2303,7 +2303,7 @@ function createPost(){const st=standings(1);if(st.length<5)return;const seeds=st
   const ut=userTeam();const sd=seeds.indexOf(ut.id);
   news(`정규 시즌 종료 — 가을야구 진출: ${seeds.map((id,i)=>`${i+1}위 ${S.teams[id].name}`).join(' · ')}${sd>=0?` (우리 구단 ${sd+1}위)`:''}`,'league');}
 function postDef(i){return BAL.POST[i];}
-function postNextSeries(){const P=S.post;const i=P.stage;const D=postDef(i);const hi=P.seeds[D.hiSeed-1];const lo=i===0?P.seeds[4]:P.ser[i-1].winner;
+function postNextSeries(){const P=S.post;const i=P.stage;const D=postDef(i);const hi=P.seeds[D.hiSeed-1];const lo=i===0?P.seeds[4]:P.ser[i-1].winner;{const H=S.teams[hi];if(H&&H.rotation&&H.rotation.length){H.rotIdx=0;}}   /* v261 (R234 — 평가봇 v260 ①: 가을야구 우승 30시즌 중 정규 1위 43% · 2 ~ 5위가 자주 우승): 기다린 상위 시드는 쉬고 나와 1선발부터 — 밑에서 올라온 팀은 로테이션 이어서 */
   P.ser.push({k:D.k,hi,lo,w:[0,0],winner:null,loser:null});const ut=userTeam();
   if(i>0)news(`${D.name} 대진: ${S.teams[hi].name}(${D.hiSeed}위) vs ${S.teams[lo].name}${hi===ut.id||lo===ut.id?' · 우리 출전':''}`,'league');}
 function postCur(){const P=S.post;return P&&!P.done?P.ser[P.stage]:null;}
@@ -3417,7 +3417,7 @@ function unitGain(t,p){t=t||userTeam();if(!t||!p)return null;const u0=teamUnits(
   else{const L=bestLineup(t.roster.map(P_).concat([p]).filter(q=>q&&!q.retired&&!q.inj&&!isPitcher(q)),{});if(L.pos[p.id]){role='주전';pos=L.pos[p.id];}}
   return {k,ko:UNIT_KO[k],from:u0[k],to:u1[k],d,tot:r1(tot),role,pos,starter:role!=='벤치'};}
 /* v213: FA로 오르는 선수가 없을 때 — 해외 후보(관찰 45%+ · 올 생각 있음 · 같은 기준 +0.5) · 외국인 자리가 차 있으면 「교체」 */
-function osUnitCands(t,k,n){t=t||userTeam();const U=teamUnits(t);const out=[];for(const o of overseasTeams()){if(o.isUser||o.league===t.league)continue;for(const id of o.roster){const p=P_(id);if(!p||p.retired||p.inj||unitOf(p)!==k||knOf(p)<45||negBurnt(id))continue;const r=ovrRange(p);if(r.mid<U[k]+1)continue;if(osWill(p,o).no)continue;const c=fgnCost(p);if(c.block&&!/외국인|자리|정원/.test(c.block))continue;if(!osAfford(t,p,c))continue;const g=unitGain(t,p);if(!g||g.d<0.5)continue;out.push({p,g,c,swap:!!c.block});}}
+function osUnitCands(t,k,n){t=t||userTeam();const U=teamUnits(t);const out=[];for(const o of overseasTeams()){if(o.isUser||o.league===t.league)continue;for(const id of o.roster){const p=P_(id);if(!p||p.retired||p.inj||unitOf(p)!==k||knOf(p)<45||negBurnt(id))continue;if(p.postFrom&&p.postFrom.team===t.id&&S.season-p.postFrom.s<2)continue;   /* v262 (R235): 방금 해외로 보낸 우리 선수를 같은 겨울 보강 후보로 다시 사 오던 것(허락 → 영입 협상 · 한국 47번) */const r=ovrRange(p);if(r.mid<U[k]+1)continue;if(osWill(p,o).no)continue;const c=fgnCost(p);if(c.block&&!/외국인|자리|정원/.test(c.block))continue;if(!osAfford(t,p,c))continue;const g=unitGain(t,p);if(!g||g.d<0.5)continue;out.push({p,g,c,swap:!!c.block});}}
   return out.sort((a,b)=>(a.swap-b.swap)||b.g.d-a.g.d).slice(0,n||1);}
 /* 살 수 있나: 한국 신규 외국인 상한 · 이적료 ≤ 이적 예산 · 연봉 = 여유(+교체 선수 연봉) 또는 전환 · 승인으로 메워짐 */
 function tableAsk(p){const ut=userTeam();const from=p&&p.teamId!=null?S.teams[p.teamId]:null;if(!from||from.isUser)return 0;if(from.league!=='KR'&&ut.league==='KR')return osAsk(p,from);let a=aiAsk(from,p);if(from.league!=='KR')a=Math.round(a*1.3/100)*100;return a;}   /* v245 (R218): 협상 표가 실제로 부르는 이적료(openTable과 같은 식) — 일본 구단 후보 388억 > 이적 예산 237억인데 후보로 뜨던 것(fgnCost.fee = osAsk만 봄) */

@@ -46,7 +46,7 @@ console.log('[6] 외국인: 해외 선수와 직접 협상 · AI도 해외에서
 {while(S.week<=4)SL.advanceWeek();const ai=SL.krTeams().filter(t=>!t.isUser);const full=ai.filter(t=>SL.fgnStatus(t).list.length>=3).length;full>=7?ok(`AI ${full}/${ai.length}구단 외국인 3명 이상 (해외 시장에서 영입)`):bad('AI 외국인 '+ai.map(t=>SL.fgnStatus(t).list.length));
  ai.every(t=>!SL.fgnStatus(t).over)?ok('정원 초과 없음'):bad('정원 초과');
  const st=SL.fgnStatus(ut);if(!st.genFree){const f0=st.gen[0];SL.releasePlayer(f0.id);}
- const c=SL.overseasTeams().flatMap(t=>t.roster.map(P)).filter(p=>p&&p.nat!=='KR'&&(p.tier||1)>1&&S.teams[p.teamId].league==='US'&&!SL.isPitcher(p)).sort((a,b)=>SL.ovrRange(b).mid-SL.ovrRange(a).mid)[0];
+ const c=SL.overseasTeams().flatMap(t=>t.roster.map(P)).filter(p=>p&&p.nat!=='KR'&&(p.tier||1)>1&&S.teams[p.teamId].league==='US'&&!SL.isPitcher(p)&&!SL.osWill(p,S.teams[p.teamId]).no).sort((a,b)=>SL.ovrRange(b).mid-SL.ovrRange(a).mid)[0];   /* v262: 한국행 의향 있는 선수(가을야구 바뀌어 난수 흐름이 달라짐) */
  const o=SL.openTable(c.id);o.ok&&o.neg.os&&o.neg.fgn1?ok(`${c.name}(${S.teams[c.teamId].name} · 미국 2군) 협상 — 합의금 요구 ${SL.money(o.neg.ask)}`):bad('해외 협상 '+o.msg);
  SL.tableOffer(c.id,{fee:o.neg.ask});const n=S.market.negs.find(x=>x.pid===c.id);const r3=SL.tableOffer(c.id,{salary:Math.round(n.demand*1.05/10)*10,years:2,bonus:0});!r3.ok&&/1년/.test(r3.msg)?ok('새 외국인은 1년 계약만'):bad('외국인 기간 '+r3.msg);
  const r4=SL.tableOffer(c.id,{salary:Math.min(SL.BAL.FGN.genMax,Math.round(n.demand*1.05/10)*10),years:1,bonus:0});r4.done&&c.teamId===ut.id&&c.contract.years===1?ok(`외국인 영입 완료: ${r4.msg}`):bad('외국인 영입 '+r4.msg);}
