@@ -12,7 +12,7 @@ function measure(){const ut=SL.userTeam();const comp=SL.compOf(ut);const ts=SL.c
   const ps=Object.values(S.players).filter(p=>p.cur&&ids.has(p.teamId));const sum=k=>ps.reduce((a,p)=>a+(p.cur[k]||0),0);
   const AB=sum('ab'),H=sum('h'),BB=sum('bb'),HR=sum('hr'),D2=sum('d2'),D3=sum('d3'),PA=sum('pa'),R=sum('r'),SB=sum('sb'),CS=sum('cs');const OUTS=sum('pOuts'),ER=sum('pER'),PR=sum('pR');
   const TB=H+D2+2*D3+3*HR;const games=ts.reduce((a,t)=>a+(t.rec.w+t.rec.l+(t.rec.d||0)),0)/2;
-  const bat=ps.filter(p=>!SL.isPitcher(p)&&(p.cur.pa||0)>=Math.max(100,games/ts.length*2.5));const pit=ps.filter(p=>SL.isPitcher(p)&&(p.cur.pOuts||0)>=games/ts.length*3);
+  const G=games*2/ts.length;const bat=ps.filter(p=>!SL.isPitcher(p)&&(p.cur.pa||0)>=3.1*G);const pit=ps.filter(p=>SL.isPitcher(p)&&(p.cur.pOuts||0)>=3*G);   /* v260 (R233): 게임 시상과 같은 규정(타석 3.1 × 경기 · 이닝 1 × 경기) — 예전엔 팀 경기 수의 절반 기준이라 72이닝 투수가 평균자책 1위(일본 0.86) */
   const top=(arr,f,desc=true)=>{const a=arr.slice().sort((x,y)=>desc?f(y)-f(x):f(x)-f(y))[0];return a?{name:a.name,v:f(a)}:null;};
   const w=ts.map(t=>t.rec.w/Math.max(1,t.rec.w+t.rec.l));const avgW=w.reduce((a,b)=>a+b,0)/w.length;const sd=Math.sqrt(w.reduce((a,b)=>a+(b-avgW)**2,0)/w.length);
   const st=SL.standings(comp);const starters=ut.lineup.concat(ut.rotation).map(P).filter(Boolean);
