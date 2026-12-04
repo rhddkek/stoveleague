@@ -8,7 +8,7 @@
 const fs=require('fs');const path=require('path');
 const args=process.argv.slice(2);const opt=k=>{const i=args.indexOf('--'+k);return i>=0?args[i+1]:null;};
 const dirs=args.filter((a,i)=>!a.startsWith('--')&&!(i>0&&args[i-1].startsWith('--')));
-const SEV={'구단 이탈':3,'오류':3,'막힘':3,'같은 일 반복':3,'가려진 단추':3,'숫자 이상':3,'화면 밖 단추':3,'꺼진 노랑':3,'기본 선택 없음':2,'노랑 여러 개':2,'가로 넘침':2,'막다른 화면':2,'작은 글자':1,'문장':1};
+const SEV={'구단 이탈':3,'오류':3,'막힘':3,'같은 일 반복':3,'가려진 단추':3,'숫자 이상':3,'화면 밖 단추':3,'꺼진 노랑':3,'기본 선택 없음':2,'노랑 여러 개':2,'가로 넘침':2,'막다른 화면':2,'같은 말 두 번':2,'작은 글자':1,'문장':1};
 const SEVN={3:'높음',2:'보통',1:'낮음'};const PKO={lazy:'초보',manager:'관리형',explorer:'탐험형'};
 const runs=dirs.map(d=>{const L=JSON.parse(fs.readFileSync(path.join(d,'log.json'),'utf8'));L.dir=d;return L;});
 if(!runs.length){console.log('쓰임: node tools/playbot/judge.js <기록 폴더> …');process.exit(1);}
@@ -46,7 +46,7 @@ md.push('','## 문제 (무게순)','','| 무게 | 종류 | 자리 | 내용 | 횟
 for(const g of issues)md.push(`| ${SEVN[g.sev]} | ${g.k} | ${g.at.replace(/\|/g,'/')} | ${g.d.replace(/\|/g,'/').replace(/\n/g,' ').slice(0,140)} | ${g.n} | ${[...g.per].map(p=>PKO[p]||p).join(' · ')} |`);
 md.push('','## 노란 단추만 따라가서 한 큰 결정','');for(const m of M)md.push(`- ${m.per}: ${m.big.length?m.big.slice(0,12).join(' · '):'없음'}`);
 md.push('','## 자주 뜬 창','');for(const m of M)md.push(`- ${m.per}: ${m.top.map(([k,n])=>`${k} ${n}`).join(' · ')}`);
-md.push('','## 판정 규칙','','- 높음: 페이지 오류 · 막힘 · 같은 일 반복 · 가려진 단추 · 숫자 이상 · 화면 밖 단추 · 꺼진 노랑(노랑이 disabled뿐) · 구단 이탈(해임 아닌 이직)','- 보통: 기본 선택 없음 · 노랑 여러 개 · 가로 넘침 · 막다른 화면','- 낮음: 작은 글자(실제 10px 미만) · 문장(대사 밖)','- 봇은 재미를 판단하지 못함 — 「멈칫 · 지루함」은 지표(계속만 누른 비율 · 연속 · 뜬 창)로만 봄');
+md.push('','## 판정 규칙','','- 높음: 페이지 오류 · 막힘 · 같은 일 반복 · 가려진 단추 · 숫자 이상 · 화면 밖 단추 · 꺼진 노랑(노랑이 disabled뿐) · 구단 이탈(해임 아닌 이직)','- 보통: 기본 선택 없음 · 노랑 여러 개 · 같은 말 두 번(한 창 20자 넘는 줄) · 가로 넘침 · 막다른 화면','- 낮음: 작은 글자(실제 10px 미만) · 문장(대사 밖)','- 봇은 재미를 판단하지 못함 — 「멈칫 · 지루함」은 지표(계속만 누른 비율 · 연속 · 뜬 창)로만 봄');
 const mdOut=opt('md');if(mdOut){fs.mkdirSync(path.dirname(mdOut),{recursive:true});fs.writeFileSync(mdOut,md.join('\n')+'\n');}
 // ---------- 사진 보고서(html)
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -87,7 +87,7 @@ details img{display:block;margin-top:8px;max-width:min(100%,390px);border-radius
 <section><h2>문제 · 무게순</h2><div class="list">${issues.map(card).join('')||'<p class="sub">문제 없음</p>'}</div></section>
 <section><h2>노란 단추로 한 큰 결정</h2>${M.map(m=>`<p class="tops"><b>${esc(m.per)}</b> ${esc(m.big.length?m.big.slice(0,12).join(' · '):'없음')}</p>`).join('')}</section>
 <section><h2>자주 뜬 창</h2>${M.map(m=>`<p class="tops"><b>${esc(m.per)}</b> ${esc(m.top.map(([k,n])=>`${k} ${n}`).join(' · '))}</p>`).join('')}</section>
-<section><h2>판정 규칙</h2><ul class="rules"><li>높음: 페이지 오류 · 막힘(눌러도 그대로 · 누를 단추 없음) · 같은 일 반복 · 가려진 단추 · 숫자 이상 · 화면 밖 단추 · 꺼진 노랑 · 구단 이탈(해임 아닌 이직)</li><li>보통: 기본 선택 없음 · 노랑 여러 개 · 가로 넘침 · 막다른 화면</li><li>낮음: 작은 글자(실제 10px 미만) · 문장(대사 밖)</li><li>봇은 재미를 판단하지 못함 — 지루함은 「계속만 누른 비율 · 연속 · 뜬 창」 지표로만 봄</li></ul></section>
+<section><h2>판정 규칙</h2><ul class="rules"><li>높음: 페이지 오류 · 막힘(눌러도 그대로 · 누를 단추 없음) · 같은 일 반복 · 가려진 단추 · 숫자 이상 · 화면 밖 단추 · 꺼진 노랑 · 구단 이탈(해임 아닌 이직)</li><li>보통: 기본 선택 없음 · 노랑 여러 개 · 같은 말 두 번(한 창 20자 넘는 줄) · 가로 넘침 · 막다른 화면</li><li>낮음: 작은 글자(실제 10px 미만) · 문장(대사 밖)</li><li>봇은 재미를 판단하지 못함 — 지루함은 「계속만 누른 비율 · 연속 · 뜬 창」 지표로만 봄</li></ul></section>
 </main>`;
 const htmlOut=opt('html');if(htmlOut){fs.mkdirSync(path.dirname(htmlOut),{recursive:true});fs.writeFileSync(htmlOut,html);}
 console.log(`평가 · ${ver} ${lg} · 높음 ${cnt[3]} · 보통 ${cnt[2]} · 낮음 ${cnt[1]}${mdOut?` · ${mdOut}`:''}${htmlOut?` · ${htmlOut}`:''}`);

@@ -1801,3 +1801,13 @@ body:not(.ingame) .gopt.rec{background:var(--acc);border-color:var(--acc);color:
 :root.ea[data-theme="light"] :is(.ggc span.ok,.gbc .ov em.up){color:#0e7a55;border-color:rgba(14,122,85,.45)}
 :root.ea[data-theme="light"] .ggc span.bad,:root.ea[data-theme="light"] .gbc .ov em.dn{color:#c0392b}
 :root.ea[data-theme="light"] .ggbar i.gz{background:rgba(201,154,28,.35)}
+/* v266: 게이지 칸 아래 순위 숫자(1 · 목표 · 지금 · 끝) */
+.ggn{display:grid;gap:2px;margin-top:-4px;font-size:12px;line-height:14px;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
+/* v266: 겨울 결산 맨 위 「개막 예상 n위 → m위」 */
+.wexp{display:flex;flex-direction:column;gap:2px;margin:0 0 8px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px}
+.wexp b{font-weight:600}.wexp em{font-style:normal}.wexp em.up{color:#4cd6a4}.wexp em.dn{color:var(--red,#e5484d)}
+.wexp small{font-size:12px;color:var(--muted)}
+:root.ea[data-theme="light"] .wexp em.up{color:#0e7a55}
+/* v266: 진단 이유 줄 = 노랑 단추 줄 안 맨 위 */
+.gobar:has(>.gbwhy){flex-wrap:wrap}
+.gbwhy{flex:1 0 100%;font-size:12px;color:var(--muted);margin:0 0 4px}
