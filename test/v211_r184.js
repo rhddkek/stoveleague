@@ -19,7 +19,7 @@ const F='file://'+path.resolve(__dirname,'../stoveleague.html');
       const q=d.sort((a,b)=>SL.calcOvr(b.q)-SL.calcOvr(a.q))[0];if(!q)return {n:0,badW};UI.openPlayer(q.q.id);const g=document.querySelector('#modal .gwhy');const t=g&&g.innerText;UI.closeModal();return {n:d.length,badW,t,name:q.q.name};});
     r.n>0&&!r.badW.length&&/집중 훈련\s*일괄/.test(r.t||'')&&!/직접/.test(r.t||'')?ok(`집중 훈련 성장 ${r.n}명 · 나쁜 이유 0 · ${r.name} 카드 「${r.t}」`):bad('성장 이유 '+JSON.stringify(r));}
   // 4. 다음 목표 줄: 재건 과제 하나(관찰 · 장비 · 원석 · 훈련 중) · 단추 = 테두리 · 한 경기 결과 창에도
-  {const r=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();for(const id of ut.roster){const q=S.players[id];if(q&&q.age<=25)q.focus='balance';}const H=UI.hooksOf();const x=H.find(h=>/^(이번 주 숙제 · )?(드래프트 후보 · 관찰|장비 · |원석 · |훈련 · )/.test(h.t));
+  {const r=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();for(const id of ut.roster){const q=S.players[id];if(q&&q.age<=25)q.focus='balance';}const H=UI.hooksOf();const x=H.find(h=>/^(이번 주 숙제 · )?(드래프트 후보 · 관찰|장비 · |원석 · |훈련 · |멘토 · |2군 집중 · |콜업 · )/.test(h.t));   /* v263: 숙제 종류 첫 순서가 시즌마다 달라짐 — 어느 종류든 하나 */
       UI.autoDays(1);const m=document.querySelector('#modal .hooks');const bt=m?[...m.querySelectorAll('button')].map(e=>({t:e.textContent,p:e.classList.contains('primary')})):[];UI.closeModal();return {x,n:H.length,bt,in:!!m&&!!x&&m.innerText.includes(x.t.split(' · ')[0])};});
     r.x&&r.x.b&&r.n<=3&&r.bt.every(e=>!e.p)?ok(`다음 목표 「${r.x.t}」 [${r.x.b}] · 결과 창 단추 ${r.bt.map(e=>e.t).join(' ')} (노랑 없음)`):bad('재건 과제 '+JSON.stringify(r));}
   // 5. 시즌 중 드래프트 후보: 카드 「지명 예상 · 평가」 + 관찰 단추(지명 단추 없음) · 관찰 누르면 관찰 목록에 · 「보석?」 누르면 뜻

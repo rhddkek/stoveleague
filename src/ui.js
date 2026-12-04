@@ -1642,7 +1642,7 @@ function renderOffer(v){
 }
 /* v258 (평가봇 v257 ②): 선수가 나가는 제안의 노랑 = 거절 — 주전 유출(v201) · 키운 선수(grownKeep) · 현금이 연봉 총액 2시즌치 넘음(돈이 필요 없는 판매) */
 function offerKeep(o){const ut=SL.userTeam();const p=S.players[o.pid];if(!p||p.teamId!==ut.id)return {keep:false};let im=null;try{im=SL.unitImpact(ut,[o.pid]);}catch(e){}if(im&&im.core)return {keep:true,why:'주전 유출'};
-  if(SL.grownKeep(p,ut))return {keep:true,why:`키운 선수${p.scout?` · 잠재 ${SL.potText(p)}`:''}`};const pay=ut.roster.reduce((a,id)=>a+((S.players[id]&&S.players[id].contract&&S.players[id].contract.salary)||0),0);if(o.type!=='overseas'&&ut.cash>=pay*2)return {keep:true,why:'현금 넉넉 · 팔 이유 없음'};return {keep:false};}
+  if(SL.grownKeep(p,ut))return {keep:true,why:`키운 선수${p.scout?` · 잠재 ${SL.potText(p)}`:''}`};const pay=ut.roster.reduce((a,id)=>a+((S.players[id]&&S.players[id].contract&&S.players[id].contract.salary)||0),0);if(o.type!=='overseas'&&ut.cash>=pay*2&&p.age<=27&&(p.pot||0)>=SL.levelOf(ut))return {keep:true,why:'현금 넉넉 · 젊은 유망주'};return {keep:false};}   /* v263: 현금이 넉넉해도 비주전 · 28세 이상(또는 잠재 < 1군 수준)은 노랑 = 수락(거절만 있는 제안이던 것) */
 // v201: 전력 영향 한 줄 — 「외야 4위 → 9위 · 불펜 63.1 → 61.7」(unitImpact 그대로)
 function impTxt(im,n=2){if(!im)return '';const h=im.hit.slice(0,n);if(!h.length)return '전력 변화 거의 없음';return h.map(r=>r.ra!==r.rb?`${r.ko} ${r.rb}위 → ${r.ra}위`:`${r.ko} ${r.b} → ${r.a}`).join(' · ');}
 
