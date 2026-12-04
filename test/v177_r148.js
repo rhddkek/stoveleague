@@ -7,7 +7,7 @@ const SL=require('./run.js');const fs=require('fs');let fails=0;const bad=m=>{fa
 {SL.newGame(17702,2,{games:36,league:'JP'});const S=SL.state();const ut=SL.userTeam();const p=ut.roster.map(i=>S.players[i]).find(x=>x.age<=28)||S.players[ut.roster[0]];const L=SL.loanOptions(p.id);
   const lgs=[...new Set(L.map(o=>o.team.league))];L.length&&lgs.length===1&&lgs[0]==='JP'?ok(`일본 구단 임대 후보 ${L.length}구단 · 모두 일본`):bad('임대 리그 '+JSON.stringify(lgs));
   let g=0;while(S.phase==='season'&&g++<400)SL.playDayAuto();if(SL.finishPost)SL.finishPost();for(let w=0;w<5&&S.phase==='offseason';w++)SL.advanceWeek();
-  const kr=SL.krTeams().map(t=>t.name);const odd=S.news.filter(n=>/^\[(FA|외국인)\]/.test(n.text)&&kr.some(k=>n.text.includes(k))&&!n.text.includes('지켜보던'));
+  const kr=SL.krTeams().map(t=>t.name);const my=SL.lrLgTeams(SL.userTeam().league).map(t=>t.name);const odd=S.news.filter(n=>/^\[(FA|외국인)\]/.test(n.text)&&kr.some(k=>n.text.includes(k))&&!my.some(k=>n.text.includes(k))&&!n.text.includes('지켜보던'));   /* v264: 우리 리그 구단이 데려간 소식은 우리 리그 소식 */
   !odd.length?ok(`일본 구단 한 시즌 + 겨울: 한국 구단 FA · 외국인 소식 0줄 (소식 ${S.news.length}줄)`):bad('다른 리그 소식 '+odd.slice(0,3).map(n=>n.text).join(' | '));
   const own=S.news.filter(n=>/^\[해외\]/.test(n.text)&&n.text.includes(ut.name));!own.length?ok('우리 구단 2군 이동은 [해외] 아님'):bad('우리 구단 [해외] '+own[0].text);
   const bd=S.news.filter(n=>/^\[생일\]/.test(n.text));bd.every(n=>!/습니다/.test(n.text))?ok(`생일 소식 ${bd.length}줄 (1군만 · 「${bd[0]?bd[0].text:'-'}」)`):bad('생일 '+bd[0].text);}
