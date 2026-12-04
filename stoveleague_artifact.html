@@ -13974,7 +13974,7 @@ function hookRow(x){return `<div class="hk">${x.face?face(x.face,30):`<span clas
 /* v265 (R238): 「얻은 것」 칩 — 이번 진행에서 실제로 생긴 것만(순위 · 미션 보상 · 숙제 완료 · 소식의 등급 오름 · 언더독 · 첫 기록 · 보석) */
 function rsStamp(){try{const ut=SL.userTeam();ui.rs0={seq:S.newsSeq||0,day:S.day,rank:S.phase==='season'&&(ut.rec.w+ut.rec.l)>0?SL.rankOf(ut):null};}catch(e){ui.rs0=null;}}
 function gainsList(){const o=[];const R=ui.rs0;if(!R||S.phase!=='season')return o;const ut=SL.userTeam();const wr=ui.weekReport,gr=ui.gameResult;
-  const rf=wr&&wr.rankFrom!=null?wr.rankFrom:R.rank,rt=wr&&wr.rankTo!=null?wr.rankTo:SL.rankOf(ut);if(rf&&rt)o.push(rt<rf?{t:`순위 ${rf} → ${rt}위`,c:'ok'}:rt>rf?{t:`순위 ${rf} → ${rt}위`,c:'bad'}:{t:`${rt}위 유지`,c:''});
+  const rf=R.rank,rt=SL.rankOf(ut);if(!wr&&rf&&rt)   /* 보고서는 바로 위 「순위」 칸이 같은 값 — 한 경기만 */o.push(rt<rf?{t:`순위 ${rf} → ${rt}위`,c:'ok'}:rt>rf?{t:`순위 ${rf} → ${rt}위`,c:'bad'}:{t:`${rt}위 유지`,c:''});
   const g=gr&&gr.g;if(g&&g.mis&&g.mis.bonus)o.push({t:`미션 +${SL.money(g.mis.bonus).replace('원','')}`,c:'ok'});
   const H=S.hw;if(H&&H.s===S.season&&H.just&&H.just.d>=R.day)o.push({t:'숙제 완료',c:'ok'});
   const TAG={'[성장]':'등급 오름','[언더독]':'언더독','[첫 기록]':'첫 기록','[보석]':'보석'};const seen={};
