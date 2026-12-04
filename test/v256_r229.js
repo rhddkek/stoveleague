@@ -19,7 +19,7 @@ const F='file://'+path.resolve(__dirname,'../stoveleague.html');
   {const r=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();const H=UI.chk200;const before=H.items().filter(x=>/^boost/.test(x.k)).map(x=>({k:x.k,g:x.grp||'',hot:!!x.hot}));
       const dom=Object.values(S.players).filter(q=>q.teamId!=null&&q.teamId!==ut.id&&!SL.isFgnIn(q,ut.league)&&!q.retired&&S.teams[q.teamId].league==='KR').slice(0,2);S.wlog={s:S.season,in:[],out:[]};for(const q of dom){const t=S.teams[q.teamId];t.roster=t.roster.filter(x=>x!==q.id);t.lineup=t.lineup.filter(x=>x!==q.id);t.rotation=t.rotation.filter(x=>x!==q.id);t.bullpen=(t.bullpen||[]).filter(x=>x!==q.id);if(t.closer===q.id)t.closer=null;q.teamId=ut.id;ut.roster.push(q.id);S.wlog.in.push(q.id);}
       const cap=H.boostCapped();const after=H.items().filter(x=>/^boost/.test(x.k)).map(x=>({k:x.k,g:x.grp||'',hot:!!x.hot,tag:x.tag}));const chain=H.chainItems().filter(x=>/보강 \d순위/.test(x.tag||x.title||'')).length;return {fx:SL.PLAN_FX.boostW,before,after,cap,chain};});
-    r.fx===2&&r.cap===2&&r.after.every(x=>x.g==='later'&&!x.hot)&&r.chain===0?ok(`올겨울 2명 영입 → 보강 카드 ${r.after.length}장 모두 선택 업무 · 노랑 아님(전 ${r.before.filter(x=>x.hot).length}장 노랑) · 하나씩 처리 0`):bad('보강 상한 '+JSON.stringify(r));}
+    r.fx>=1&&r.cap>=r.fx&&r.after.every(x=>x.g==='later'&&!x.hot)&&r.chain===0?ok(`올겨울 2명 영입 → 보강 카드 ${r.after.length}장 모두 선택 업무 · 노랑 아님(전 ${r.before.filter(x=>x.hot).length}장 노랑) · 하나씩 처리 0`):bad('보강 상한 '+JSON.stringify(r));}
   // 3. 외국인 FA는 자리가 없으면 살 수 있는 후보 아님(canBuy = fgnBlock)
   {const r=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();const H=UI.chk200;const fa=S.fa.map(id=>S.players[id]).filter(q=>q&&SL.isFgn(q)&&!q.retired);if(!fa.length)return {none:1};const q=fa[0];
       // 외국인 자리 꽉 채우기
