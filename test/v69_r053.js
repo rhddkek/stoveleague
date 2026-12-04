@@ -4,7 +4,7 @@ SL.newGame(6969,1,{games:144});let S=SL.state();let ut=SL.userTeam();const P=id=
 const snap=()=>JSON.stringify(SL.state());const restore=j=>{SL.setState(JSON.parse(j));S=SL.state();ut=SL.userTeam();};
 
 console.log('[1] 트레이드: 거절 이유 한 줄 = 실제 판정');
-{const t=SL.krTeams().find(x=>!x.isUser);const give=[ut.roster.map(P).sort((a,b)=>SL.calcValue(a)-SL.calcValue(b))[0].id];const get=[t.roster.map(P).sort((a,b)=>SL.calcValue(b)-SL.calcValue(a))[3].id];
+{const t=SL.krTeams().find(x=>!x.isUser);const give=[ut.roster.map(P).sort((a,b)=>SL.calcValue(a)-SL.calcValue(b))[0].id];const get=[t.roster.map(P).filter(p=>!SL.tradeCore(t).includes(p.id)).sort((a,b)=>SL.calcValue(b)-SL.calcValue(a))[1].id];   /* v259: 핵심 · 키운 유망주(aiKeep) 빼고 */
   const e=SL.tradeEval(t.id,give,get,0);(!e.ok&&e.kind==='손해'&&e.short>0)?ok(`손해 거절 · 부족 ${SL.money(e.short)}`):bad('kind '+e.kind+' short '+e.short);
   e.hint.some(h=>h.includes('부족')&&h.includes(SL.money(e.cashNeed)))?ok('안내 문구에 현금 환산 '+SL.money(e.cashNeed)):bad('hint '+e.hint.join('|'));
   ut.cash=Math.max(ut.cash,e.cashNeed+1);const e2=SL.tradeEval(t.id,give,get,e.cashNeed);e2.ok?ok('안내한 현금을 얹으면 실제로 응함'):bad('현금 얹어도 거절 '+e2.why.join('|'));

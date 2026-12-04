@@ -334,8 +334,8 @@ body:not(.ingame) table.rosterq2 td.rst{position:relative;padding-left:12px}body
 body:not(.ingame) .mkcard.wtd,body:not(.ingame) .mkcard.wg2{margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important}
 body:not(.ingame) .mail.td.wrow{display:flex;align-items:center;gap:10px;min-height:46px;padding:4px 6px 4px 10px;margin:0 0 6px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 body:not(.ingame) .mail.td.wrow>:first-child{flex:none}
-body:not(.ingame) .mail.td.wrow .t{flex:0 1 auto;max-width:52%;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
-body:not(.ingame) .mail.td.wrow .s{flex:1 1 0;min-width:0;padding-left:10px;border-left:1px solid var(--line);font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body:not(.ingame) .mail.td.wrow .t{flex:1 1 auto;min-width:0;max-width:none;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+body:not(.ingame) .mail.td.wrow .s{flex:0 1 auto;max-width:44%;min-width:0;padding-left:10px;border-left:1px solid var(--line);font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body:not(.ingame) .mail.td.wrow>button{flex:none;min-width:62px;min-height:36px;padding:0 10px;border-radius:8px;font-size:15px;font-weight:600;background:#f2c14e!important;color:#15171c!important;border-color:#f2c14e!important}
 .wrow.none{padding:12px;border:1px solid var(--line);border-radius:10px;color:var(--muted);font-size:14px;text-align:center;margin-bottom:6px}
 .wwarn{margin:8px 0 0;padding:8px 10px;border:1px solid #ff6b5e;border-radius:10px;font-size:13px;color:var(--text);cursor:pointer}
@@ -1738,3 +1738,7 @@ body:has(.chainpill) #app .content{padding-bottom:64px}
 body:not(.ingame) .gopt.rec{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}body:not(.ingame) .gopt.rec span{color:var(--acc-ink);opacity:.8}
 /* v256 (평가봇 v255 ②): 지명 화면 「계약 자리 n · 남은 지명 n」은 단추 위 한 줄(세 단추 옆에서 두 줄로 접히던 것) */
 .drauto{flex-wrap:wrap}.drauto>span.small{flex:0 0 100%;margin-bottom:2px}
+/* v259 (R232): 겨울 할 일 줄 — 제목(선수 이름)이 먼저 보이게 · 마감 글자는 44%까지 */
+.cashrec td:nth-child(2){white-space:nowrap}
+.fintop{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--muted);font:inherit;font-size:13px;text-align:left}.fintop b{color:var(--text);font-size:16px;font-weight:600;margin-left:4px}.fintop small{margin-left:4px;font-size:12px}.fintop .go{margin-left:auto;color:var(--orange-ink);font-weight:600;white-space:nowrap}:root.ea[data-theme="light"] .fintop .go{color:#7a5300}
+/* v259 (R232): 재정 첫 줄 = 현금 · 연봉 지급 · 쓸 곳 › (남는 현금 창) */
