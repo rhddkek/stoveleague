@@ -22,7 +22,7 @@ const F='file://'+path.resolve(__dirname,'../stoveleague.html');
   {const r=await p.evaluate(()=>{const S=SL.state();UI.autoDays(14);UI.closeModal();const gp=SL.goalProgress();return {t:gp&&gp.parts[0].text,met:gp&&gp.met};});
     /주전 평균 리그 차 .+ → .+ · 지금 기준 .+ · 목표/.test(r.t||'')?ok(`1년차 진행: 「${r.t}」 → ${r.met?'목표 안':'목표 밖'}`):bad('1년차 진행 '+JSON.stringify(r));}
   // 6. 화면: 감독실(휴대폰) 계획 줄 · 내 팀 첫 쪽 계획 + 3칸 · 신뢰 막대 = trustOf
-  {const r=await p.evaluate(()=>{UI.closeModal();UI.setTab('home');UI.render();const d=document.querySelector('.dstr');const dt=d&&d.innerText.replace(/\s+/g,' ');const on=d?d.querySelectorAll('.tru i.on').length:-1;UI.go('club','mgr');const pl=document.querySelector('.plnl');const tl=document.querySelectorAll('.pltl>div').length;return {dt,on,T:SL.trustOf().n,pl:pl&&pl.innerText.replace(/\s+/g,' '),tl};});
+  {const r=await p.evaluate(()=>{UI.closeModal();UI.setTab('home');UI.render();const d=document.querySelector('.dstr,.ggx.dash');   /* v265 (R238): 감독실 목표 = 게이지 */const dt=d&&d.innerText.replace(/\s+/g,' ');const on=d?d.querySelectorAll('.tru i.on').length:-1;UI.go('club','mgr');const pl=document.querySelector('.plnl');const tl=document.querySelectorAll('.pltl>div').length;return {dt,on,T:SL.trustOf().n,pl:pl&&pl.innerText.replace(/\s+/g,' '),tl};});
     await p.screenshot({path:'/tmp/v209_mgr.png'});
     /재건 1\/3년/.test(r.dt||'')&&r.on===r.T&&/구단주 신뢰/.test(r.pl||'')&&r.tl===3?ok(`감독실 「${r.dt}」 · 신뢰 ${r.on}/5 · 내 팀 「${(r.pl||'').slice(0,60)}」 · 3년 칸`):bad('화면 '+JSON.stringify(r));}
   // 7. 시즌 결산 맨 위: 재건 해 결과 · 구단주 신뢰 · 다음 결과 기록(P.res)과 같음

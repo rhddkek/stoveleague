@@ -18,7 +18,7 @@ const {chromium}=require('playwright');const path=require('path');
       const out=[];for(const th of ['ea','light']){UI.setTheme(th);for(const t of ['home','roster','dev','market','league','club']){UI.setTab(t);const d=[...document.querySelectorAll('.club *')].find(e=>/^\d{4}\.\d{2}\.\d{2}$/.test(e.textContent.trim())&&!e.children.length);if(!d)continue;out.push({th,t,c:cr(getComputedStyle(d).color,bgOf(d))});}}UI.setTheme('ea');return out;});
     const low=r.filter(x=>x.c<4.5);r.length>=6&&!low.length?ok(`위 날짜 글자: ${r.length}개 화면(어두운·밝은 테마) 대비 최소 ${Math.min(...r.map(x=>x.c)).toFixed(1)}`):bad('날짜 '+JSON.stringify(low.length?low:r));}
   // 3. 미션 보상이 미리 보임
-  {const r=await p.evaluate(()=>{UI.setTab('home');const m=document.querySelector('.misl .mrw');return m&&m.textContent.trim();});
+  {const r=await p.evaluate(()=>{UI.setTab('home');const m=document.querySelector('.misl .mrw')||document.querySelector('.tdl.mis b');return m&&m.textContent.trim();   /* v265: 휴대폰은 한 줄 */});
     r&&/개당 \+/.test(r)?ok(`오늘의 미션 옆 보상 「${r}」`):bad('미션 보상 '+r);}
   // 4. 중계: 수비수 9명 이름 · 공수교대 → 「직접 지휘」는 멈춤 → 다음에 눌러야 첫 타자 · 해설 상황 문구는 오늘 기록과 같음 · 땅볼 때 1루 주자 그대로 두지 않음
   {const r=await p.evaluate(()=>{let k=0;while(!SL.state().liveGame&&k++<10){UI.setTab('home');if(SL.userGameToday())UI.startGame();else UI.autoDays(1);}UI.set('stepMode','pa');const S=SL.state();const lg=S.liveGame;const out={names:null,inter:[],ctxBad:[],ctxN:0,goBad:[],goN:0,fcN:0};

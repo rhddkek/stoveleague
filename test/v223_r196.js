@@ -10,9 +10,9 @@ const F='file://'+path.resolve(__dirname,'../stoveleague.html');
   await p.evaluate(()=>{UI.tutSkip&&UI.tutSkip();UI.closeModal();UI.autoDays(7);});await p.waitForTimeout(400);await p.evaluate(()=>UI.closeModal());
   // 2. 결과 창: 언더독 기회 줄이 숙제 줄 바로 아래 · 오늘 경기면 노랑 「언더독 기회 · 직접 보기」 · 숙제 숫자 하나
   {const r=await p.evaluate(async()=>{const S=SL.state();const ut=SL.userTeam();const sv=[];for(const t of SL.krTeams().filter(t=>!t.isUser))for(const id of t.rotation){const q=S.players[id];sv.push([q,JSON.stringify(q.attrs)]);for(const k in q.attrs)q.attrs[k]=Math.min(99,q.attrs[k]+18);}const B=ut.lineup.map(id=>S.players[id]).sort((a,b)=>SL.calcOvr(a)-SL.calcOvr(b))[0];const e0=B.eq;B.eq=['b_con'];
-      UI.autoDays(7);await new Promise(r=>setTimeout(r,450));const m=document.querySelector('#modal .rsheet');const kids=m?[...m.children].map(e=>e.className):[];const prim=m?[...m.querySelectorAll('.shbar button.primary')].map(x=>x.textContent):[];const t=m?m.innerText:'';UI.closeModal();for(const [q,a] of sv)q.attrs=JSON.parse(a);B.eq=e0;
+      UI.autoDays(7);await new Promise(r=>setTimeout(r,450));const m=document.querySelector('#modal .rsheet');const ud=m&&m.querySelector('.udtop');const pv=ud&&ud.previousElementSibling;const kids=ud?[(pv&&pv.className)||'',ud.className]:[];   /* v265 (R238): 숙제 · 언더독 줄은 성적 · 얻은 것 바로 아래 */const prim=m?[...m.querySelectorAll('.shbar button.primary')].map(x=>x.textContent):[];const t=m?m.innerText:'';UI.closeModal();for(const [q,a] of sv)q.attrs=JSON.parse(a);B.eq=e0;
       return {kids:kids.slice(0,3),prim,today:SL.userGameToday(),hwN:(t.match(/숙제 (완료 )?\d+\/\d+/g)||[])};});
-    const ui=r.kids.indexOf('hooks udtop');ui>=0&&ui<=1?ok(`결과 창 순서 ${r.kids.join(' > ')} · 노랑 「${r.prim.join()}」 · 숙제 숫자 ${r.hwN.join(' · ')||'-'}`):bad('언더독 기회 자리 '+JSON.stringify(r));}
+    const ui=r.kids.indexOf('hooks udtop');ui===1&&/hwtop|rsgain|stat3|grinn/.test(r.kids[0])?ok(`결과 창 순서 ${r.kids.join(' > ')} · 노랑 「${r.prim.join()}」 · 숙제 숫자 ${r.hwN.join(' · ')||'-'}`):bad('언더독 기회 자리 '+JSON.stringify(r));}
   // 3. 단위 트레이드 목록 기본 정렬 = 우리 팀 오름순
   {const r=await p.evaluate(()=>{UI.buyUnit('of');const sel=[...document.querySelectorAll('.content select[aria-label="정렬"] option')].find(o=>o.selected);return sel?sel.textContent:'';});
     r==='우리 팀 오름순'?ok(`외야 트레이드 목록 정렬 「${r}」`):bad('정렬 '+r);}
