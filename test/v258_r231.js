@@ -16,7 +16,7 @@ const F='file://'+path.resolve(__dirname,'../stoveleague.html');
       const pay=ut.roster.reduce((a,id)=>a+((S.players[id]&&S.players[id].contract&&S.players[id].contract.salary)||0),0);return {rich:run(pay*3),poor:run(1000),name:q.name};});
     r.none?ok('(후보 없음 — 건너뜀)'):r.rich.includes('거절')&&!r.rich.includes('수락')&&r.poor.includes('수락')?ok(`벤치 ${r.name}: 현금 넉넉 → 노랑 거절 · 현금 적음 → 노랑 수락`):bad('현금 기준 '+JSON.stringify(r));}
   // 3. 해외 진출 요청: 주전이라도 한 번 거절한 선수가 다시 요청 + 지난 시즌 3위 안이면 노랑 = 허락
-  {const s=fs.readFileSync(path.resolve(__dirname,'../src/ui2.js'),'utf8');/const again=p\.postNo!=null&&\(\(ut\.lastRank&&ut\.lastRank<=3\)\|\|!!p\.fr\);const keep=im&&im\.core&&!again/.test(s)?ok('해외 진출 두 번째 요청 · 3위 안 또는 프랜차이즈 = 노랑 허락(postHtml)'):bad('해외 진출 두 번째 요청 규칙');}
+  {const s=fs.readFileSync(path.resolve(__dirname,'../src/ui2.js'),'utf8');/const again=p\.postNo!=null&&\(drop<=1\|\|\(drop<=2&&\(\(ut\.lastRank&&ut\.lastRank<=topN\)\|\|!!p\.fr\)\)\);const keep=im&&im\.core&&!again/   /* v261: 순위 비율 · 대체 */.test(s)?ok('해외 진출 두 번째 요청 · 3위 안 또는 프랜차이즈 = 노랑 허락(postHtml)'):bad('해외 진출 두 번째 요청 규칙');}
   // 4. 시즌 중 재계약 기본 연수 = renewYears(외국인 · 32세+ 1 · 28 ~ 31세 2 · 27세 이하 3)
   {const r=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();const f=ut.roster.map(id=>S.players[id]).find(x=>x&&SL.isFgn(x)&&x.age<32);if(!f)return {none:1};const prev=f.contract.years;f.contract.years=1;let y=null;try{const A=SL.negAsk(f.id,{});y=A&&A.yrs;}catch(e){y='err '+e.message;}f.contract.years=prev;return {y,ry:SL.renewYears(f),age:f.age};});
     r.none?ok('(외국인 없음 — 건너뜀)'):r.ry===1&&(r.y==null||r.y===1)?ok(`외국인 ${r.age}세 재계약 기본 ${r.ry}년(요구 ${r.y==null?'-':r.y}년)`):bad('재계약 연수 '+JSON.stringify(r));}

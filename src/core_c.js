@@ -560,7 +560,7 @@ function makeAIOffer(t,p,unsolicited){
 function respondOffer(id,action,amt){
   const o=S.market.offers.find(x=>x.id===id);if(!o)return {ok:false,msg:'제안이 만료'};const p=P_(o.pid);const t=S.teams[o.team];
   if(!p||p.teamId!==S.userTeamId){S.market.offers=S.market.offers.filter(x=>x!==o);return {ok:false,msg:'해당 선수가 더 이상 우리 구단 소속이 아님'};}
-  if(action==='reject'){S.market.offers=S.market.offers.filter(x=>x!==o);return {ok:true,msg:'제안을 거절'};}
+  if(action==='reject'){S.market.offers=S.market.offers.filter(x=>x!==o);{const p=P_(o.pid);if(p){p.offNo={s:S.season,n:(p.offNo&&p.offNo.s===S.season?p.offNo.n:0)+1};if(o.type==='overseas'&&p.interest)p.interest.stage=1;}}return {ok:true,msg:'제안을 거절'};}   /* v261 (R234 — 평가봇 v260 ③ 「4년에 거절 40번 · 같은 선수 12번」): 거절한 선수는 그 시즌 다시 제안이 안 옴 · 해외 관심은 처음 단계로 */
   if(action==='counter'){
     if(o.counters>=2)return {ok:false,msg:'더 이상 재협상 불가'};o.counters++;amt=Math.round(+amt||0);
     if(amt<=o.fee)return {ok:false,msg:'현재 제안보다 높은 금액을 제시해야 함'};
@@ -890,6 +890,7 @@ function interestCheck(){
   }
 }
 function makeOverseasOffer(p){
+  if(p.offNo&&p.offNo.s===S.season)return null;{const ut=userTeam();if(ut&&p.teamId===ut.id&&grownKeep(p,ut)&&!(S.postReq&&S.postReq.some&&S.postReq.some(r=>r.pid===p.id&&r.st==='ask')))return null;}   /* v261: 키운 선수(우리가 지키는 선수)는 진출 요청 겨울이 아니면 해외 공식 제안이 안 옴 */
   const t=S.teams[p.interest.team];if(!t)return null;if(t.cash<calcValue(p))return null;
   const key='osbuy:'+t.id+':'+S.season;if((S.market.attempts[key]||0)>=1)return null;
   const LM={US:[1.3,3.5,0.1],JP:[1,2.5,0],TW:[0.8,1.6,-0.05],MX:[0.75,1.4,-0.05]}[t.league]||[0.7,1.2,-0.1];
@@ -1952,7 +1953,7 @@ function invSeasonEnd(rec){const ut=userTeam();if(!ut.inv)return;const I=invOf(u
     if(got){const pay=Math.min(Math.max(0,ut.cash),I.bonus.cost);ut.cash-=pay;ut.fin.other=(ut.fin.other||0)+pay;for(const id of ut.roster){const p=P_(id);if(p)p.morale=clamp((p.morale==null?60:p.morale)+3,0,100);}news(`[보너스] ${B.ko} 달성 · ${money(pay)} 지급 · 사기 +3`,'fin');}else news(`[보너스] ${B.ko} 실패 · 지급 없음`,'fin');I.bonus.done=got?1:-1;}}
 /* v175 (R146): 시즌 중 2주마다, 우리 리그 구단이 자기 약점 자리에 맞는 우리 비주전에게 먼저 제안(시즌 4건까지 · 트레이드 마감 전). 난수 흐름은 그대로 두고 따로 씀 */
 function aiPoachTick(d){const ut=userTeam();if(S.phase!=='season'||d%14!==7||d<14||d>tradeDeadline())return null;if(!S.poach||S.poach.s!==S.season)S.poach={s:S.season,n:0};if(S.poach.n>=LONG_FX.poachMax||S.market.offers.filter(o=>o.status==='open').length>=2)return null;
-  const core=new Set(ut.lineup.concat(ut.rotation,ut.closer!=null?[ut.closer]:[]));const mine=ut.roster.concat(ut.dev||[]).map(P_).filter(p=>p&&!core.has(p.id)&&!p.inj&&!p.loan&&!p.dispatch&&p.age<=33&&(p.lockUntil||0)<=S.clock&&!(S.pendingFA||[]).includes(p.id)&&!S.market.offers.some(o=>o.pid===p.id)&&!p.fr);if(!mine.length)return null;
+  const core=new Set(ut.lineup.concat(ut.rotation,ut.closer!=null?[ut.closer]:[]));const mine=ut.roster.concat(ut.dev||[]).map(P_).filter(p=>p&&!core.has(p.id)&&!p.inj&&!p.loan&&!p.dispatch&&p.age<=33&&(p.lockUntil||0)<=S.clock&&!(S.pendingFA||[]).includes(p.id)&&!S.market.offers.some(o=>o.pid===p.id)&&!p.fr&&!(p.offNo&&p.offNo.s===S.season)&&!grownKeep(p,ut));   /* v261: 거절한 선수 · 키운 선수는 시즌 중 먼저 제안 대상 밖 */if(!mine.length)return null;
   const rid=rivalId();const ts=lrLgTeams(ut.league).filter(t=>!t.isUser&&activeT(t)).sort((a,b)=>((S.poach.n%2===0&&b.id===rid)-(S.poach.n%2===0&&a.id===rid))||idHash(a.id,S.season*5+d)-idHash(b.id,S.season*5+d));
   for(const t of ts.slice(0,5)){const need=needOf(t);const best=pos=>t.roster.map(P_).filter(x=>x&&x.pos===pos).reduce((m,x)=>Math.max(m,calcOvr(x)),0);const c=mine.filter(p=>need.includes(p.pos)||calcOvr(p)>best(p.pos)+3).sort((a,b)=>calcOvr(b)-calcOvr(a))[0];if(!c)continue;
     const r0=S.rng;S.rng=(Math.imul(c.id*2654435761|0,S.season*97+d)^0x5a17)|0;let o=null;try{o=makeAIOffer(t,c,true);}finally{S.rng=r0;}if(o){S.poach.n++;return o;}}return null;}
@@ -2702,7 +2703,8 @@ function setState(o){S=o;if(S){if(S.kg==null)S.kg=S.games||144;setGames(S.games|
 // ---------- 표시 보조 ----------
 function statLine(p,st){st=st||p.cur;if(isPitcher(p)){const ip=st.pOuts/3;return {ip:Math.floor(ip)+'.'+(st.pOuts%3),era:st.pOuts?(st.pER*27/st.pOuts).toFixed(2):'-',w:st.pW,l:st.pL,sv:st.pSV,hd:st.pHD||0,bs:st.pBS||0,so:st.pSO,bb:st.pBB,h:st.pH,g:st.pG,gs:st.pGS};}
   const avg=st.ab?(st.h/st.ab):0;return {avg:st.ab?avg.toFixed(3).replace(/^0/,''):'-',hr:st.hr,rbi:st.rbi,ops:st.pa?ops_(st).toFixed(3).replace(/^0/,''):'-',g:st.g,pa:st.pa,h:st.h,bb:st.bb,so:st.so,r:st.r,d2:st.d2,d3:st.d3,sb:st.sb||0,cs:st.cs||0};}
-function potText(p){const a=gradeOf(p.scout.lo),b=gradeOf(p.scout.hi);return a===b?a:`${a}~${b}`;}   /* v112 (R094): 같은 등급이면 한 글자 (S~S → S) */
+function potText(p){const sc=p.scout;if(p.age>=30)return gradeOf(sc.est!=null?sc.est:(sc.lo+sc.hi)/2);   /* v261 (R234 — 평가봇 v260 ⑤: 34세 「A~SS」 · 미국 신인 「S~SSS」만): 30세 이상 = 성장 끝 한 등급 · 범위는 두 칸까지(우리 평가 가운데로) */
+  const G=['D','C','B','A','S','SS','SSS'];let ia=G.indexOf(gradeOf(sc.lo)),ib=G.indexOf(gradeOf(sc.hi));if(ib-ia>2){const ic=G.indexOf(gradeOf(sc.est!=null?sc.est:(sc.lo+sc.hi)/2));ia=Math.max(ia,ic-1);ib=Math.min(ib,ic+1);}return ia===ib?G[ia]:`${G[ia]}~${G[ib]}`;}   /* v112 (R094): 같은 등급이면 한 글자 (S~S → S) */
 function contractText(p){const t=contractText0(p);const c=p.contract;return c&&(c.raise||c.buy)?t+(c.raise?` · 해마다 연봉 +${Math.round(c.raise*100)}%`:'')+(c.buy?` · 바이아웃 ${money(c.buy)}`:''):t;}   // v102: 계약 조항
 function contractText0(p){if(!p.contract)return '계약 없음';const y=p.contract.years;if(S.phase==='season'){if(y<=1)return `이번 시즌(${S.season}) 종료 후 FA`;return `${S.season+y-1}시즌 종료 후 FA`;}if(y<=0)return `계약 만료 — 스토브리그 2주차까지 우선협상`;return `${S.season+y}시즌 종료 후 FA`;}
 function diagnose(p){
@@ -3943,7 +3945,7 @@ function postReqInfo(pid){const p=P_(pid);const ut=userTeam();const r=(S.postReq
 function postDecide(pid,ok){const ut=userTeam();const r=(S.postReq||[]).find(x=>x.pid===pid&&x.st==='ask');const p=P_(pid);if(!r||!p||p.teamId!==ut.id)return {ok:false,msg:'답할 요청이 없음'};
   if(!ok){r.st='no';p.postNo=S.season;p.morale=clamp((p.morale==null?60:p.morale)-DEV_FX.postNo,0,100);news(`[해외 진출] ${p.name}의 요청을 거절 — 사기 −${DEV_FX.postNo}`,'growth');return {ok:true,msg:`거절 · 사기 −${DEV_FX.postNo}`};}
   const B=postBids(pid);for(const b of B){const T=S.teams[b.team];const fr=isFr(p,ut);if(transferPlayer(p.id,T.id,b.fee,{salary:b.sal,years:b.yrs},'해외 진출(포스팅)')){p.homecoming=ut.id;p.postFrom={team:ut.id,s:S.season};r.st='done';r.res={team:T.id,tn:T.name,sal:b.sal,yrs:b.yrs,fee:b.fee};if(fr)frLeave(p,ut,'post');
-      news(`[해외 진출] ${p.name} → ${T.name} · ${b.yrs}년 ${money(b.tot)} · 이적료 ${money(b.fee)} 입금`,'alumni');return {ok:true,msg:`${T.name} · 이적료 ${money(b.fee)}`,res:r.res};}}
+      try{const BB=budget();BB.xfer+=b.fee;}catch(e){}   /* v261 (R234 — 평가봇 v260 ②): 이적료는 영입 예산으로 바로 — 빈자리 보강에 씀 */news(`[해외 진출] ${p.name} → ${T.name} · ${b.yrs}년 ${money(b.tot)} · 이적료 ${money(b.fee)} 입금 · 영입 예산 +${money(b.fee)}`,'alumni');return {ok:true,msg:`${T.name} · 이적료 ${money(b.fee)}`,res:r.res};}}
   r.st='none';p.morale=clamp((p.morale==null?60:p.morale)-3,0,100);news(`[해외 진출] ${p.name}: 입찰한 구단이 없어 잔류함`,'growth');return {ok:true,msg:'입찰 구단 없음 — 잔류',none:true};}
 function postWeek(){if(S.week!==2)return;for(const r of postReqs()){const p=P_(r.pid);r.st='no';r.auto=1;p.postNo=S.season;p.morale=clamp((p.morale==null?60:p.morale)-DEV_FX.postNo,0,100);news(`[해외 진출] ${p.name}의 요청에 답하지 않아 거절로 처리 — 사기 −${DEV_FX.postNo}`,'growth');}}
 // ----- 각성: 어린 선수(24세 이하)가 출전 기회를 받으면 잠재력이 깨어날 수 있음 — 모든 구단 같은 규칙 -----

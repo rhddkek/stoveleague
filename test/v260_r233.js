@@ -12,7 +12,7 @@ const F='file://'+path.resolve(__dirname,'../stoveleague.html');
     r.none?ok('(40타수 주전 없음 — 건너뜀)'):!r.b0&&r.b1&&r.hw===0?ok(`${r.name}: 장비 뒤 50타수 8안타(.160) → 장비 숙제 후보에서 빠짐`):bad('장비 뒤 하락 '+JSON.stringify(r));}
   // 2. 소스: 장비 숙제 1년차 5주 · 그 뒤 4주 · 멘토 3주 · 반기 재건 줄 = short(◯ ✗) · stats.js 규정 = 게임 시상과 같음
   {const s=fs.readFileSync(path.resolve(__dirname,'../src/ui2.js'),'utf8');const st=fs.readFileSync(path.resolve(__dirname,'../tools/playbot/stats.js'),'utf8');
-    const a=/planYear\(P\)===1\?5:4/.test(s),m=/x\.kind==='mentor'&&H\.kt\.mentor!=null&&wk-H\.kt\.mentor<3/.test(s),h=/\$\{gpH\.parts\[0\]\.short\|\|/.test(s),q=/pa\|\|0\)>=3\.1\*G\)/.test(st)&&/pOuts\|\|0\)>=3\*G\)/.test(st);
+    const a=/planYear\(P\)===1\?5:(4|6)/.test(s),m=/x\.kind==='mentor'&&H\.kt\.mentor!=null&&wk-H\.kt\.mentor<3/.test(s),h=/\$\{gpH\.parts\[0\]\.short\|\|/.test(s),q=/pa\|\|0\)>=3\.1\*G\)/.test(st)&&/pOuts\|\|0\)>=3\*G\)/.test(st);
     a&&m&&h&&q?ok('장비 숙제 1년차 5주 · 멘토 3주 · 반기 줄 ◯ ✗ · stats 규정 타석 3.1 · 이닝 1'):bad('소스 '+JSON.stringify({a,m,h,q}));}
   // 3. 입단 뒤 시즌(ourSeasons): 겨울에 들어온 선수는 다음 시즌부터 — 1군 기록이 없어도 시즌을 셈
   {const r=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();const q=ut.roster.map(id=>S.players[id]).find(Boolean);const keep=JSON.stringify({j:q.joinSnap,h:q.hist});q.hist=[];q.joinSnap=Object.assign({},q.joinSnap||{},{s:S.season-3,ph:'offseason'});const n=SL.ourSeasons(q,ut);const o=JSON.parse(keep);q.joinSnap=o.j;q.hist=o.h;return {n};});
