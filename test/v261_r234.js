@@ -15,11 +15,11 @@ const F='file://'+path.resolve(__dirname,'../stoveleague.html');
     r.none?ok('(대상 없음 — 건너뜀)'):r.gk&&!r.o?ok('키운 선수 = 해외 공식 제안 없음(진출 요청 겨울만)'):bad('키운 선수 해외 제안 '+JSON.stringify(r));}
   // 3. 잠재 표시: 30세 이상 = 한 등급 · 범위는 두 칸까지
   {const r=await p.evaluate(()=>{const S=SL.state();const q=Object.values(S.players).find(x=>x.scout&&x.age>=30);const y=Object.values(S.players).find(x=>x.scout&&x.age<=22);if(!q||!y)return {none:1};const keep=JSON.stringify(y.scout);y.scout.lo=45;y.scout.hi=96;y.scout.est=72;const t2=SL.potText(y);y.scout=JSON.parse(keep);return {t1:SL.potText(q),t2};});
-    r.none?ok('(건너뜀)'):!/~/.test(r.t1)&&r.t2==='B~S'?ok(`30세 이상 「${r.t1}」 한 등급 · 45 ~ 96 범위 → 「${r.t2}」(두 칸)`):bad('잠재 표시 '+JSON.stringify(r));}
+    r.none?ok('(건너뜀)'):!/~/.test(r.t1)&&r.t2==='A~S'?ok(`30세 이상 「${r.t1}」 한 등급 · 45 ~ 96 범위(평가 72) → 「${r.t2}」(이웃한 두 등급 — v264)`):bad('잠재 표시 '+JSON.stringify(r));}
   // 4. 돈으로 못 넘는 우승 원함 FA(S.noWin) = 살 수 없음(보강 카드 · 다음 후보 밖)
   {const r=await p.evaluate(()=>{const S=SL.state();const q=(S.fa||[]).map(id=>S.players[id]).find(Boolean);if(!q)return {none:1};S.noWin={};const a=UI.canBuyX?UI.canBuyX(q):null;S.noWin[q.id]=S.season;const b2=UI.canBuyX?UI.canBuyX(q):null;delete S.noWin[q.id];return {a,b2};});
     const s=fs.readFileSync(path.resolve(__dirname,'../src/ui2.js'),'utf8');
-    /function canBuy\(x,noRoster\)\{try\{const p=x\.p;if\(S\.noWin&&S\.noWin\[p\.id\]===S\.season\)return false;/.test(s)&&/S\.noWin\[p\.id\]=S\.season/.test(s)&&/!usedB\.includes\(x\.p\.id\)&&canBuy\(x\)/.test(s)?ok('「돈으로 못 넘음」 FA = canBuy 밖 · 보강 1 · 2순위 같은 선수 없음'):bad('noWin · usedB 소스');}
+    /function canBuy\(x,noRoster\)\{try\{const p=x\.p;if\(S\.noWin&&S\.noWin\[p\.id\]===S\.season\)return false;/.test(s)&&/S\.noWin\[p\.id\]=S\.season/.test(s)&&/!usedB\.includes\(x\.p\.id\)&&(!\(S\.bSkip[^\n]*?\)&&)?canBuy\(x\)/.test(s)?ok('「돈으로 못 넘음」 FA = canBuy 밖 · 보강 1 · 2순위 같은 선수 없음'):bad('noWin · usedB 소스');}
   // 5. 소스: 해외 진출 허락 조건(순위 비율 · 대체) · 이적료 → 영입 예산 · 허락 뒤 노랑 「빈자리 보강」 · 숙제 상한 · 평균자책 투수 · pace 2년 안
   {const s=fs.readFileSync(path.resolve(__dirname,'../src/ui2.js'),'utf8');const c=fs.readFileSync(path.resolve(__dirname,'../src/core_c.js'),'utf8');const pc=fs.readFileSync(path.resolve(__dirname,'../tools/playbot/pace.js'),'utf8');
     const k={again:/const topN=Math\.max\(1,Math\.round\(nT\*0\.3\)\)/.test(s)&&/drop<=1\|\|\(drop<=2&&/.test(s),fee:/BB\.xfer\+=b\.fee/.test(c),fill:/빈자리 \$\{esc\(SL\.UNIT_KO\[k\]/.test(s)&&/SL\.unitOf\(p\)/.test(s),cap:/const HW_CAP=\{eq:3,mentor:2,farm:3\}/.test(s),era:/lgEra\+1\.5/.test(s),pace:/2년 안 1위/.test(pc)&&/2년 안 우승/.test(pc)};

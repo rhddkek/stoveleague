@@ -6,7 +6,7 @@ const F='file://'+path.resolve(__dirname,'../stoveleague.html');
   await p.evaluate(()=>{UI.setSeed(24680);UI.pickLg('KR');UI.newGame();UI.tutSkip&&UI.tutSkip();UI.closeModal();});await p.waitForTimeout(300);
   // 1. 성장 덤 수치 · 숙제 문구
   {const r=await p.evaluate(()=>{const G=SL.GROW_FX;const T=UI.hwCands().map(x=>x.s).join(' | ');return {G,farm:/성장 \+20% · 판정 숙제/.test(T)||!/2군 집중/.test(T),T:T.slice(0,200)};});
-    r.G.plan===0.2&&r.G.farm===0.2&&r.G.men===0.003&&r.farm?ok(`감독 훈련 +${r.G.plan*100}% · 2군 집중 +${r.G.farm*100}% · 멘토 리더십 1당 +${r.G.men*100}%`):bad('성장 덤 '+JSON.stringify(r));}
+    r.G.plan===0.1&&r.G.farm===0.1&&r.G.men===0.0015&&r.farm?ok(`감독 훈련 +${r.G.plan*100}% · 2군 집중 +${r.G.farm*100}% · 멘토 리더십 1당 +${r.G.men*100}%`):bad('성장 덤 '+JSON.stringify(r));}
   // 2. 추천 훈련 25세 이하 몇 주 → 숙제 몫(h) / 성장(g) ≥ 15%
   {const r=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();UI.trainRecAll();UI.closeModal();for(let i=0;i<4;i++){UI.autoDays(7);UI.closeModal();}let h=0,g=0;for(const id of ut.roster.concat(ut.dev)){const q=S.players[id];if(!q||q.focusBy!=='rec')continue;for(const e of (q.ledger||[]))if(e.s===S.season&&e.g){h+=e.h||0;g+=e.g;}}return {h:Math.round(h*100)/100,g:Math.round(g*100)/100,share:g?Math.round(h/g*100):0};});
     r.g>0&&r.share>=15?ok(`추천 훈련 4주 · 성장 +${r.g} 중 숙제 몫 +${r.h} (${r.share}%)`):bad('숙제 몫 비율 '+JSON.stringify(r));}

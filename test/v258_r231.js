@@ -21,7 +21,7 @@ const F='file://'+path.resolve(__dirname,'../stoveleague.html');
   {const r=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();const f=ut.roster.map(id=>S.players[id]).find(x=>x&&SL.isFgn(x)&&x.age<32);if(!f)return {none:1};const prev=f.contract.years;f.contract.years=1;let y=null;try{const A=SL.negAsk(f.id,{});y=A&&A.yrs;}catch(e){y='err '+e.message;}f.contract.years=prev;return {y,ry:SL.renewYears(f),age:f.age};});
     r.none?ok('(외국인 없음 — 건너뜀)'):r.ry===1&&(r.y==null||r.y===1)?ok(`외국인 ${r.age}세 재계약 기본 ${r.ry}년(요구 ${r.y==null?'-':r.y}년)`):bad('재계약 연수 '+JSON.stringify(r));}
   // 5. 보강 상한 뒤 하락 경고 줄: 「모자람」 없음 · 다음 걸음 한 줄
-  {const s=fs.readFileSync(path.resolve(__dirname,'../src/ui2.js'),'utf8');/boostCapped\(\)\?`올겨울 영입 \$\{wd\.ins\}명 · 보강 \$\{\['','하나','둘','셋'\]\[SL\.PLAN_FX\.boostW\]\|\|SL\.PLAN_FX\.boostW\} 끝 · 남은 약점은 시즌 콜업 · 숙제로`/.test(s)?ok('보강 상한 뒤 경고 줄 「올겨울 영입 n명 · 보강 둘 끝 · 남은 약점은 시즌 콜업 · 숙제로」'):bad('경고 줄 문구');}
+  {const s=fs.readFileSync(path.resolve(__dirname,'../src/ui2.js'),'utf8');/boostCapped\(\)\?`올겨울 영입 \$\{wd\.ins\}명 · 보강 \$\{\['','하나','둘','셋'\]\[boostN\(\)\]\|\|boostN\(\)\} 끝 · 남은 약점은 시즌 콜업 · 숙제로`/.test(s)?ok('보강 상한 뒤 경고 줄 「올겨울 영입 n명 · 보강 둘 끝 · 남은 약점은 시즌 콜업 · 숙제로」'):bad('경고 줄 문구');}
   // 6. 재건 1년차 시즌 중 진행 줄: ◯ · ✗ 세 칸(소수점 없음) — 결과 창 다음 목표 · 감독실 대시보드
   {await p.evaluate(()=>{UI.setSeed(23);UI.newGame();UI.tutSkip&&UI.tutSkip();UI.closeModal();for(let i=0;i<10;i++)SL.playDayAuto();});
    const r=await p.evaluate(()=>{const gp=SL.goalProgress();const x=gp&&gp.parts&&gp.parts[0];return {short:x&&x.short,text:x&&x.text,g:SL.state().mgr.cur&&SL.state().mgr.cur.goal&&SL.state().mgr.cur.goal.kind};});
