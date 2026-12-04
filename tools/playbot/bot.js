@@ -81,6 +81,7 @@ const issue=async(s,k,d)=>{const key=k+'|'+where(s)+'|'+d.replace(/\d[\d.,]*/g,'
 const keyShot=async(s,tag)=>{if(!KEYS||keyN>=90)return;const k=(tag||where(s)).replace(/창:[^ ]+ (RP|SP|C|1B|2B|3B|SS|LF|CF|RF|DH) \d+세.*/,'창:선수').replace(/\d[\d.,]*/g,'#').replace(/[가-힣]{2,4} (협상|재계약|협상 결렬)/,'○○ $1').slice(0,30)+'|'+(s.phase==='season'?(s.post?'가을':'시즌'):'겨울');if(seenKey.has(k))return;seenKey.add(k);const f=`shots/k${String(++keyN).padStart(2,'0')}.jpg`;try{await p.screenshot({path:path.join(OUT,f),type:'jpeg',quality:60});log.keys.push({f,at:tag||where(s),ph:s.phase,post:s.post,s:s.season,day:s.day,wk:s.week,mt:s.mt});}catch(e){}};
 // ---------- 시즌 기록
 let cur=null;const season=s=>{cur={s:s.season,taps:0,cont:0,modals:0,mnames:{},stops:{},autoRuns:0,decisions:0,winterTaps:0,live:0,rec:null,start:log.steps.length};log.seasons.push(cur);};
+const snapNow=async()=>{try{cur.snap=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();const T=SL.lrLgTeams?SL.lrLgTeams(ut.league):SL.krTeams();const st=t=>t.lineup.concat(t.rotation).map(id=>S.players[id]).filter(Boolean);const av=a=>a.length?a.reduce((x,q)=>x+SL.calcOvr(q),0)/a.length:0;const ai=T.filter(t=>!t.isUser);const g=av(st(ut))-ai.reduce((a,t)=>a+av(st(t)),0)/Math.max(1,ai.length);const kind=q=>{const tr=(q.transfers||[]).filter(x=>x.to===ut.name).slice(-1)[0];return tr?tr.kind:(SL.homegrown&&SL.homegrown(q,ut)?'지명':'처음');};const k={};for(const q of st(ut)){const x=/^드래프트 \d|지명/.test(kind(q))?'지명':kind(q);k[x]=(k[x]||0)+1;}const yAv=t=>{const a=t.roster.map(id=>S.players[id]).filter(q=>q&&q.age<=25);return a.length?a.reduce((x,q)=>x+SL.calcOvr(q),0)/a.length:0;};return {gap:Math.round(g*10)/10,k,y:Math.round(yAv(ut)*10)/10,yai:Math.round(ai.reduce((a,t)=>a+yAv(t),0)/Math.max(1,ai.length)*10)/10,cash:Math.round(ut.cash*0.0005),fac:Object.assign({},ut.fac),faiAvg:(()=>{const o={};for(const k in ut.fac)o[k]=Math.round(ai.reduce((a,t)=>a+(t.fac[k]||0),0)/Math.max(1,ai.length)*10)/10;return o;})(),inv:ut.inv?{farm:ut.inv.farm||0,med:ut.inv.med||0,lab:ut.inv.lab||0}:null,staff:SL.staffFx?(()=>{try{const f=SL.staffFx(ut);return {dev:Math.round(f.dev*100)/100};}catch(e){return null;}})():null,camp:ut.camp?ut.camp.loc:null};});}catch(e){}};   /* v267: 시즌 시작 전력 차 · 주전 출처 */
 const pick=(bs,re,not)=>bs.find(x=>re.test(x.t)&&!(not&&not.test(x.t))&&!BAD_ACT.test(x.t));
 const pickOrd=(bs,res)=>{for(const re of res){const x=pick(bs,re);if(x)return x;}return null;};
 // ---------- 새 게임 세 걸음
@@ -95,7 +96,7 @@ await p.evaluate(sd=>{try{UI.setSeed&&UI.setSeed(sd);}catch(e){}},SEED);
 s=await look();{const bt=s.btns.find(x=>/ngStep\(3\)/.test(x.on));if(bt)await tap(s,bt,'새 게임 다음');else await issue(s,'막힘','새 게임: 구단 고르기 ▶ 단추 없음');}
 s=await look();{const bt=pick(s.btns,/감독으로 시작|시작하기|게임 시작|시작 ▶/);if(bt)await tap(s,bt,'새 게임 시작');else await issue(s,'막힘','새 게임: 시작 단추 없음 · '+s.btns.map(x=>x.t.slice(0,10)).join('|'));}
 await p.waitForTimeout(600);if(A('load','')){const j=fs.readFileSync(path.resolve(A('load','')),'utf8');await p.evaluate(j=>{SL.load(j);UI.closeModal();UI.navTap('home');},j);await p.waitForTimeout(300);log.load=A('load','');}   /* v256: --load <dump.json> = 멈춘 판(PB_DUMP)부터 이어서 — 되풀이를 그 자리에서 다시 봄 */
-s=await look();log.ver=s.ver;log.newGameTaps=log.steps.length-ngTaps0+1;season(s);log.steps.length=0;
+s=await look();log.ver=s.ver;log.newGameTaps=log.steps.length-ngTaps0+1;season(s);await snapNow();log.steps.length=0;
 if(A('ff','')==='winter'){log.ff='시즌을 엔진으로 건너뜀(겨울만 봄)';await p.evaluate(()=>{const S=SL.state();let n=0;while(S.phase==='season'&&n++<500){SL.playDayAuto();if(SL.halfSeen)SL.halfSeen();for(const o of [...S.market.offers])SL.respondOffer(o.id,'reject');}if(SL.finishPost)SL.finishPost();UI.closeModal();UI.navTap('home');});await settle();s=await look();}
 // ---------- 탐험: 모든 화면 열기(시점마다 한 번)
 const sweepDone=new Set();
@@ -113,7 +114,7 @@ const sweep=async tag=>{if(sweepDone.has(tag))return;sweepDone.add(tag);
 let noBtn=0,last='',same=0,chain=null,liveSeen=new Set(),mgrWeek=new Set(),avoid=new Set(),avoidChain=false,avoidKey='';
 const home=async()=>{await p.evaluate(()=>{const b=document.querySelector('button[onclick^="UI.navTap(\'home\')"]');if(b&&!b.classList.contains('on'))b.click();else if(document.querySelector('#app .pv')){try{UI.go('home','main');}catch(e){}}});await p.waitForTimeout(150);};   /* 감독실 아래 하위 화면(협상 등)에서 되풀이하면 감독실 첫 화면으로 */
 for(let step=0;step<MAX;step++){
-  s=await look();if(s.season&&cur.s!==s.season){cur.rec=log.seasons.length?cur.rec:null;season(s);}
+  s=await look();if(s.season&&cur.s!==s.season){cur.rec=log.seasons.length?cur.rec:null;season(s);await snapNow();}
   if(s.season>SEASONS)break;
   {const tm=await p.evaluate(()=>{try{const S=SL.state();return {id:S.userTeamId,sack:!!(S.mgr&&S.mgr.sacked),n:SL.userTeam().name};}catch(e){return null;}});if(tm){if(team0==null)team0=tm;else if(tm.id!==team0.id){if(!tm.sack&&!team0.left)await issue(s,'구단 이탈',`${team0.n} → ${tm.n} · 해임 아닌 이직`);team0=Object.assign({},tm,{left:1});}}}   /* v239: 노랑만 따라 키우던 구단을 떠나면 높음 */
   if(s.rec)cur.rec=s.rec;
