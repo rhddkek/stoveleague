@@ -4,7 +4,8 @@ const season=(seed,st,opt)=>{SL.newGame(seed,2,Object.assign({games:144},opt||{}
 // 1. 팀 전략: 도루 · 홈런이 실제로 달라짐 · AI 구단은 그대로 · 균형은 예전과 같음
 {const a=season(18101,null),w0=a.ut.rec.w,q0=a.q;const b=season(18101,'bal');const r=season(18101,'run'),qr=r.q;const g=season(18101,'big'),qg=g.q;
   b.ut.rec.w===w0&&b.q.sb===q0.sb&&b.q.hr===q0.hr?ok(`균형 = 전략 없음과 같은 시즌 (${w0}승 · 도루 ${q0.sb} · 홈런 ${q0.hr})`):bad('균형이 다름 '+JSON.stringify([w0,b.ut.rec.w,q0,b.q]));
-  qr.sb+qr.cs>(q0.sb+q0.cs)*1.3?ok(`뛰는 야구: 도루 시도 ${q0.sb+q0.cs} → ${qr.sb+qr.cs}`):bad('뛰는 야구 '+JSON.stringify([q0,qr]));
+  {let x=q0.sb+q0.cs,y=qr.sb+qr.cs;for(const sd of [18102,18103]){const a2=season(sd,null).q,r2=season(sd,'run').q;x+=a2.sb+a2.cs;y+=r2.sb+r2.cs;}   /* v268: 한 씨앗 한 시즌은 흔들림(18101 ×1.23 · 18102 ×1.66 · 18103 ×1.77) → 세 씨앗 합 */
+  y>x*1.3?ok(`뛰는 야구: 도루 시도 ${x} → ${y} (세 시즌 합 ×${(y/x).toFixed(2)})`):bad('뛰는 야구 '+JSON.stringify([x,y,q0,qr]));}
   qg.sb+qg.cs<(q0.sb+q0.cs)*0.75&&qg.hr>=q0.hr-6?ok(`빅볼: 도루 시도 ${q0.sb+q0.cs} → ${qg.sb+qg.cs} · 홈런 ${q0.hr} → ${qg.hr}`):bad('빅볼 '+JSON.stringify([q0,qg]));
   const ai=Object.values(r.S.teams).find(t=>!t.isUser&&t.league==='KR');ai.style='run';SL.styleOf(ai)===null&&SL.styleOf(r.ut)==='run'?ok('AI 구단은 전략 효과 없음(기준값)'):bad('AI 전략');
   const R=SL.styleRows(r.ut);const f=R.find(x=>x.k==='run').fit;const real=r.ut.lineup.filter(id=>r.S.players[id].attrs.speed>=SL.STYLE_FX.th).length;f.n===real&&f.of===r.ut.lineup.length&&R.length===5?ok(`맞는 타자 ${f.n} / ${f.of} = 실제 주력 ${SL.STYLE_FX.th} 이상 수`):bad('적합 '+JSON.stringify([f,real]));

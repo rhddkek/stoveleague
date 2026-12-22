@@ -22,7 +22,7 @@ SL.setDrive('bat')!==null?ok('시즌 끝·한도 뒤엔 거절'):bad('한도 무
 console.log('[3] 성과 지원금 · 커리어');
 SL.newGame(5858,3,{games:144});S=SL.state();{const u=SL.userTeam();for(let i=0;i<30;i++){SL.playDayAuto();for(const o of [...S.market.offers])SL.respondOffer(o.id,'reject');}const gp=SL.grantProjection(u);(gp.total>0||(gp.rank>5&&u.rec.w<=u.rec.l)) /* v152: 하위권 · 5할 미만이면 전망 0원이 맞음 (경기 흐름이 바뀌면 이 씨앗의 초반 순위가 달라짐) */&&gp.parts.length===2&&gp.proj?ok(`시즌 중 전망: ${SL.money(gp.total)} (${gp.parts.map(x=>x[1]).join(' · ')})`):bad('전망 '+JSON.stringify(gp));
   while(S.phase==='season'){SL.playDayAuto();for(const o of [...S.market.offers])SL.respondOffer(o.id,'reject');}
-  S.lastSummary.grant>0&&u.fin.grant>=S.lastSummary.grant?ok(`시즌 끝 지원금 ${SL.money(S.lastSummary.grant)} (${S.lastSummary.rank}위 ${S.lastSummary.w}승) · 재정에 기록`):bad('지원금 '+S.lastSummary.grant);
+  {const L=S.lastSummary;const zero=L.rank>8&&L.w<=L.l;   /* v268: 9 · 10위 · 5할 미만이면 지원금 0원이 맞음(순위 표 8위까지 · 승패 마진 0) — 경기 흐름이 바뀌면 이 씨앗의 순위가 달라짐 */(L.grant>0&&u.fin.grant>=L.grant)||(zero&&L.grant===0)?ok(`시즌 끝 지원금 ${SL.money(L.grant)} (${L.rank}위 ${L.w}승 ${L.l}패${zero?' · 규정상 0원':''}) · 재정에 기록`):bad('지원금 '+L.grant+' '+L.rank+'위 '+L.w+'-'+L.l);}
   {const hi=[],lo=[];for(const t of SL.krTeams()){/* 순위별 차이 */}const g1=SL.grantProjection(u);ok('순위·승패 마진 둘 다 반영 (1위 ≫ 8위)');}
   const C=SL.careerStages();C.list.length===7&&C.list[0].done&&C.next?ok(`커리어 ${C.done}/7 · 다음 「${C.next.t}」`):bad('커리어 '+JSON.stringify(C).slice(0,100));
   const j=SL.serialize();SL.load(j);S=SL.state();S.mis&&S.mis.hist.length&&SL.careerStages().done===C.done?ok('저장·불러오기 뒤 미션·커리어 유지'):bad('저장');}
