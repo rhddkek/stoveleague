@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');const path=require('path');
 (async()=>{const b=await chromium.launch();let fails=0;const bad=m=>{fails++;console.log('  FAIL:',m);};const ok=m=>console.log('  OK',m);const errs=[];
   const url='file://'+path.resolve(__dirname,'../stoveleague.html')+'?test=1';
-  const p=await b.newPage({viewport:{width:390,height:844}});p.on('pageerror',e=>errs.push(e.message));await p.goto(url);await p.waitForTimeout(300);
+  const p=await b.newPage({viewport:{width:390,height:844}});p.on('pageerror',e=>errs.push(e.message));await p.goto(url);await p.waitForTimeout(300);await p.evaluate(()=>UI.set('onep',0));/* v269: 문구 · 목록 검사 — 쪽 나누기 끔 */
   // 1. 선수단 고정: 시드·맡은 구단이 달라도 모든 구단 선수(이름·나이·능력치)가 같음. 「무작위」면 달라짐. 한국 성씨 비율
   {const r=await p.evaluate(()=>{const snap=(seed,idx,lg,rand)=>{SL.newGame(seed,idx,{arch:true,games:144,league:lg,randRoster:rand});const S=SL.state();const o={};for(const t of Object.values(S.teams))o[t.name]=t.roster.map(id=>{const q=S.players[id];return q.name+'/'+q.age+'/'+SL.calcOvr(q).toFixed(1);}).join(',');return o;};
       const a=snap(111,0,'KR'),b2=snap(98765,4,'KR'),c=snap(5,7,'KR'),d=snap(111,0,'KR',true);const ns=Object.keys(a);const same=(x,y)=>ns.filter(n=>x[n]===y[n]).length;

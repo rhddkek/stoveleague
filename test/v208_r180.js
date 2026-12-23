@@ -3,7 +3,7 @@ const {chromium}=require('playwright');const path=require('path');let fails=0;co
 const F='file://'+path.resolve(__dirname,'../stoveleague.html');
 (async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message.slice(0,160)));
   await p.goto(F);await p.waitForTimeout(600);
-  await p.evaluate(()=>{UI.setSeed(24680);UI.pickLg('KR');UI.newGame();UI.tutSkip&&UI.tutSkip();UI.closeModal();const S=SL.state();let g=0;while(S.phase==='season'&&!(S.dclass&&S.dclass.s===S.season)&&g++<40){UI.autoDays(7);UI.closeModal();}});
+  await p.evaluate(()=>{UI.setSeed(24680);UI.pickLg('KR');UI.newGame();UI.set('onep',0);/* v269: 문구 검사 — 쪽 나누기 끔(안 보이는 쪽은 innerText에 없음) */UI.tutSkip&&UI.tutSkip();UI.closeModal();const S=SL.state();let g=0;while(S.phase==='season'&&!(S.dclass&&S.dclass.s===S.season)&&g++<40){UI.autoDays(7);UI.closeModal();}});
   // 1. 공개 평가: 고정(다시 불러도 같음) · 잠재 ±9 안 / 우리 평가(scout.est)를 바꿔도 모의 순위는 그대로(공개 평가로 매김)
   {const r=await p.evaluate(()=>{const S=SL.state();const ps=S.dclass.ids.map(id=>S.players[id]).filter(Boolean);const a=ps.map(q=>SL.consOf(q));const b=ps.map(q=>SL.consOf(q));const within=ps.every(q=>Math.abs(SL.consOf(q)-q.pot)<=9.5);
       const m0=JSON.stringify(SL.draftMock());const q=ps[ps.length-1];const e0=q.scout.est;q.scout.est=99;const m1=JSON.stringify(SL.draftMock());q.scout.est=e0;return {n:ps.length,same:a.join()===b.join(),within,mock:m0===m1};});

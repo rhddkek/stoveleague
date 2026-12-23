@@ -3,7 +3,7 @@ const {chromium}=require('playwright');const path=require('path');const fs=requi
 (async()=>{const b=await chromium.launch();let fails=0;const bad=m=>{fails++;console.log('  FAIL:',m);};const ok=m=>console.log('  OK',m);const errs=[];
   const url='file://'+path.resolve(__dirname,'../stoveleague.html')+'?test=1';
   const p=await b.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});p.on('pageerror',e=>errs.push(e.message));
-  await p.goto(url);await p.waitForTimeout(300);
+  await p.goto(url);await p.waitForTimeout(300);await p.evaluate(()=>UI.set('onep',0));/* v269: 문구 · 목록 검사 — 쪽 나누기 끔 */
   await p.evaluate(()=>{UI.pickLg('KR');UI.pickTeam(3);UI.newGame();SL.state().tutorialDone=true;UI.closeModal();UI.setTheme('ea');UI.autoDays(3);UI.closeModal();});
   // ① 훈련: 선택 상자 없음 → 「균형 ▾」 단추 → 우리 창에서 고름 · 손가락 기기에선 모든 입력칸 16px 이상(아이폰 확대 방지) · 화면 확대 막음
   {const r=await p.evaluate(()=>{UI.go('dev','train');const sel=document.querySelectorAll('.mkt.sq select').length;const btns=[...document.querySelectorAll('.mkt.sq .fsel')];const pid=+btns[0].closest('tr').getAttribute('onclick').match(/\d+/)[0];btns[0].click();const m=document.querySelector('#modal');const opts=m?[...m.querySelectorAll('.fpick button')].map(x=>x.querySelector('b').textContent):[];

@@ -3,7 +3,7 @@ const {chromium}=require('playwright');const path=require('path');let fails=0;co
 const F='file://'+path.resolve(__dirname,'../stoveleague.html');
 (async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message.slice(0,160)));
   await p.goto(F);await p.waitForTimeout(600);
-  await p.evaluate(()=>{UI.setSeed(24680);UI.pickLg('KR');UI.newGame();UI.tutSkip&&UI.tutSkip();UI.closeModal();UI.autoDays(7);UI.closeModal();});
+  await p.evaluate(()=>{UI.setSeed(24680);UI.pickLg('KR');UI.newGame();UI.set('onep',0);/* v269: 문구 검사 — 쪽 나누기 끔 */UI.tutSkip&&UI.tutSkip();UI.closeModal();UI.autoDays(7);UI.closeModal();});
   // 1. 장비 화면을 안 연 채 숙제 「사서 끼우기」 → 오류 없이 끼워짐
   {const r=await p.evaluate(()=>{const ut=SL.userTeam();const k=Object.keys(SL.EQUIP).find(k=>SL.eqBest(k,1)[0]);const b0=SL.eqBest(k,1)[0];UI.eqBuyOnAsk(k,b0.p.id);const bt=[...document.querySelectorAll('#modal button.primary')].find(x=>/사서 끼우기/.test(x.textContent));bt&&bt.click();return {k,on:(b0.p.eq||[]).includes(k)};});
     await p.waitForTimeout(200);r.on&&!errs.length?ok(`숙제 사서 끼우기 → ${r.k} 장착 · 페이지 오류 0`):bad('사서 끼우기 '+JSON.stringify({r,errs}));}

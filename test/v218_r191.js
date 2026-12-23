@@ -3,7 +3,7 @@ const {chromium}=require('playwright');const path=require('path');let fails=0;co
 const F='file://'+path.resolve(__dirname,'../stoveleague.html');
 (async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message.slice(0,160)));
   await p.goto(F);await p.waitForTimeout(600);
-  await p.evaluate(()=>{UI.setSeed(24680);UI.pickLg('KR');UI.newGame();UI.tutSkip&&UI.tutSkip();UI.closeModal();});
+  await p.evaluate(()=>{UI.setSeed(24680);UI.pickLg('KR');UI.newGame();UI.set('onep',0);/* v269: 문구 검사 — 쪽 나누기 끔(안 보이는 쪽은 innerText에 없음) */UI.tutSkip&&UI.tutSkip();UI.closeModal();});
   // 1. 부임 창: 3년차 기준(주전 차 +0) · 과정 보너스 절반이 숫자로
   {const r=await p.evaluate(()=>{UI.tutRestart&&UI.tutRestart();const P=SL.planOf();UI.hireIntro&&UI.hireIntro();const t=(document.querySelector('#modal')||{}).innerText||'';UI.closeModal();return {t:t.replace(/\s+/g,' '),P:P&&{gap0:P.gap0,gap3:P.gap3}};});
     r.P&&r.P.gap3===0?ok(`재건 계획 3년차 기준 고정 gap3 ${r.P.gap3} · 시작 ${r.P.gap0}`):bad('gap3 '+JSON.stringify(r));}

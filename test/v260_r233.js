@@ -3,7 +3,7 @@ const {chromium}=require('playwright');const path=require('path');const fs=requi
 const F='file://'+path.resolve(__dirname,'../stoveleague.html');
 (async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message.slice(0,160)));
   await p.goto(F);await p.waitForTimeout(600);
-  await p.evaluate(()=>{UI.setSeed(23);UI.newGame();UI.tutSkip&&UI.tutSkip();UI.closeModal();window.__cutTest=0;for(let i=0;i<30;i++)SL.playDayAuto();});
+  await p.evaluate(()=>{UI.setSeed(23);UI.newGame();UI.set('onep',0);/* v269: 문구 검사 — 쪽 나누기 끔(안 보이는 쪽은 innerText에 없음) */UI.tutSkip&&UI.tutSkip();UI.closeModal();window.__cutTest=0;for(let i=0;i<30;i++)SL.playDayAuto();});
   // 1. 장비 뒤 성적이 떨어진 선수(eqBad): 타자 40타수+ · 장비 전 타율보다 .030 넘게 낮음 → 장비 숙제 후보에서 빠짐
   {const r=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();const q=ut.lineup.map(id=>S.players[id]).find(x=>x&&(x.cur.ab||0)>=40);if(!q)return {none:1};
       const keep=JSON.stringify(q.cur);const base={g:q.cur.g,pa:q.cur.pa,ab:q.cur.ab,h:q.cur.h,hr:q.cur.hr,bb:q.cur.bb,rbi:q.cur.rbi,pG:0,pOuts:0,pER:0,pSO:0,pW:0};

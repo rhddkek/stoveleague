@@ -4,12 +4,12 @@ const path=require('path');let fails=0;const bad=m=>{fails++;console.log('  FAIL
 (async()=>{const {chromium}=require('playwright');const b=await chromium.launch();const errs=[];const url='file://'+path.resolve(__dirname,'../stoveleague.html')+'?test=1';
   for(const vp of [{width:390,height:844,m:1},{width:1280,height:860}]){const c=await b.newContext({viewport:{width:vp.width,height:vp.height},isMobile:!!vp.m,hasTouch:!!vp.m});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(url);await p.waitForTimeout(400);const tag=vp.m?'휴대폰':'PC';
     const r=await p.evaluate(async()=>{const w=()=>new Promise(r=>setTimeout(r,150));const txt=()=>document.querySelector('.content').innerText;const btns=s=>[...document.querySelectorAll(s)].map(x=>x.textContent.trim());const o={};
-      UI.pickLg('US');UI.pickTeam(1);UI.newGame();const b=[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='시작하기');if(b)b.click();UI.closeModal();for(let i=0;i<12;i++)SL.playDayAuto();
+      UI.pickLg('US');UI.pickTeam(1);UI.newGame();UI.set('onep',0);const b=[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='시작하기');if(b)b.click();UI.closeModal();for(let i=0;i<12;i++)SL.playDayAuto();
       UI.go('league','overseas');await w();o.hub=btns('.htabs2 button');o.tabs=btns('.ovseg button');o.pg=!!document.querySelector('.content .pgtabs');o.kr=/한국 프로야구/.test(txt())&&/한국 퓨처스/.test(txt());
       UI.ovLg('JP');await w();o.jp=/센트럴리그/.test(txt())&&/일본 선수 찾기/.test(txt());UI.ovLg('LV');await w();o.lv=(document.querySelector('.lvrow.me .ln')||{}).textContent||'';o.lvTxt=(document.querySelector('.lvrow.me')||{}).textContent||'';
       UI.go('league','table');await w();o.tab=txt();o.seg=btns('.content .seg button');UI.set('usSt','W');await w();o.wc=/와일드카드/.test(txt())&&!/우리 \d위 ·/.test(txt());UI.set('usSt','A');await w();o.all=(txt().match(/미국 프로야구 [EW]L/g)||[]).length;UI.set('usSt','D');
       // 한국 구단: 2군 리그 그대로 · 해외 탭에 한국 없음 · 미국 있음
-      UI.pickLg('KR');UI.pickTeam(1);UI.newGame();const b2=[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='시작하기');if(b2)b2.click();UI.closeModal();UI.go('league','overseas');await w();o.hubK=btns('.htabs2 button');o.tabsK=btns('.ovseg button');UI.ovLg('LV');await w();o.lvK=(document.querySelector('.lvrow.me .ln')||{}).textContent||'';
+      UI.pickLg('KR');UI.pickTeam(1);UI.newGame();UI.set('onep',0);const b2=[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='시작하기');if(b2)b2.click();UI.closeModal();UI.go('league','overseas');await w();o.hubK=btns('.htabs2 button');o.tabsK=btns('.ovseg button');UI.ovLg('LV');await w();o.lvK=(document.querySelector('.lvrow.me .ln')||{}).textContent||'';
       return o;});
     const t=r.tabs.join('|');
     r.hub.join('|')==='해외|올스타전|아시아 챔피언십'?ok(`${tag} 미국 구단 「다른 리그」: ${r.hub.join(' · ')} (한국 2군 리그 탭 없음)`):bad(tag+' 다른 리그 칸 '+r.hub);

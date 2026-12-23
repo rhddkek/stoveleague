@@ -3,7 +3,7 @@ const {chromium}=require('playwright');const path=require('path');const fs=requi
 const F='file://'+path.resolve(__dirname,'../stoveleague.html');
 (async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message.slice(0,160)));
   await p.goto(F);await p.waitForTimeout(600);
-  await p.evaluate(()=>{UI.setSeed(24680);UI.pickLg('KR');UI.newGame();UI.tutSkip&&UI.tutSkip();UI.closeModal();});
+  await p.evaluate(()=>{UI.setSeed(24680);UI.pickLg('KR');UI.newGame();UI.set('onep',0);/* v269: 문구 검사 — 쪽 나누기 끔(안 보이는 쪽은 innerText에 없음) */UI.tutSkip&&UI.tutSkip();UI.closeModal();});
   // 1. 문턱 두 단계: 1군 수준 +8 이상 = 3위 이내 · +4 이상 = 5위 이내(한국 10구단)
   {const r=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();const lv=SL.BAL.LEVEL_OVR.KR1;const keep=ut.lastRank;const ws=Object.values(S.players).filter(x=>!x.retired&&x.nat==='KR'&&SL.faPref(x)==='win'&&!SL.faHomeTeam(x,ut)&&x.teamId!==ut.id);
       const hi=ws.find(x=>SL.calcOvr(x)>=lv+8),mid=ws.find(x=>SL.calcOvr(x)>=lv+4&&SL.calcOvr(x)<lv+8);const at=(q,rk)=>{ut.lastRank=rk;return !!SL.faGate(q,ut);};

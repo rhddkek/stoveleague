@@ -3,7 +3,7 @@ const {chromium}=require('playwright');const path=require('path');let fails=0;co
 const F='file://'+path.resolve(__dirname,'../stoveleague.html');
 (async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message.slice(0,160)));
   await p.goto(F);await p.waitForTimeout(600);
-  await p.evaluate(()=>{UI.setSeed(24680);UI.pickLg('KR');UI.newGame();UI.tutSkip&&UI.tutSkip();UI.closeModal();});
+  await p.evaluate(()=>{UI.setSeed(24680);UI.pickLg('KR');UI.newGame();UI.set('onep',0);/* v269: 문구 검사 — 쪽 나누기 끔(안 보이는 쪽은 innerText에 없음) */UI.tutSkip&&UI.tutSkip();UI.closeModal();});
   // 1. 훈련 화면: 「추천 훈련 n명」 카드 n = 25세 이하 균형 선수 · 줄마다 「추천 ○○」 = 가장 약한 능력 · 성장 배율 = 집중 몫 0.4 ÷ 균형 몫
   {const r=await p.evaluate(()=>{UI.go('dev','train');const S=SL.state();const ut=SL.userTeam();const box=document.querySelector('.trrecb');const n=ut.roster.concat(ut.dev).map(id=>S.players[id]).filter(q=>q&&q.age<=25&&(q.focus||'balance')==='balance'&&SL.focusBest(q)).length;
       const tags=document.querySelectorAll('small.trrec').length;const ex=ut.roster.map(id=>S.players[id]).find(q=>q&&q.age<=25&&SL.isPitcher(q));const R=UI.recFocusOf(ex.id);const ks=Object.keys(SL.FOCUS_PIT).filter(k=>k!=='balance');const low=ks.reduce((a,k)=>SL.focusE(ex,k,ut,null)>SL.focusE(ex,a,ut,null)?k:a,ks[0]);const fb=SL.focusBest(ex);

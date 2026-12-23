@@ -3,7 +3,7 @@ const {chromium}=require('playwright');const path=require('path');let fails=0;co
 const F='file://'+path.resolve(__dirname,'../stoveleague.html');
 (async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message.slice(0,160)));
   await p.goto(F);await p.waitForTimeout(600);
-  await p.evaluate(()=>{UI.setSeed(24680);UI.pickLg('KR');UI.newGame();UI.tutSkip&&UI.tutSkip();UI.closeModal();});
+  await p.evaluate(()=>{UI.setSeed(24680);UI.pickLg('KR');UI.newGame();UI.set('onep',0);/* v269: 문구 검사 — 쪽 나누기 끔(안 보이는 쪽은 innerText에 없음) */UI.tutSkip&&UI.tutSkip();UI.closeModal();});
   // 1. 단계: 위상 30 지역(다음 전국 10) · 45 전국(장비 1) · 85 대기업(장비 2 · 다음 없음) = sponTier 경계
   {const r=await p.evaluate(()=>{const ut=SL.userTeam();const p0=ut.pres;const a=SL.sponLadder(ut);ut.pres=45;const b=SL.sponLadder(ut);ut.pres=85;const c=SL.sponLadder(ut);ut.pres=p0;return {a:[a.name,a.next&&a.next.gap,a.gift],b:[b.name,b.gift],c:[c.name,c.gift,c.next]};});
     r.a[0]==='지역'&&r.a[1]===10&&r.a[2]===0&&r.b.join()==='전국,1'&&r.c[0]==='대기업'&&r.c[1]===2&&r.c[2]===null?ok(`단계: 위상 30 ${r.a[0]}(전국까지 ${r.a[1]}) · 45 ${r.b[0]}(장비 ${r.b[1]}) · 85 ${r.c[0]}(장비 ${r.c[1]})`):bad('단계 '+JSON.stringify(r));}

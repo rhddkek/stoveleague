@@ -3,7 +3,7 @@ const {chromium}=require('playwright');const path=require('path');let fails=0;co
 const F='file://'+path.resolve(__dirname,'../stoveleague.html');
 (async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message.slice(0,160)));
   await p.goto(F);await p.waitForTimeout(600);
-  await p.evaluate(()=>{UI.setSeed(24680);UI.pickLg('KR');UI.newGame();UI.tutSkip&&UI.tutSkip();UI.closeModal();});
+  await p.evaluate(()=>{UI.setSeed(24680);UI.pickLg('KR');UI.newGame();UI.set('onep',0);/* v269: 문구 검사 — 쪽 나누기 끔(안 보이는 쪽은 innerText에 없음) */UI.tutSkip&&UI.tutSkip();UI.closeModal();});
   // 1. 배율 · 한도: 50 → ×1.4 · 62 → ×1 · 80 → ×0.6 / 교타 배트(컨택 +2): 컨택 45 → +2.8 · 85 → +1.2 / 세 개(+4): 45 → +4(55 미만 한도) · 60 → +3 / 깎이는 값(파워 −1)은 그대로
   {const r=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();const q=JSON.parse(JSON.stringify(S.players[ut.lineup[0]]));const at=(v,eq)=>{q.attrs.contact=v;q.eq=eq;return SL.eqBonus(q,'contact');};
       return {m:[SL.eqMul(50),SL.eqMul(62),SL.eqMul(80)].map(v=>+v.toFixed(2)),w:at(45,['b_con']),s:at(85,['b_con']),w3:at(45,['b_con','b_glv','b_bal']),m3:at(60,['b_con','b_glv','b_bal']),neg:(q.attrs.power=40,q.eq=['b_con'],SL.eqBonus(q,'power'))};});
