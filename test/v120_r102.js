@@ -27,7 +27,7 @@ const {chromium}=require('playwright');const path=require('path');
         // 초기화: 저장하면 기준이 새로 잡히므로, 다시 한 명 바꾼 뒤 초기화 → 방금 저장한 타순으로
         const l1=ut.lineup.slice();UI.set('luView','list');UI.go('roster','lineup');UI.luMoveTap(l1[0]);UI.luDrop(3);const moved=ut.lineup.join()!==l1.join();UI.luReset();o.reset=moved&&ut.lineup.join()===l1.join();}
       o.btns=[...document.querySelectorAll('.gobar.lugo button')].map(x=>x.textContent.trim()).join(',');o.ow=document.documentElement.scrollWidth-innerWidth;return o;});
-    r.ttl==='타순·수비'&&r.rows===9&&r.slots===9&&r.side&&r.jn===9&&r.cands>=1&&r.on&&/→/.test(r.cmp)&&r.in&&r.out&&r.reset&&r.btns==='자동 편성,라인업 저장'&&r.ow<=0?ok(`타순·수비: 9줄 | 수비 그림 이름 9 · 후보 ${r.cands}명 → 「${r.cmp}」 → 저장하면 그 자리에 · 초기화로 되돌림 · [${r.btns}]`):bad('타순 '+JSON.stringify(r));}
+    r.ttl==='타순·수비'&&r.rows===9&&r.slots===9&&r.side&&r.jn===9&&r.cands>=1&&r.on&&/→/.test(r.cmp)&&r.in&&r.out&&r.reset&&/^(자동 편성,감독실로 ▶|되돌리기 ?\d*,완료 · 감독실로 ▶)$/.test(r.btns)&&r.ow<=0?ok(`타순·수비: 9줄 | 수비 그림 이름 9 · 후보 ${r.cands}명 → 「${r.cmp}」 → 저장하면 그 자리에 · 초기화로 되돌림 · [${r.btns}]`):bad('타순 '+JSON.stringify(r));}
 
   // 3. 투수진: 제목 그림 · 선발 | 불펜 · 최근 5경기 줄이 경기 기록과 일치 · 선발 줄(종합 · 체력 · 휴식) · 등판 순서 · 교체 후보 → 선발 교체
   {const r=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();UI.go('roster','pitch');UI.pitchF2('S');/* v154: 첫 칸은 「한눈에」 — 시안 목록은 「선발」 칸 */const o={ttl:(document.querySelector('.pgh.pit b')||{}).textContent,art:/url\(/.test((document.querySelector('.pgh.pit')||{getAttribute(){return '';}}).getAttribute('style')||''),tabs:[...document.querySelectorAll('.mktabs4 button')].map(x=>x.textContent.trim()).join(','),info:document.querySelector('.pinfo').innerText.replace(/\s+/g,' ')};

@@ -710,7 +710,7 @@ body:not(.ingame) .prow.recrow.on{box-shadow:inset 0 0 0 1px #f2c14e;border-radi
 .rkd .k2{display:flex;margin:0 12px 12px;border:1px solid var(--line);border-radius:8px;background:var(--sunk,rgba(255,255,255,.04))}.rkd .k2>div{flex:1;padding:10px 4px;text-align:center;font-size:16px;white-space:nowrap}.rkd .k2>div+div{border-left:1px solid var(--line)}.rkd .k2 b{font-size:20px;font-weight:600;color:#f2c14e;margin-left:6px}
 .rkt{padding:12px}.rkt .t{font-size:19px;font-weight:600;margin:0 0 10px}body .dsf.tr6{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}body .dsf.tr6 button{position:relative;min-height:52px;padding:6px 4px;border-radius:10px;font-size:17px;font-weight:600;white-space:nowrap}
 .dsf.tr6 .rcm{position:absolute;top:-9px;right:6px;padding:0 7px;border-radius:8px;background:#63d6a4;color:#15171c;font-style:normal;font-size:11px;font-weight:600;line-height:17px}.dsf.tr6 .ck{font-style:normal;margin-left:5px;font-size:14px}
-.rk13 .rki{margin:0 0 10px;padding:10px 12px;border:1px solid #2c6b56;border-radius:8px;background:rgba(76,214,164,.08);color:#63d6a4;font-size:15px;line-height:1.4}.rk13 .rkst{margin-top:10px;text-align:center;font-size:13px;color:var(--muted)}
+.rk13 .rki{margin:0 0 10px;padding:10px 12px;border:1px solid #2c6b56;border-radius:8px;background:rgba(76,214,164,.08);color:#63d6a4;font-size:15px;line-height:1.4}.rk13 .rkst{margin:0 0 8px;text-align:center;font-size:13px;color:var(--muted)}.rk13 .rkrest{margin:0 0 8px}
 :root.ea[data-theme="light"] .rkn b,:root.ea[data-theme="light"] .rk13 .rki,:root.ea[data-theme="light"] .rkc .k3 b.pt{color:#0e7a55}:root.ea[data-theme="light"] .rkc .k3 b,:root.ea[data-theme="light"] .drsel em,:root.ea[data-theme="light"] .drh em.my,:root.ea[data-theme="light"] .rkd .k2 b,:root.ea[data-theme="light"] .rkc .a u{color:#8a6100}:root.ea[data-theme="light"] .rkc .k3 .cf.lo{color:#b3261e}
 .drrow{min-height:66px}.rkc .hd{text-align:left}.rkc .a span{white-space:normal;line-height:1.5}.rkc .k3{padding:10px 0}.rkc .k3>div{gap:6px}.rkc .k3 small{font-size:13px}.rkc .k3 b{font-size:28px}.rkc .k3 b.pt{font-size:24px}
 .gobar.lugo.in.grgo.rk2{grid-template-columns:1fr 2fr}.gobar.lugo.in.grgo.rk3{grid-template-columns:1.7fr 1fr}.gobar.lugo.rk2 button,.gobar.lugo.rk3 button{white-space:nowrap;font-size:17px;padding:0 6px}
@@ -1824,7 +1824,10 @@ html.onep .content .selwrap{box-shadow:none;margin-top:6px;padding-top:0}
 html.onep .content .fgbar{margin:4px 0 6px}
 html.onep .fgcd{margin-bottom:6px;min-height:0}
 html.onep :is(.stv .eql,.tr2 .stvt,.stv .gi .eql){max-height:none;overflow:visible}
-.opbar{display:flex;align-items:center;justify-content:center;gap:12px;height:36px;margin:6px 0 0}
+.opbar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;height:36px;margin:6px 0 0}
+.opbar button:first-child{justify-self:end}
+.opbar button.opn{justify-self:start;display:inline-flex;align-items:center;justify-content:center;gap:6px;width:auto;min-width:72px;max-width:100%;padding:0 12px}   /* v271 (R245): 다음 쪽 이름 */
+.opbar .opn small{font-size:13px;line-height:1.2;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .opbar button{width:72px;min-height:36px;height:36px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);font-size:20px;line-height:1}
 .opbar button:disabled{opacity:.3}
 .opbar span{min-width:64px;text-align:center;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}.opbar span b{color:var(--text);font-weight:600}
@@ -1912,7 +1915,7 @@ body:not(.ingame) .modal-bg .modal.opw{overflow:hidden}
 .modal.opw :is(.shbar,.gobar,.close){position:static!important}
 .modal.opw .shbar{margin-bottom:0}
 html.onep table.inbox td.tr,html.onep table.inbox th.tr{padding-right:12px}
-.modal.opw .pck>.opbar{margin-top:auto}.modal.opw .pck>.shbar{margin-top:0}
+.modal.opw .pck>.opbar{margin-top:auto}.modal.opw .pck>.shbar{margin-top:0!important}
 @media (max-width:699px){html.onep .mkt.inbox th:last-child{width:84px}}
 html.onep .modal .pmart{display:none}
 .inbh .bk{display:flex!important;align-items:center;justify-content:center}
@@ -1938,7 +1941,9 @@ html.onep .fgcd .av{width:36px!important;height:36px!important}html.onep .fgcd .
 html.onep .prl .pr{min-height:46px;margin:0;padding:3px 8px;border-radius:0;border-width:0 0 1px;background:transparent}html.onep .prl .pr.on{border-radius:8px;border-width:1px}
 html.onep .prl .pr .av{width:34px!important;height:34px!important}
 html.onep .styler{padding:9px 0}
-html.onep .trft{display:grid;grid-template-columns:1fr auto 1fr auto;gap:8px;align-items:center;padding:6px 12px;margin:0 0 6px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer}
+html.onep .trft{display:flex;gap:8px;align-items:center;padding:6px 6px 6px 12px;margin:0 0 6px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+html.onep .trft .trfs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;flex:1 1 auto;min-width:0;cursor:pointer}
+html.onep .trft>button{flex:0 0 auto;min-height:44px;padding:0 14px;margin:0;font-size:15px;white-space:nowrap}html.onep .trft>button small{display:inline;margin-left:4px;font-size:13px;font-weight:400;color:inherit}
 .trft span{min-width:0}.trft small{display:block;font-size:12px;color:var(--muted)}.trft b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.trft i{font-style:normal;color:var(--muted)}.trft em{font-style:normal;font-size:13px;color:var(--sel);white-space:nowrap}
 @media(max-height:760px){
 html.onep .content>.htabs{margin-top:-6px}
@@ -1971,3 +1976,70 @@ html.onep .optight .calcard{padding:5px 12px}html.onep .optight .calcard .vs{mar
 @media(max-height:760px){html.onep .optight .gbc .av{width:46px!important;height:46px!important}html.onep .drauto{gap:6px}html.onep .drauto button{padding:0 8px;min-height:32px;font-size:12px}}
 html.onep body:not(.ingame) .drrow{min-height:42px}html.onep body:not(.ingame) .drrow .a{display:flex;align-items:center;gap:8px}html.onep body:not(.ingame) .drrow .a>b{flex:1;min-width:52px;font-size:15px}html.onep body:not(.ingame) .drrow .k{margin:0;flex:none}html.onep body:not(.ingame) .drrow .go{height:34px}html.onep body:not(.ingame) .drrow .av{width:32px!important;height:32px!important}
 html.onep body:not(.ingame) .drrow{margin:0 0 4px;padding:2px 4px 2px 10px}html.onep .drtop .sl{flex:1;font-size:12px;color:var(--muted);white-space:nowrap}html.onep .drauto{gap:6px;margin:0 0 4px}html.onep .drauto button{flex:1;padding:0 6px;min-height:34px;font-size:13px}
+
+/* ===== v271 (R245 — 평가봇 v270 ① ② ⑥): 숨지 않게 · 묻고 쓰게 · 타순 한 장 ===== */
+/* 짧은 휴대폰(주소 줄 · 앱 머리줄이 있는 높이)에서도 결정 카드가 첫 쪽에 통째로 — 여백 · 그림만 줄임(글자 크기는 그대로) */
+@media (max-height:740px){
+html.onep .modal.opw .rdh{min-height:40px;padding:4px 12px}
+html.onep .modal.opw .rdo{padding-bottom:4px}
+html.onep .modal.opw .rdo button{min-height:36px}
+html.onep .modal.opw .rdn{padding-bottom:4px}
+html.onep .modal.opw .rdc{margin-bottom:4px}
+html.onep .modal.opw .rdec{margin-bottom:8px}
+html.onep .modal.opw .stat3{margin-bottom:8px}
+html.onep .modal.opw .stat3>div{padding:4px}
+html.onep .modal.opw .rsheet .card{padding-top:8px;padding-bottom:8px}
+html.onep .modal.opw .rsheet .card .hd{margin-bottom:4px}
+html.onep .modal.opw .grban{margin-bottom:4px}
+html.onep .modal.opw .grban span{padding:0 24px;font-size:16px}
+html.onep .modal.opw .grsc.gx{padding:4px 8px}
+html.onep .modal.opw .grsc.gx .s{font-size:42px}
+html.onep .modal.opw .grsc.gx .tm :is(img,svg,.emb){width:40px!important;height:40px!important}
+}
+/* 타순: 고른 자리 · 교체 선수를 먼저 고른 때 뛸 수 있는 자리 */
+.fvf .dslot.can{border-color:var(--sel)!important}
+.fvf .dslot.cant{opacity:.5}
+.fvb.on{border-color:var(--sel)}
+.fvbh small .o{color:var(--sel);font-weight:600}
+.fvsel .fvx{flex:none;width:36px;min-height:36px;padding:0}
+.gobar.lugo button small{font-size:13px;font-weight:600;margin-left:4px}
+html.onep .fvsel{padding:4px 8px;gap:8px}
+html.onep .fvsel .grow{min-width:0}
+html.onep .fvsel .grow small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lufold .pgh .pghx+.pghx{margin-left:8px}
+html.onep .fvbh small.pk{display:block;font-size:13px}
+html.onep .fvbh .fvpow{margin:0!important;padding:0!important;border:0;background:none;font-size:12px;font-weight:400;gap:6px}
+html.onep .fvbh .fvpow b{font-size:17px}
+html.onep .fvbh .fvpow small{display:block}
+html.onep .fvbh .fvpow em{display:none}
+.payq .pynote{margin:0 0 12px;font-size:13px;color:var(--muted);text-align:center}.payq .pynote.bad{color:var(--red-ink)}
+.payq .swb>div{gap:12px;font-size:16px;align-items:baseline}.payq .swb>div>span{color:var(--muted);font-weight:400;font-size:14px;white-space:nowrap}.payq .swb b{font-weight:600;text-align:right}.payq .swb small{font-size:13px;font-weight:400;color:var(--muted)}.payq .swb small.bad{color:var(--red-ink)}.payq .swb small.ok{color:var(--green-ink)}.payq .swb em{color:var(--green-ink)}.payq .swb em.bad{color:var(--red-ink)}
+.tcol td .o{white-space:nowrap}.tcol td:last-child{padding-left:2px!important;padding-right:2px!important;letter-spacing:-.02em}
+/* 창 제목은 「닫기」와 같은 줄 — 제목 위에 빈 줄 하나가 창마다 있던 것 */
+html.onep .modal>.close+h3{margin-top:-38px;padding-right:84px}html.onep .modal>.close+div:has(>h3:first-child){margin-top:-38px}html.onep .modal>.close+div>h3:first-child{margin-top:0;padding-right:84px}html.onep .modal>.close+.sheet:has(>.shh:first-child){margin-top:-38px}html.onep .sheet>.shh:first-child{min-height:36px;padding-right:84px}html.onep .modal>.close+.payq{margin-top:-46px}html.onep .payq>.pmh{margin:7px 0 16px;padding-right:84px}
+.cashrec{width:100%}.cashrec td:first-child{width:100%;white-space:normal}.cashrec td:not(:first-child){white-space:nowrap}
+.dg1 .r.c .x small small{display:inline-block;overflow:visible;vertical-align:1px}.dg1 .r.c.go{cursor:pointer}html.onep .dg1 .r.c button+button{display:none}html.onep .dg1 .r.c .x small{white-space:normal}
+/* 선수 카드: 탭 줄과 「닫기」를 한 줄로 — 쪽마다 같이 보임 */
+html.onep .modal:has(>.pck)>.close{margin-bottom:-39px;flex:0 0 auto}html.onep .pck>.pctop{padding-right:78px}
+html.onep .pcags{margin-bottom:8px}.dg1 i.due{font-style:normal;color:var(--sel)}
+html.onep .modal>.close+.rk13{margin-top:-42px}html.onep .rk13>.rkttl{font-size:22px;padding:0 84px}.rkt{break-inside:avoid}
+@media (max-height:740px){html.onep .rk13 .rkd .top .av{width:72px!important;height:72px!important}html.onep .rk13 .dsf.tr6 button{min-height:44px}html.onep .rk13 .rkd{padding-top:8px;padding-bottom:8px;margin-bottom:8px}html.onep .rk13 .rkt{padding-top:8px;padding-bottom:8px;margin-bottom:8px}html.onep .rk13 .rkst{margin-bottom:4px}html.onep .rk13 .rkd .top{padding:4px 12px 8px}html.onep .rk13 .rkd .k2{margin-bottom:4px}html.onep .rk13 .rkd .k2>div{padding:6px 4px}}
+.rbanner .rb{font-style:normal}
+/* 정규시즌 종료(휴대폰) = 한 장: 같은 말(n경기 진행 · 핵심 줄)은 빼고 대진까지 */
+html.onep .modal>.close+.cere.re5{margin-top:-46px}html.onep .re5h{padding-right:84px;justify-content:flex-start;gap:12px;flex-direction:row-reverse}html.onep .re5h>div{flex:1}html.onep .re5n,html.onep .re5k{display:none}html.onep .re5r b small{font-size:13px;font-weight:400;color:var(--muted)}
+@media (max-height:760px){html.onep .re5 .brk{gap:4px;margin-top:4px}html.onep .re5 .bk{padding:4px 10px}html.onep .re5 .fbox{margin-bottom:0}html.onep .re5 .brkt{margin:6px 0 2px!important}}
+.gxpill .gxpr{display:none;font-style:normal;color:var(--sel)}html.onep .hf2 .gxpill .gxpr{display:inline}
+@media (max-height:800px){html.onep .pmlu{margin:6px 0}html.onep .pmlt{margin-bottom:2px}html.onep .pmlt .lnk{min-height:28px}html.onep .pmlr{min-height:26px}html.onep .pmvs2{margin-bottom:4px}}
+html.onep .pm2 [data-opl="준비 훈련"]{margin-bottom:8px}
+.optw [data-op="drop"]{display:none!important}
+/* 육성 타일 다섯: 그림 높이를 줄여 세 줄이 한 장에(다섯째 「장비」만 둘째 쪽으로 가던 것) */
+@media (max-height:830px){html.onep .hub-dev .hubp{aspect-ratio:3/2}html.onep .hub-dev .hubx{padding-top:6px;padding-bottom:8px}}@media (max-height:745px){html.onep .hub-dev .hubp{aspect-ratio:2/1}html.onep .hub-dev .hubg{gap:8px}html.onep .hub-dev .hubx em+small{display:none}html.onep .hub-dev .hubx b+small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html.onep .hub-dev .pgh{margin-bottom:6px}}
+html.onep .modal.clin:not(.pg2)>.close{margin-bottom:-42px}html.onep .modal.clin .rsheet>.card>.hd{padding-right:78px}
+html.onep .modal.clin>.close{position:relative!important;z-index:6}
+/* 전체 메뉴도 낮은 휴대폰에서 한 장(664에서 「설정 · 저장」이 화면 밖) */
+@media (max-height:720px){html.onep .mn2 .mnr{min-height:48px}html.onep .mn2 .mnft button{min-height:60px;padding:4px}html.onep .mn2 #psq{padding:9px 16px}html.onep .mn2 .mnl{margin-bottom:4px}}
+/* 맡기기 켬 · 끔 스위치: 입력칸 공통 높이(44px)에 늘어나 네모 + 구석 동그라미이던 것(평가봇 v270 24) */
+html body .autor input[role=switch]{min-height:26px!important;height:26px!important;min-width:46px;padding:0!important}html.onep .autor{padding:8px 12px}
+html.onep .modal>.close+.hf{margin-top:-44px}html.onep .hf .hft{padding-right:84px;min-height:36px;align-items:center}html.onep .hf .hft span{display:none}
+@media (max-height:690px){html.onep .facgrid.fpic .fpp{aspect-ratio:5/2}}
+.tsc>.mic{flex:none;width:52px;height:52px;display:grid;place-items:center;border-radius:12px;background:var(--sunk)}.tsc>.mic svg{width:28px;height:28px}

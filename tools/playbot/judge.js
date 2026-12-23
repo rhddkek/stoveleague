@@ -8,7 +8,7 @@
 const fs=require('fs');const path=require('path');
 const args=process.argv.slice(2);const opt=k=>{const i=args.indexOf('--'+k);return i>=0?args[i+1]:null;};
 const dirs=args.filter((a,i)=>!a.startsWith('--')&&!(i>0&&args[i-1].startsWith('--')));
-const SEV={'구단 이탈':3,'오류':3,'막힘':3,'같은 일 반복':3,'가려진 단추':3,'숫자 이상':3,'화면 밖 단추':3,'꺼진 노랑':3,'기본 선택 없음':2,'노랑 여러 개':2,'가로 넘침':2,'막다른 화면':2,'같은 말 두 번':2,'작은 글자':1,'문장':1};
+const SEV={'구단 이탈':3,'오류':3,'막힘':3,'같은 일 반복':3,'가려진 단추':3,'숫자 이상':3,'화면 밖 단추':3,'꺼진 노랑':3,'결정 갈림':3,'두 번 눌림':3,'숨은 노랑':2,'빈 쪽':2,'덮인 글자':2,'덮인 알림':2,'기본 선택 없음':2,'노랑 여러 개':2,'가로 넘침':2,'막다른 화면':2,'같은 말 두 번':2,'작은 글자':1,'문장':1};
 const SEVN={3:'높음',2:'보통',1:'낮음'};const PKO={lazy:'초보',manager:'관리형',explorer:'탐험형'};
 const runs=dirs.map(d=>{const L=JSON.parse(fs.readFileSync(path.join(d,'log.json'),'utf8'));L.dir=d;return L;});
 if(!runs.length){console.log('쓰임: node tools/playbot/judge.js <기록 폴더> …');process.exit(1);}
@@ -35,10 +35,10 @@ const metric=L=>{const S=L.steps;const by={};for(const st of S){const k=st.s||0;
 const M=runs.map(metric);
 const cnt={3:0,2:0,1:0};for(const g of issues)cnt[g.sev]++;
 const LGKO={KR:'한국',JP:'일본',TW:'대만',US:'미국'};const ver=runs[0].ver||'',lg=[...new Set(runs.map(r=>LGKO[r.lg]||r.lg))].join(' · ');
-const today=new Date().toISOString().slice(0,10);
+const today=new Date().toLocaleDateString('sv-SE');   /* 이 컴퓨터 날짜(한국) — UTC로 하루 전이 찍히던 것 */
 // ---------- 글 보고서(md)
 const md=[];md.push(`# 플레이봇 보고서 — ${ver} · ${lg} · ${today}`,'');
-md.push(`- 성향: ${M.map(m=>m.per).join(' · ')} · 휴대폰 ${runs[0].w}×${runs[0].h} · 시험 옵션 없는 주소 · 새 게임 세 걸음부터 단추만 누름`);
+md.push(`- 성향: ${M.map(m=>m.per).join(' · ')} · 휴대폰 폭 ${runs[0].w} · 높이 ${runs.map(r=>`${PKO[r.persona]||r.persona} ${r.h}`).join(' · ')} · 시험 옵션 없는 주소 · 새 게임 세 걸음부터 단추만 누름`);
 md.push(`- 문제: 높음 ${cnt[3]} · 보통 ${cnt[2]} · 낮음 ${cnt[1]} (같은 종류 · 같은 자리는 하나로 묶음)`,'');
 md.push('## 성향별 지표','','| 성향 | 누른 수(시즌 · 겨울) | 뜬 창 | 계속만 누른 비율 | 가장 긴 계속 연속 | 결정 | 하나씩 처리(번 · 평균 누름) | 새 게임까지 | 마친 곳 | 걸린 시간 |','|---|---|---|---|---|---|---|---|---|---|');
 for(const m of M)md.push(`| ${m.per}${m.ff?' (시즌 건너뜀)':''} | ${m.steps} (${m.seasonTaps} · ${m.winterTaps}) | ${m.modals} | ${m.contPct}% | ${m.maxStreak} | ${m.dec} | ${m.chains} · ${m.chainAvg} | ${m.newGame||'-'} | ${m.end?`${m.end.season}시즌 ${m.end.phase==='season'?m.end.day+'일':'겨울 '+m.end.week+'주'}`:'-'}${m.rec?` · ${m.rec.w}승 ${m.rec.l}패`:''} | ${m.min!=null?m.min+'분':'-'} |`);
@@ -46,7 +46,7 @@ md.push('','## 문제 (무게순)','','| 무게 | 종류 | 자리 | 내용 | 횟
 for(const g of issues)md.push(`| ${SEVN[g.sev]} | ${g.k} | ${g.at.replace(/\|/g,'/')} | ${g.d.replace(/\|/g,'/').replace(/\n/g,' ').slice(0,140)} | ${g.n} | ${[...g.per].map(p=>PKO[p]||p).join(' · ')} |`);
 md.push('','## 노란 단추만 따라가서 한 큰 결정','');for(const m of M)md.push(`- ${m.per}: ${m.big.length?m.big.slice(0,12).join(' · '):'없음'}`);
 md.push('','## 자주 뜬 창','');for(const m of M)md.push(`- ${m.per}: ${m.top.map(([k,n])=>`${k} ${n}`).join(' · ')}`);
-md.push('','## 판정 규칙','','- 높음: 페이지 오류 · 막힘 · 같은 일 반복 · 가려진 단추 · 숫자 이상 · 화면 밖 단추 · 꺼진 노랑(노랑이 disabled뿐) · 구단 이탈(해임 아닌 이직)','- 보통: 기본 선택 없음 · 노랑 여러 개 · 같은 말 두 번(한 창 20자 넘는 줄) · 가로 넘침 · 막다른 화면','- 낮음: 작은 글자(실제 10px 미만) · 문장(대사 밖)','- 봇은 재미를 판단하지 못함 — 「멈칫 · 지루함」은 지표(계속만 누른 비율 · 연속 · 뜬 창)로만 봄');
+md.push('','## 판정 규칙','','- 높음: 페이지 오류 · 막힘 · 같은 일 반복 · 가려진 단추 · 숫자 이상 · 화면 밖 단추 · 꺼진 노랑(노랑이 disabled뿐) · 결정 갈림(결정 카드가 두 쪽에 걸리거나 첫 쪽 밖) · 두 번 눌림(0.13초 뒤 같은 자리를 또 누르면 다른 단추까지 실행) · 구단 이탈(해임 아닌 이직)','- 보통: 숨은 노랑(다른 쪽에만) · 빈 쪽 · 덮인 글자(「닫기」가 덮음) · 덮인 알림(결과 알림을 1초 안에 팁이 덮음) · 기본 선택 없음 · 노랑 여러 개 · 같은 말 두 번(한 창 20자 넘는 줄) · 가로 넘침 · 막다른 화면','- 낮음: 작은 글자(실제 10px 미만) · 문장(대사 밖)','- 봇은 재미를 판단하지 못함 — 「멈칫 · 지루함」은 지표(계속만 누른 비율 · 연속 · 뜬 창)로만 봄');
 const mdOut=opt('md');if(mdOut){fs.mkdirSync(path.dirname(mdOut),{recursive:true});fs.writeFileSync(mdOut,md.join('\n')+'\n');}
 // ---------- 사진 보고서(html)
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -81,7 +81,7 @@ details img{display:block;margin-top:8px;max-width:min(100%,390px);border-radius
 .tops{font-size:13px;color:var(--dim)}.tops b{color:var(--fg);font-weight:500}
 </style>
 <main>
-<header><h1>플레이봇 보고서 · ${esc(ver)} · ${esc(lg)}</h1><div class="sub">${esc(today)} · 휴대폰 ${runs[0].w}×${runs[0].h} · 시험 옵션 없는 주소 · 새 게임 세 걸음부터 화면 단추만 누름 · 성향 ${esc(M.map(m=>m.per).join(' · '))}</div></header>
+<header><h1>플레이봇 보고서 · ${esc(ver)} · ${esc(lg)}</h1><div class="sub">${esc(today)} · 휴대폰 폭 ${runs[0].w} · 높이 ${runs.map(r=>`${PKO[r.persona]||r.persona} ${r.h}`).join(' · ')} · 시험 옵션 없는 주소 · 새 게임 세 걸음부터 화면 단추만 누름 · 성향 ${esc(M.map(m=>m.per).join(' · '))}</div></header>
 <section class="tot"><span class="h"><b>${cnt[3]}</b>높음</span><span class="m"><b>${cnt[2]}</b>보통</span><span><b>${cnt[1]}</b>낮음</span><span><b>${M.reduce((a,m)=>a+m.errs,0)}</b>오류</span></section>
 <section><h2>성향별 지표</h2><div class="tw"><table><thead><tr><th>성향</th><th>누른 수<small>시즌 · 겨울</small></th><th>뜬 창</th><th>계속만</th><th>계속 연속</th><th>결정</th><th>하나씩 처리</th><th>새 게임</th><th>마친 곳</th></tr></thead><tbody>${M.map(row).join('')}</tbody></table></div></section>
 <section><h2>문제 · 무게순</h2><div class="list">${issues.map(card).join('')||'<p class="sub">문제 없음</p>'}</div></section>
