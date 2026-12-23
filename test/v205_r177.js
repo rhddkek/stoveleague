@@ -3,7 +3,7 @@ const {chromium}=require('playwright');const path=require('path');let fails=0;co
 const F='file://'+path.resolve(__dirname,'../stoveleague.html');
 (async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message.slice(0,160)));
   await p.goto(F);await p.waitForTimeout(600);
-  await p.evaluate(()=>{UI.setSeed(24680);UI.pickLg('KR');UI.newGame();UI.tutSkip&&UI.tutSkip();UI.closeModal();});
+  await p.evaluate(()=>{UI.setSeed(24680);UI.pickLg('KR');UI.newGame();UI.set('onep',0);/* v269: 문구 검사 — 쪽 나누기 끔(안 보이는 쪽은 innerText에 없음) */UI.tutSkip&&UI.tutSkip();UI.closeModal();});
   // 1. 다음 등급 계산: 반올림 경계(59.4 → B까지 0.1 · 72 → S까지 7.5 · 95 = 최고)
   {const r=await p.evaluate(()=>[SL.nextGrade(59.4),SL.nextGrade(72),SL.nextGrade(95.2)]);
     r[0].g==='B'&&r[0].need===0.1&&r[1].g==='S'&&r[1].need===7.5&&r[2]===null?ok('다음 등급: 59.4 → B까지 0.1 · 72 → S까지 7.5 · 95 = 최고 등급'):bad('다음 등급 '+JSON.stringify(r));}

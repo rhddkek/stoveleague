@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');const path=require('path');const fs=require('fs');
 (async()=>{const b=await chromium.launch();let fails=0;const bad=m=>{fails++;console.log('  FAIL:',m);};const ok=m=>console.log('  OK',m);const errs=[];
   const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
-  await p.goto('file://'+path.resolve(__dirname,'../stoveleague.html')+'?test=1');await p.waitForTimeout(500);
+  await p.goto('file://'+path.resolve(__dirname,'../stoveleague.html')+'?test=1');await p.waitForTimeout(500);await p.evaluate(()=>UI.set('onep',0));/* v269: 문구 검사 — 쪽 나누기 끔(안 보이는 쪽은 innerText에 없음) */
   // 0. 처음 여는 사람은 밝은 색
   {const t=await p.evaluate(()=>document.documentElement.dataset.theme);t==='dark'?ok('처음 열면 어두운 색 (v149, R120부터)'):bad('기본 색 '+t);}
   await p.getByText('블레이즈').first().click();await p.waitForTimeout(200);await p.getByText('감독으로 시작').first().click();await p.waitForTimeout(600);

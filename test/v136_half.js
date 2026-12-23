@@ -1,7 +1,7 @@
 // v136: 올스타 브레이크(전반기·후반기) · 다음 걸음 추천(부상 대신 올리기 · 데려온 선수 벤치) · 경기 결과 「새 얼굴」 줄
 const {chromium}=require('playwright');const path=require('path');
 (async()=>{const b=await chromium.launch();let fails=0;const bad=m=>{fails++;console.log('  FAIL:',m);};const ok=m=>console.log('  OK',m);const errs=[];
-  const p=await b.newPage({viewport:{width:390,height:844}});p.on('pageerror',e=>errs.push(e.message));await p.goto('file://'+path.resolve(__dirname,'../stoveleague.html')+'?test=1');await p.waitForTimeout(300);
+  const p=await b.newPage({viewport:{width:390,height:844}});p.on('pageerror',e=>errs.push(e.message));await p.goto('file://'+path.resolve(__dirname,'../stoveleague.html')+'?test=1');await p.waitForTimeout(300);await p.evaluate(()=>UI.set('onep',0));/* v269: 문구 검사 — 쪽 나누기 끔(안 보이는 쪽은 innerText에 없음) */
   // 1. 자동 진행이 올스타전 날에서 멈추고 「전반기 결산」이 저절로 뜸: 전반기 승패 = 그날 성적 · 순위 = 그날 순위 · 우리 올스타 수 = 올스타 명단
   await p.evaluate(()=>{SL.newGame(2026,1,{arch:true,games:144,league:'KR'});const S=SL.state();S.tutorialDone=true;S.auto={rook:true};S.settings.stopOnOffer=false;S.settings.stopOnCheck=false;UI.closeModal();UI.setTab('home');let g=0;while(!(S.half&&S.half.s===S.season)&&g++<60){UI.autoDays(99);if(!S.half)UI.closeModal();}});
   await p.waitForTimeout(600);

@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');const path=require('path');
 (async()=>{const b=await chromium.launch();let fails=0;const bad=m=>{fails++;console.log('  FAIL:',m);};const ok=m=>console.log('  OK',m);const errs=[];
   const p=await b.newPage({viewport:{width:390,height:844}});p.on('pageerror',e=>errs.push(e.message));
-  await p.goto('file://'+path.resolve(__dirname,'../stoveleague.html')+'?test=1');await p.waitForTimeout(300);
+  await p.goto('file://'+path.resolve(__dirname,'../stoveleague.html')+'?test=1');await p.waitForTimeout(300);await p.evaluate(()=>UI.set('onep',0));/* v269: 문구 · 목록 검사 — 쪽 나누기 끔 */
   await p.evaluate(()=>{UI.pickLg('KR');UI.pickTeam(3);UI.newGame();SL.state().tutorialDone=true;UI.closeModal();UI.autoDays(20);UI.closeModal();});
   // v92 (R076): 예전 아래 줄의 「더 있는 메뉴」는 위 줄 큰 탭 하나(발굴·역대·다른 리그·구단·설정)로 묶임 — 아래 줄엔 그 탭의 세부만
   {const r=await p.evaluate(()=>{const out={};for(const t of ['market','league','club']){UI.setTab(t);out[t]=[...document.querySelectorAll('.htabs button')].map(x=>x.textContent.trim().replace(/\s*\d+$/,''));out[t+'More']=!!document.querySelector('.hmore');}

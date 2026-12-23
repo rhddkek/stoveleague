@@ -1269,7 +1269,7 @@ html:root:is(.ea,html)[data-theme="light"] body:not(.ingame) .htabs button.on{co
 .gx .gxhero>*{position:relative}
 .gx .tdcar{position:absolute;top:8px;right:8px;width:auto;min-height:0;height:24px;padding:0 8px;border:1px solid rgba(255,255,255,.2);border-radius:8px;background:rgba(16,19,24,.6);color:#d3d7df;font-size:12px;font-weight:400}
 .gx .gxvs{display:flex;align-items:center;justify-content:center;gap:12px;cursor:pointer;margin:0 0 8px}
-.gx .gxvs .gxf{width:64px;height:64px;flex:none;display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,.18);border-radius:8px;overflow:hidden;background:rgba(16,19,24,.7)}.gx .gxvs .gxf>.av{width:64px;height:64px;border-radius:0}
+.gx .gxvs .gxf{width:64px;height:64px;flex:none;display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,.18);border-radius:8px;overflow:hidden;background:rgba(16,19,24,.7)}.gx .gxvs .gxf>.av{width:64px!important;height:64px!important;border-radius:0}
 .gx .gxe{display:flex;align-items:center;justify-content:center;width:64px;height:64px}
 .gx .gxt{font-size:28px;font-weight:600;color:#fff;white-space:nowrap;text-shadow:0 2px 0 rgba(0,0,0,.6)}
 .gx .gxt i{font-style:normal;font-size:18px;color:#d3d7df;margin:0 4px}
@@ -1811,3 +1811,120 @@ body:not(.ingame) .gopt.rec{background:var(--acc);border-color:var(--acc);color:
 /* v266: 진단 이유 줄 = 노랑 단추 줄 안 맨 위 */
 .gobar:has(>.gbwhy){flex-wrap:wrap}
 .gbwhy{flex:1 0 100%;font-size:12px;color:var(--muted);margin:0 0 4px}
+
+/* ===== v269 (R242): 휴대폰 일반 화면 = 한 화면 · 스크롤 없음 ===== */
+.ophide:not(#_#_){display:none!important}
+html.onep:not(.oplong),html.onep:not(.oplong) body{overflow:hidden;overscroll-behavior:none}
+html.onep:not(.oplong) .content{padding-bottom:0}
+html.onep:not(.oplong) #app,html.onep .stv{min-height:0!important}
+html.onep .stv{padding-bottom:0}
+html.onep .content .opdt{display:none}
+html.onep .content :is(.gobar,.selwrap,.rnwbar,.stvbar2,.stvact,.mkbtn3.sticky,.selcard,.mustbar,.pvact){position:static!important}
+html.onep .content .selwrap{box-shadow:none;margin-top:6px;padding-top:0}
+html.onep .content .fgbar{margin:4px 0 6px}
+html.onep .fgcd{margin-bottom:6px;min-height:0}
+html.onep :is(.stv .eql,.tr2 .stvt,.stv .gi .eql){max-height:none;overflow:visible}
+.opbar{display:flex;align-items:center;justify-content:center;gap:12px;height:36px;margin:6px 0 0}
+.opbar button{width:72px;min-height:36px;height:36px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);font-size:20px;line-height:1}
+.opbar button:disabled{opacity:.3}
+.opbar span{min-width:64px;text-align:center;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}.opbar span b{color:var(--text);font-weight:600}
+button.opmore{width:100%;height:32px;min-height:0!important;margin:0 0 4px;padding:0;border:0;background:transparent;color:var(--muted);font-size:14px}
+.opdts>.mkcard,.opdts>.jbdet{margin:0;border:0;padding:0;background:transparent}
+/* 조금만 넘칠 때 여백 줄임 */
+.optight [data-op="drop"]{display:none!important}
+.optight>*{margin-bottom:6px!important}
+.optight .card,.optight .mkcard{padding-top:8px!important;padding-bottom:8px!important}
+html.onep .content>:is(.seg,.pgtabs)+.stv{margin-top:-6px;padding-top:2px}.optight .stv{padding-top:2px}.optight .stv>*{margin-bottom:6px!important}
+html.onep .psi{color:var(--sel);white-space:nowrap}
+html.onep .recchips{gap:4px}html.onep body:not(.ingame) .recchips button{padding-left:7px!important;padding-right:7px!important;min-width:0!important;font-size:13px}
+html.onep body:not(.ingame) .prow.recrow{padding-top:3px!important;padding-bottom:3px!important;min-height:0!important}
+.optight .trrecb small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.optight .trrecb .grow{min-width:0}
+.optight .jbrow{padding-top:4px!important;padding-bottom:4px!important}
+.optight table :is(td,th){padding-top:2px!important;padding-bottom:2px!important}
+/* 감독실(시즌) */
+html.onep .content>.dshb{margin-top:8px}
+html.onep .gx .gxhero{height:168px;background-size:cover!important}
+html.onep .tiles.hrows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border:0;background:transparent;border-radius:0;overflow:visible;margin:8px 0 0}
+html.onep .tiles.hrows .tile{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:4px;min-height:52px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+html.onep .tiles.hrows .tile.hot{border-color:#f2c14e}
+html.onep .tiles.hrows .tile .th{justify-content:space-between}
+html.onep .tiles.hrows .tile .th span{font-size:14px;white-space:nowrap}
+html.onep .tiles.hrows .tile .th b{font-size:12px;white-space:nowrap}
+html.onep .tiles.hrows .tile .ts{text-align:left;flex:none}
+html.onep .tiles.hrows .tile::after{display:none}
+.dsbt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:8px 0 0}
+.dsbt .dsbest,.dsbt .dsst{margin:0;min-width:0;order:2}.dsbt .dsst{order:1}
+.dsbt .hkh{margin:0 0 4px}
+.dsbt .dsr{grid-template-columns:16px 20px 1fr auto;gap:6px;min-height:28px;font-size:12px}.dsbt .dsr em{display:none}
+.dsbt .dsbr{display:grid;grid-template-columns:30px 1fr;grid-template-rows:auto auto;column-gap:8px;row-gap:0;align-items:center;min-height:42px;padding:2px 0}.dsbt .dsbr>:first-child{grid-row:1/3;width:30px!important;height:30px!important}.dsbt .dsbr .grow small{display:none}
+.dsbt .dsbr em{text-align:left;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+html.onep .content.hf2 .dsbt{display:none}
+html.onep .content.hf4 .gx .gxsp{display:none}
+html.onep .content.hf5 .tiles.hrows .tile:nth-child(n+3){display:none}
+html.onep .content.hf6 .dss{display:none}
+/* 감독실(겨울) */
+html.onep .content.hf1 .mail.td.wrow.w9{min-height:46px;margin-bottom:4px}
+html.onep .content.hf2 .whead.art{min-height:64px;padding:4px 12px}
+html.onep .content.hf3 .stvnow{display:none}
+html.onep .content.hf7 .reccd .rcr{display:none}html.onep .content.hf7 .reccd{padding-top:6px;padding-bottom:6px}html.onep .content.hf7 .reccd .rch{border:0;margin:0;padding:0}
+html.onep .content.hf8 .fbox.wmore.w9f{display:none}
+html.onep .content.hf9 .gxhero .tdcar{display:none}
+html.onep .content.hf9 .gx .gxhero{justify-content:center;padding:0 12px}html.onep .content.hf9 .gx .gxvs{margin:0 0 4px}html.onep .content.hf9 .gx .gxvs .gxf,html.onep .content.hf9 .gx .gxvs .gxf>.av{width:46px!important;height:46px!important}html.onep .content.hf9 .gx .gxpill{padding-top:1px;padding-bottom:1px}
+/* 투수진 · 타순: 제목 줄 · 설명을 빼고 구장부터 */
+html.onep .pgh.pit{display:none}
+html.onep .lutop{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px}html.onep .lutop>*{margin:0!important;min-width:0}
+html.onep .fvbh small{display:none}
+/* 훈련: 네 명 두 줄 */
+html.onep .gbl{display:grid;grid-template-columns:1fr 1fr;gap:8px;overflow:visible}
+html.onep .gbc{padding:8px}
+html.onep .trh{display:none}
+/* 해외 선수: 고른 후보 카드 = 이름 줄 + 단추(비용 · 관찰도는 위 목록 줄에) */
+html.onep .fgsel{display:flex;align-items:center;gap:8px;margin:0;padding:8px}html.onep .fgsel .k2,html.onep .fgsel .r{display:none}
+html.onep .fgsel .top{flex:1;min-width:0;gap:8px}html.onep .fgsel .top>.av{width:44px!important;height:44px!important}html.onep .fgsel .a b{font-size:16px}html.onep .fgsel .a span{font-size:12px;margin:0}
+html.onep .fgsel .bt{grid-template-columns:auto auto;gap:6px;flex:none}html.onep .fgsel .bt button{min-height:44px;font-size:14px;padding:0 12px}
+html.onep .gx .gxsp{margin-bottom:0}
+html.onep .gx .tdbody{padding-top:4px}
+html.onep .tdl{min-height:36px}
+html.onep .fvbh{margin:0 0 4px;min-height:0;padding:0}
+html.onep .fvbench{padding-bottom:0;margin-bottom:0}
+html.onep .fvwrap .card.dia.fvf{margin-bottom:8px}
+/* 해외 선수: 제목 줄은 탭과 같은 말 */
+html.onep .fgv .mkh,html.onep .fgt1{display:none}
+/* 순위표: 다음 경기 · 가을야구 방식은 감독실 · 리그 제도에 */
+html.onep .main .fnx{display:none}
+html.onep body:not(.ingame) .fvf:not(.pfv) .dfield{aspect-ratio:1/.84}
+html.onep .lnbtns button{font-size:13px;min-height:44px;padding:4px 8px}
+@media (max-height:760px){
+html.onep .gbc .av{width:44px!important;height:44px!important}
+html.onep .gbc .ps,html.onep .gbc .gt.dim{display:none}
+html.onep body:not(.ingame) .pfv .dfield{gap:4px;padding:6px 4px 8px}
+html.onep .pfv .dslot .av{width:30px!important;height:30px!important}
+html.onep .pinfo.pitl{display:none}
+}
+html.onep .fvb{padding:4px;gap:0}html.onep .fvb .av{width:32px!important;height:32px!important}
+html.onep .fvR{margin-top:0}
+/* FA 시장: 조건 두 칸 + 검색 한 줄 */
+html.onep .fatop{display:grid;grid-template-columns:1.9fr 1fr;gap:8px;align-items:stretch;margin:0 0 8px}html.onep .fatop>*{margin:0!important;min-width:0}html.onep .fatop input{width:100%;height:100%;min-height:0}
+html.onep .stvt.tcol .tn{width:36%}html.onep .stvt.tcol th:last-child,html.onep .stvt.tcol td:last-child{width:22%}
+@media (max-height:760px){html.onep .facgrid.fpic .fpp{aspect-ratio:2/1}}
+/* 창: 스크롤 대신 쪽 */
+body:not(.ingame) .modal-bg .modal.opw{overflow:hidden}
+.modal.opw :is(.shbar,.gobar,.close){position:static!important}
+.modal.opw .shbar{margin-bottom:0}
+html.onep table.inbox td.tr,html.onep table.inbox th.tr{padding-right:12px}
+.modal.opw .pck>.opbar{margin-top:auto}.modal.opw .pck>.shbar{margin-top:0}
+@media (max-width:699px){html.onep .mkt.inbox th:last-child{width:84px}}
+html.onep .modal .pmart{display:none}
+.inbh .bk{display:flex!important;align-items:center;justify-content:center}
+html.onep .sqc .sqr{min-height:45px;padding:2px 12px}html.onep .sqc .sqh{padding:6px 12px}
+.modal.opwb{padding-bottom:0!important}
+/* 선수 카드: 바로 하기 = 소제목 없이 네 칸 — 능력 · 기록과 같은 쪽에 */
+html.onep .pcags{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 0}html.onep .pcags :is(.pcag,.pcacts){display:contents}html.onep .pcags .pcag>small{display:none}
+html.onep .pcags button{min-height:46px;padding:4px 2px}
+html.onep .pv :is(.actbar,.offerform){position:static!important}
+html.onep .stv .eqman.gi{grid-template-columns:1fr}
+html.onep .stv .gi .eql{max-height:none;overflow:visible}
+.opdts>.stv{padding:0;margin:0;background:transparent;border:0}
+.opdts .stvact{display:grid;margin-top:8px}
+html.onep body:not(.ingame) .lu2 .lul table.mkt.sq td{height:var(--lurh,46px);padding-top:0!important;padding-bottom:0!important}html.onep body:not(.ingame) .lu2 .lul .luh{height:30px}
+html.onep body:not(.ingame) .card.dia.luf .dfield{min-height:0}

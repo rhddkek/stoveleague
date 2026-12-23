@@ -4,7 +4,7 @@ const F='file://'+path.resolve(__dirname,'../stoveleague.html');
 const YF=`const yb=b=>{if(!b.offsetParent)return false;const r=b.getBoundingClientRect();if(r.height<=0)return false;const m=getComputedStyle(b).backgroundColor.match(/[\\d.]+/g);if(!(m&&+m[0]>200&&+m[1]>150&&+m[2]<120&&(m[3]==null||+m[3]>0.5)))return false;const top=document.elementFromPoint(r.left+r.width/2,Math.min(r.top+r.height/2,843));return !!(top&&(top===b||b.contains(top)));};`;
 (async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message.slice(0,160)));
   await p.goto(F);await p.waitForTimeout(600);
-  await p.evaluate(()=>{UI.setSeed(24680);UI.pickLg('KR');UI.newGame();UI.tutSkip&&UI.tutSkip();UI.closeModal();const S=SL.state();for(let i=0;i<10&&S.phase==='season';i++)SL.testCmd('endSeason');UI.closeModal();UI.setTab('home');});await p.waitForTimeout(500);await p.evaluate(()=>UI.closeModal());
+  await p.evaluate(()=>{UI.setSeed(24680);UI.pickLg('KR');UI.newGame();UI.set('onep',0);/* v269: 문구 검사 — 쪽 나누기 끔(안 보이는 쪽은 innerText에 없음) */UI.tutSkip&&UI.tutSkip();UI.closeModal();const S=SL.state();for(let i=0;i<10&&S.phase==='season';i++)SL.testCmd('endSeason');UI.closeModal();UI.setTab('home');});await p.waitForTimeout(500);await p.evaluate(()=>UI.closeModal());
   const yl=()=>p.evaluate(YF+`[...document.querySelectorAll('button')].filter(yb).map(b=>b.innerText.replace(/\\s+/g,' ').trim())`);
   // 0. 나이 가산
   {const r=await p.evaluate(()=>({a33:SL.ageBias({age:33}),a30:SL.ageBias({age:30}),a24:SL.ageBias({age:24}),plan:!!SL.planOf(),st:SL.shortTerm({age:33,teamId:null})}));

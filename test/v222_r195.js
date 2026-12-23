@@ -3,7 +3,7 @@ const {chromium}=require('playwright');const path=require('path');let fails=0;co
 const F='file://'+path.resolve(__dirname,'../stoveleague.html');
 (async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message.slice(0,160)));
   await p.goto(F);await p.waitForTimeout(600);
-  await p.evaluate(()=>{UI.setSeed(24680);UI.pickLg('KR');UI.newGame();UI.tutSkip&&UI.tutSkip();UI.closeModal();for(let i=0;i<5;i++){UI.autoDays(7);UI.closeModal();}});
+  await p.evaluate(()=>{UI.setSeed(24680);UI.pickLg('KR');UI.newGame();UI.set('onep',0);/* v269: 문구 검사 — 쪽 나누기 끔(안 보이는 쪽은 innerText에 없음) */UI.tutSkip&&UI.tutSkip();UI.closeModal();for(let i=0;i<5;i++){UI.autoDays(7);UI.closeModal();}});
   // 1. 콜업 숙제 후보 = 올리면 주전 · 선발 · 누르면 등록 + 배치
   {const r=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();const C=UI.hwCands().filter(x=>x.kind==='call');const all=C.every(x=>{const g=SL.unitGain(ut,S.players[x.pid]);return g&&(g.role==='주전'||g.role==='선발');});
       // 만들어서 확인: 2군 타자 하나를 주전급으로
