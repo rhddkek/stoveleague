@@ -2043,3 +2043,4 @@ html body .autor input[role=switch]{min-height:26px!important;height:26px!import
 html.onep .modal>.close+.hf{margin-top:-44px}html.onep .hf .hft{padding-right:84px;min-height:36px;align-items:center}html.onep .hf .hft span{display:none}
 @media (max-height:690px){html.onep .facgrid.fpic .fpp{aspect-ratio:5/2}}
 .tsc>.mic{flex:none;width:52px;height:52px;display:grid;place-items:center;border-radius:12px;background:var(--sunk)}.tsc>.mic svg{width:28px;height:28px}
+html.onep .modal.clin:not(.pg2)>.close{top:-6px}
