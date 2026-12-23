@@ -1928,3 +1928,46 @@ html.onep .stv .gi .eql{max-height:none;overflow:visible}
 .opdts .stvact{display:grid;margin-top:8px}
 html.onep body:not(.ingame) .lu2 .lul table.mkt.sq td{height:var(--lurh,46px);padding-top:0!important;padding-bottom:0!important}html.onep body:not(.ingame) .lu2 .lul .luh{height:30px}
 html.onep body:not(.ingame) .card.dia.luf .dfield{min-height:0}
+
+/* ===== v270 (R243): 쪽 수 줄이기 — 세워 든 휴대폰 ===== */
+.dspbt{display:flex;flex-direction:column;gap:4px;flex:0 0 auto}
+html.onep .dspbt{flex-direction:row}html.onep .dspbt button{min-height:36px;padding:0 10px}
+html.onep .wkg2{grid-template-columns:auto auto 1fr;align-items:center}html.onep .wkg2>div{padding:4px 12px;font-size:14px}html.onep .wkg2>small{text-align:right;color:var(--muted);font-size:13px}
+html.onep .fgcd{margin:0;min-height:50px;padding:3px 6px;border-radius:0;border-width:0 0 1px;background:transparent}html.onep .fgcd.on{border-radius:8px;border-width:1px}
+html.onep .fgcd .av{width:36px!important;height:36px!important}html.onep .fgcd .kn{padding:2px 3px}
+html.onep .prl .pr{min-height:46px;margin:0;padding:3px 8px;border-radius:0;border-width:0 0 1px;background:transparent}html.onep .prl .pr.on{border-radius:8px;border-width:1px}
+html.onep .prl .pr .av{width:34px!important;height:34px!important}
+html.onep .styler{padding:9px 0}
+html.onep .trft{display:grid;grid-template-columns:1fr auto 1fr auto;gap:8px;align-items:center;padding:6px 12px;margin:0 0 6px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer}
+.trft span{min-width:0}.trft small{display:block;font-size:12px;color:var(--muted)}.trft b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.trft i{font-style:normal;color:var(--muted)}.trft em{font-style:normal;font-size:13px;color:var(--sel);white-space:nowrap}
+@media(max-height:760px){
+html.onep .content>.htabs{margin-top:-6px}
+html.onep .setrow{padding:6px 0}html.onep .setrow small,html.onep .setrow .dim{font-size:12px}
+html.onep .calg>*{min-height:36px;padding:2px 0 0}html.onep .calg i{margin-top:1px}html.onep .calnav{padding:2px 0}html.onep .calw span{padding:2px 0}
+html.onep .resban .im{display:none}html.onep .resban .x{border:0;display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline}html.onep .resban .bt{flex-direction:row}
+html.onep .drrow{min-height:50px;margin:0 0 4px;padding:2px 4px 2px 10px}html.onep .drrow .av{width:38px!important;height:38px!important}html.onep .drrow .a>b{font-size:16px}html.onep .drrow .go{height:40px}html.onep .drh{margin-bottom:4px}html.onep .drtop{margin-bottom:6px}
+html.onep .cod{padding-top:4px;padding-bottom:4px}html.onep .cod .co{min-height:40px;padding-top:3px;padding-bottom:3px}
+html.onep .gobar.lugo{margin-top:4px}
+html.onep body:not(.ingame) .content>.htabs2{margin-bottom:6px}html.onep body:not(.ingame) .content>.htabs2 button{min-height:34px}
+html.onep body:not(.ingame) .content :is(.seg,.grptab,.pgtabs,.stvtab,.mktabs2,.mktabs3,.mktabs4):not(.setrow *){margin-bottom:6px}html.onep body:not(.ingame) .content>:is(.seg,.grptab,.pgtabs)>button{min-height:34px}
+html.onep .calg>*{min-height:33px}
+html.onep .prow.recrow .grow{display:flex;align-items:baseline;gap:8px;min-width:0}html.onep .prow.recrow .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+html.onep .prow.recrow .av{width:26px!important;height:26px!important}
+html.onep body:not(.ingame) table.mkt.sq.payt td{height:32px;padding-top:0!important;padding-bottom:0!important}html.onep .optight .drrow{min-height:42px}
+html.onep body:not(.ingame) .pfv .dfield{gap:1px;padding:4px 4px 4px}
+}
+html.onep body:not(.ingame) .stv .eqman .eql button{display:flex!important;flex-direction:row!important;text-align:left;align-items:center;gap:6px;min-height:30px;padding:2px 8px}html.onep .stv .eqman .eql button :is(b,span:first-child){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.optight .fvpow{margin:0!important;padding-top:3px!important;padding-bottom:3px!important}
+@media(max-height:760px){html.onep .pfv .dslot .av{width:26px!important;height:26px!important}}
+html.onep .optight .stvt.lrt td,html.onep .optight .stvt.lrt th{padding-top:3px!important;padding-bottom:3px!important}
+html.onep .optight .achg{gap:4px}html.onep .optight .achg .achrow{padding:3px 8px}html.onep .optight .achg .achrow .achi{align-self:center}
+html.onep .optight .gbc{padding:6px 8px;gap:2px}
+html.onep body:not(.ingame) .optight table.mkt.sq.resq td{height:32px;padding-top:0!important;padding-bottom:0!important}html.onep .optight table.resq .av{width:28px!important;height:28px!important}
+html.onep .optight .cod{padding:3px 2px}html.onep .optight .cos{margin-top:3px}html.onep .optight .co{padding-top:2px;padding-bottom:2px;min-height:36px}
+html.onep .optight .calsp .av{width:42px!important;height:42px!important}
+html.onep body:not(.ingame) .optight table.plant td{padding:1px 4px;line-height:1.25}
+html.onep .optight .calcard{padding:5px 12px}html.onep .optight .calcard .vs{margin:4px 0}
+@media(max-height:760px){html.onep .optight .gbc .gt.dim{display:none}html.onep .drrow{min-height:46px}}
+@media(max-height:760px){html.onep .optight .gbc .av{width:46px!important;height:46px!important}html.onep .drauto{gap:6px}html.onep .drauto button{padding:0 8px;min-height:32px;font-size:12px}}
+html.onep body:not(.ingame) .drrow{min-height:42px}html.onep body:not(.ingame) .drrow .a{display:flex;align-items:center;gap:8px}html.onep body:not(.ingame) .drrow .a>b{flex:1;min-width:52px;font-size:15px}html.onep body:not(.ingame) .drrow .k{margin:0;flex:none}html.onep body:not(.ingame) .drrow .go{height:34px}html.onep body:not(.ingame) .drrow .av{width:32px!important;height:32px!important}
+html.onep body:not(.ingame) .drrow{margin:0 0 4px;padding:2px 4px 2px 10px}html.onep .drtop .sl{flex:1;font-size:12px;color:var(--muted);white-space:nowrap}html.onep .drauto{gap:6px;margin:0 0 4px}html.onep .drauto button{flex:1;padding:0 6px;min-height:34px;font-size:13px}
