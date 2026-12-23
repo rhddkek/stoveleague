@@ -6,7 +6,7 @@ const play=S=>{let k=0;while(S.phase==='season'&&k++<500){SL.playDayAuto();if(SL
  for(const seed of [1421,1422,1423,1424,1425,1426]){SL.newGame(seed,2,{games:36});const S=SL.state();play(S);let g=0;while(S.phase!=='offseason'&&g++<60)SL.advanceWeek?SL.playDayAuto():0;if(S.phase!=='offseason')continue;
   const ut=SL.userTeam();ut.cash=9e6;if(S.budget)S.budget=null;const M=S.faM&&S.faM.m||{};const ids=Object.keys(M).map(Number).filter(id=>{const p=S.players[id];return p&&p.teamId==null&&SL.isFgn(p);});if(!ids.length)continue;
   const pid=ids[0];const p=S.players[pid];const F=M[pid];const fl=()=>ut.roster.concat(ut.dev||[]).map(i=>S.players[i]).filter(x=>x&&SL.isFgn(x));
-  const sal=Math.round(F.ask.sal*1.6/100)*100,yrs=F.ask.yrs;if(!SL.fgnBlock(ut,p,sal)){continue;}tried++;
+  const sal=Math.round(F.ask.sal*1.6/100)*100,yrs=F.ask.yrs;if(!SL.fgnBlock(ut,p,sal)||SL.faPref(p)==='win'||SL.faGate(p,ut)){continue;}tried++;   /* v270: 우승 원함 FA는 돈을 더 줘도 다른 구단을 고를 수 있음(v250) — 교체 검사는 조건 우선 선수로 */
   const o=SL.openTable(pid);if(!o||o.ok===false){bad(`테이블 열기 ${seed}: ${o&&o.msg}`);continue;}
   const neg=S.market.negs.find(n=>n.pid===pid);const n0=fl().length;const off={salary:sal,years:yrs,bonus:F.ask.bonus||0};
   // 교체 선수 없이 보내면: 테이블 · 기회 그대로, 이유는 정원 한 가지

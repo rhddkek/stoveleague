@@ -1921,7 +1921,7 @@ function aiWinterNews(){const ut=userTeam();const all=compTeams(compOf(ut)).filt
     news(`[스토브리그] ${t.name} · ${UNIT_KO[w.k]} ${w.r}위 보강${tg?` · FA ${tg.name} 제시`:''}`,'league');n++;}return n;}
 /* ---------- 출전 불만(시즌에 2건까지) · 성적 부진 팀의 스타 이적 요청 ---------- */
 /* 공인구: 우리 리그의 경기당 득점이 기준(RG0)에서 벗어나면 다음 시즌 반발력(S.ball)을 ±8% 안에서 조정 — 실제 리그가 공인구를 손보는 것처럼. 모든 구단에 똑같이 */
-const RG0={KR:4.5,JP:3.35,TW:4.35,US:4.3};
+const RG0={KR:4.5,JP:3.55,TW:4.2,US:4.3};   /* v270 (R244): 실제 기준 — 일본 2025 ~ 2026 약 3.3 ~ 3.8 · 대만 2025 약 4.2 */
 function ballUpdate(){const ut=userTeam();const L=ut.league;if(!RG0[L])return null;const ts=lrLgTeams(L);const ids=new Set(ts.map(t=>t.id));let G=0,R=0;for(const g of S.schedule||[]){if(g.post||!g.res||!ids.has(g.home)||!ids.has(g.away))continue;G+=2;R+=g.res.hs+g.res.as;}if(G<ts.length*60)return null;   /* 일정표 결과로 셈(해외 리그는 시즌 끝에 구단 전적이 먼저 비워짐) */const rg=R/G;S.ball=S.ball||{};const b0=S.ball[L]||1;
   if(Math.abs(rg-RG0[L])/RG0[L]<LONG_FX.ballDead)return {rg,b:b0};const nb=Math.round(clamp(clamp(b0*Math.pow(RG0[L]/rg,LONG_FX.ballK),b0-LONG_FX.ballStep,b0+LONG_FX.ballStep),LONG_FX.ballLo,LONG_FX.ballHi)*200)/200;if(Math.abs(nb-b0)<0.005)return {rg,b:b0};S.ball[L]=nb;news(`[리그] 공인구 반발력 ${nb<b0?'↓':'↑'} · 경기당 ${rg.toFixed(1)}점(기준 ${RG0[L]})`,'league');return {rg,b:nb};}
 /* ======================= v173 (R144): 돈 쓸 곳 — 새 시설(의료센터 · 전력분석실 · 2군 구장) · 구장 증축/새 구장 · 해외 유소년 아카데미 · 팬 마케팅 · 성과 보너스 =======================
