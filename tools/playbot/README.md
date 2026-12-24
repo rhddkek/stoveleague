@@ -56,6 +56,18 @@ node tools/playbot/spend.js [season,win1,win3] [KR] [home,market/draft …]
 - 모든 화면의 단추를 하나씩, 창이 뜨면 그 안까지 세 겹 눌러 보고(누를 때마다 저장 · 화면 상태를 되돌림) 한 번에 5억 넘게 나가는 단추를 모두 적음. 확인 창도 금액 표시도 없이 나가면 「안 물음」 = 종료 코드 1
 - 한 상태 약 6 ~ 8분(3,100 ~ 3,400번) · 셋째 값으로 화면을 줄일 수 있음. 돈 쓰는 단추를 새로 만들면 돌림
 
+## 큰 틀 재기 (2026-12-24 · v271)
+```
+node tools/playbot/mksave.js 31 9 1 60 out/playbot/s1.json          # 맡김으로 그 시즌 그 날까지 → 측정용 저장
+node tools/playbot/levers.js 9000 "" out/playbot/s1.json …           # 손잡이(타순 · 전략 · 작전 · 능력)마다 144경기 승수 차
+node tools/playbot/clutch.js 30 2000 out/playbot/clutch.json out/playbot/s1.json …   # 승부처에서 고른 것마다 승률 차
+node tools/playbot/long.js 19,31,47,59 12                            # 맡김 12시즌: 처음 나온 소식 종류 · 도전과제 · 저장 크기
+NODE_PATH=$(npm root -g) node tools/playbot/first.js                 # 새 게임 → 첫 주간 보고서까지 누름 한 번씩(글자 · 숫자 · 사진)
+python3 tools/playbot/taps.py out/playbot/<판>/log.json              # 봇의 누름을 진행 · 추천 확정 · 고름으로
+```
+- 「내가 고른 것이 결과를 바꾸나」를 재는 도구. 작전 · 경기 규칙 · 능력 효과를 바꾼 버전은 `levers.js` · `clutch.js`를 앞뒤로 돌려 표를 견줌
+- 기준 표 · 통과 기준은 `review/참고/큰틀_보완점_v271.md`. 오차 ±0.6승(저장 셋 × 9,000경기) — 그보다 작은 차이는 없는 것으로 봄
+
 ## 평가봇 (독립 평가자)
 만든 쪽과 맥락을 나누지 않는 새 에이전트가 자료만 보고 상세 평가를 씀 — 기준표 `.claude/agents/game-critic.md`.
 ```
