@@ -78,6 +78,15 @@ NODE_PATH=$(npm root -g) node tools/playbot/frame.js out/playbot/s1.json   # 경
 - `--walk 1`: 누를 때마다 사진(`step/`) · 자리 · 글자 수를 남기고, 자동 검사에서 꺼져 있는 큰 컷도 켜서 적음(`cut/`). 기본은 꺼짐(예전 봇과 같음). 가을야구 · 우승 연출을 고친 버전은 `--seasons 5`로 돌려 「우승 그림 안 뜸」이 없는지 봄
 - 기준 표는 `review/참고/진행_UIUX_v271.md`
 
+## 화면 세기 (2026-12-24 · v271 재평가)
+```
+NODE_PATH=$(npm root -g) node tools/playbot/look.js screens [저장.json] [나올 폴더]   # 화면마다 글자 · 숫자 · 상자 · 글자 크기 · 색 · 큰 그림(+ 사진)
+NODE_PATH=$(npm root -g) node tools/playbot/look.js trans                            # 누른 뒤 달라진 프레임 수 — 8 이상이면 이어서 움직인 것
+NODE_PATH=$(npm root -g) node tools/playbot/look.js faces                            # 팀 안 같은 얼굴 · 세 시즌 뒤 바뀐 얼굴
+NODE_PATH=$(npm root -g) node tools/playbot/look.js sched                            # 연전 · 같은 상대와 잇달아
+```
+- 저장을 안 주면 `tools/mock/state`의 것 · 기준 표는 `review/참고/재평가_v271.md`
+
 ## 평가봇 (독립 평가자)
 만든 쪽과 맥락을 나누지 않는 새 에이전트가 자료만 보고 상세 평가를 씀 — 기준표 `.claude/agents/game-critic.md`.
 ```

@@ -1,0 +1,63 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>화면 사이 비교</title><link rel="stylesheet" href="lib.css">
+<style>
+.tb{position:absolute;left:16px;top:10px;height:44px;display:flex;gap:20px;align-items:center;font-size:18px;color:#8590ba;white-space:nowrap}.tb b{font-weight:600;color:var(--tx);font-size:21px}
+.sg{position:absolute;left:12px;top:58px;width:366px;height:42px;border-radius:14px;background:var(--pn);display:flex}.sg div{flex:1;text-align:center;line-height:40px;font-size:15px;color:var(--mu)}.sg div.on{background:#2a3768;border-radius:14px;color:var(--tx);font-weight:600}
+.pr{position:absolute;left:0;width:390px;height:66px}.pr .f{position:absolute;left:14px;top:7px;width:52px;height:52px;border-radius:14px;background:#2a3768;overflow:hidden}.pr .f img{width:100%;height:100%;display:block}
+.pr b{position:absolute;left:82px;top:9px;font-size:18px;font-weight:600;white-space:nowrap}.pr u{position:absolute;left:82px;top:36px;font-size:15px;color:var(--mu);text-decoration:none;white-space:nowrap}
+.pr .v{position:absolute;right:16px;top:14px;font-size:21px;font-weight:600;line-height:38px;color:#fff;font-variant-numeric:tabular-nums}.pr .v i{font-style:normal;font-size:18px;margin-right:9px}.pr .up{position:absolute;right:86px;top:24px;font-size:15px;color:var(--gr);font-weight:600}
+.pr:after{content:"";position:absolute;left:82px;right:16px;bottom:0;height:1px;background:var(--ln)}
+.st5{position:absolute;left:0;width:390px;height:68px}.st5 div{position:absolute;top:0;width:69px;height:66px;border-radius:12px;background:var(--pn);text-align:center}.st5 small{display:block;font-size:12px;color:var(--mu);line-height:16px;margin-top:9px}.st5 b{font-family:Gal;font-weight:400;font-size:22px;line-height:28px;color:#fff}
+.ab{position:absolute;left:16px;width:358px;height:38px}.ab span{position:absolute;left:0;top:0;line-height:38px;font-size:15px}.ab b{position:absolute;right:0;top:0;line-height:38px;font-size:18px;font-weight:600;width:36px;text-align:right}.ab .r{position:absolute;left:74px;right:50px;top:13px;height:12px;border-radius:6px;background:#1d2857;overflow:hidden}.ab .r i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:#7f8fd0}
+.big{position:absolute;overflow:hidden;z-index:12}
+.big img{width:100%;height:100%;display:block}
+.hb{position:absolute;width:177px;height:164px;border-radius:16px;overflow:hidden;background:var(--pn)}.hb img{width:177px;height:118px;object-fit:cover;image-rendering:pixelated;display:block}.hb b{display:block;font-size:18px;font-weight:600;padding:9px 14px}
+.nv i{position:absolute;top:-1px;width:44px;height:3px;border-radius:2px;background:var(--ac)}
+.bk{position:absolute;left:10px;top:10px;width:44px;height:44px;border-radius:14px;background:rgba(10,16,41,.62);text-align:center;line-height:40px;font-size:26px;z-index:13}
+</style></head><body><div id="cmp"></div>
+<script src="nav.js"></script><script src="lib.js"></script>
+<script>
+window.DUR=9.6;const K=500/390;window.CW=1080;window.CH=1236;
+const gr=v=>v>=88?'SS':v>=80?'S':v>=70?'A':v>=60?'B':'C',GC={SS:'#ff9ad5',S:'#ffca3a',A:'#ff8d5c',B:'#6bdc95',C:'#8fb6ff'};
+const R=[[417,'강상민','선발 20세 · 5승 3.23',81,.6],[413,'존 잭슨','선발 30세 · 1승 3.61',77.8,0],[419,'김지원','마무리 21세 · 13세이브',74,.8],[438,'이우석','1루수 26세 · .313 7홈런',68,.2],[427,'제이크 토머스','1루수 28세 · .276 3홈런',66.1,.2],[436,'김용준','유격수 31세 · .272',65.4,0],[425,'김민규','포수 22세 · .283 3홈런',65.4,2.0],[422,'김시후','불펜 25세 · 3.38',64.6,.3],[432,'서기범','중견수 25세 · .272',64.5,.3]];
+const D={438:{n:'이우석',s:'1루수 · 26세 · 4번 타자',st:[['경기','40'],['타율','.313'],['홈런','7'],['타점','31'],['OPS','.936']],a:[['컨택',68],['파워',73],['선구안',70],['주력',49],['수비',65]],v:68},427:{n:'제이크 토머스',s:'1루수 · 28세 · 외국인',st:[['경기','40'],['타율','.276'],['홈런','3'],['타점','31'],['OPS','.763']],a:[['컨택',68],['파워',64],['선구안',67],['주력',66],['수비',66]],v:66}};
+const det=id=>{const d=D[id];return `<div class="layer dt" id="d${id}" style="width:390px"><div class="ttl" style="left:186px;top:150px"><b class="nm" style="display:block;font-size:${d.n.length>4?21:28}px;font-weight:600;line-height:36px">${d.n}</b><span style="font-size:15px;color:#e8ddb8">${d.s}</span><div class="px" style="font-size:55px;line-height:58px;margin-top:2px"><span style="font-size:44px;color:${GC[gr(d.v)]};margin-right:12px">${gr(d.v)}</span><span class="vv">${d.v}</span></div></div>
+<div class="st5" style="top:294px">${d.st.map((x,i)=>`<div style="left:${12+i*74.2}px"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('')}</div>${d.a.map((x,i)=>`<div class="ab" style="top:${384+i*52}px"><span>${x[0]}</span><div class="r"><i data-v="${x[1]}"></i></div><b>${x[1]}</b></div>`).join('')}</div>`;};
+const phone=`<div id="ph"><div class="layer" id="pl"><div class="tb"><b>명단</b><span>타순</span><span>투수진</span><span>운영</span></div><div class="sg"><div class="on">1군 26</div><div>2군</div><div>육성군</div></div>${R.map((r,i)=>`<div class="pr" data-id="${r[0]}" style="top:${108+i*66}px"><div class="f">${face(r[0])}</div><b>${r[1]}</b><u>${r[2]}</u>${r[4]>=.5?`<div class="up">+${r[4].toFixed(1)}</div>`:''}<div class="v"><i style="color:${GC[gr(r[3])]}">${gr(r[3])}</i>${Math.floor(r[3]+.5)}</div></div>`).join('')}<div style="position:absolute;left:0;width:390px;top:706px;text-align:center;line-height:0">${[1,0,0].map(o=>`<span style="display:inline-block;width:${o?22:8}px;height:8px;border-radius:4px;margin:0 4px;background:${o?'#ffca3a':'#33407a'}"></span>`).join('')}</div></div>
+<div class="st" id="st" style="height:0"><canvas id="cv"></canvas></div>${det(438)}${det(427)}<div class="big" id="bf">${face(438)}</div><div class="big" id="bg">${face(427)}</div><div class="bk" id="bk">‹</div>
+<div class="layer" id="gr"><div class="tb"><b>육성</b></div>${[['hub_train','훈련'],['hub_grow','성장'],['hub_farm','2군 · 유망주'],['hub_winter','겨울리그'],['hub_equip','장비']].map((h,i)=>`<div class="hb" style="left:${12+(i%2)*189}px;top:${64+Math.floor(i/2)*176}px"><img src="${A+h[0]}.png"><b>${h[1]}</b></div>`).join('')}</div>
+<div class="layer" id="hm"><img src="${A}recap.png" style="position:absolute;left:-155px;top:0;width:692px;height:286px;image-rendering:pixelated"><div style="position:absolute;left:0;top:168px;width:390px;height:118px;background:linear-gradient(rgba(10,16,41,0),rgba(10,16,41,.88))"></div><div class="hd"><img src="${A}e_px.png"><b>서울 피닉스</b><small>5월 넷째 주</small><div class="rk">4위</div><div class="mn"><i style="top:13px"></i><i style="top:20px"></i><i style="top:27px"></i></div></div><div class="wbt" style="top:234px">경기 보기 ›</div><div class="ttl" style="left:16px;top:226px"><b style="display:block;font-size:18px;font-weight:600">이번 주 하나</b><span style="font-size:15px;color:#e8ddb8">셋 중 하나를 고름</span></div><div class="strip" style="top:294px">${['dg','cw','dj','ic','sw','ms','bs'].map((k,i)=>`<div class="tile" style="left:${12+i*52.8}px">${emb(k)}<span>${i==6?'원정':'홈'}</span></div>`).join('')}</div>${[[448,'새 배트','윤재윤 · 우익수 22세','컨택 +1.3 · 파워 +1.1','15억'],[435,'특타','고지환 · 31타수 5안타','능력 +2 · 성공 29%','피로 +12'],[439,'2군 집중','여성준 · 선발 21세','성장 +10%','세 자리 중 하나']].map((c,i)=>`<div class="card" style="top:${370+i*88}px;height:81px"><div class="f" style="top:10px">${face(c[0])}</div><b style="top:11px">${c[1]}</b><u style="top:44px">${c[2]}</u><div class="g" style="top:12px">${c[3]}</div><div class="c" style="top:43px">${c[4]}</div></div>`).join('')}<div style="position:absolute;left:0;width:390px;top:634px;text-align:center;font-size:15px;color:var(--mu)">현금 94억 · 안 고르면 코치가 고름</div></div>
+<div class="cta" id="ct"></div><div class="nv" id="nv">${navHtml()}<i id="ni"></i></div></div>`;
+const seq=(n,k,t)=>[...Array(k)].map((_,i)=>[n+'_'+String(i).padStart(2,'0'),t+i*.05,t+(i+1)*.05]);
+const L=[['b_end',0,.95],['c_end',.95,1.95],...seq('d',5,1.95),['d_end',2.2,3.25],...seq('n',4,3.25),['n_end',3.45,4.65],['e_end',4.65,5.95],['g_end',5.95,7.45],['h_end',7.45,99]];
+const LT=[[.9,195,368],[1.9,331,487],[3.2,97,197],[4.6,353,197],[5.9,163,754],[7.4,33,754]],RT=[[.9,195,340],[4.6,32,32],[5.9,163,754],[7.4,33,754]];
+const LC=[[0,'명단'],[.95,'줄이 툭 펼쳐짐'],[1.95,'창이 뜸'],[3.25,'창이 다시 뜸'],[4.65,'툭 사라짐'],[5.95,'툭 바뀜'],[7.45,'툭 바뀜']],RC=[[0,'명단'],[.95,'얼굴이 카드로 커짐'],[3.1,'옆으로 밀어 다음 선수'],[4.65,'얼굴이 제 줄로'],[5.95,'옆 칸으로 밀림'],[7.45,'왔던 길로 돌아옴']];
+let S;
+(async()=>{await loadImg(BASE);const c=$('#cmp');css(c,{width:CW+'px',height:CH+'px'});
+ c.innerHTML=`<div class="lab l" style="left:27px"><i>지금</i><span>화면 사이</span></div><div class="lab r" style="left:553px"><i>고친 시안</i><span>화면 사이</span></div>
+ <div class="frame" id="Lf" style="left:27px;top:98px;width:500px;height:1000px"><div class="in" style="transform:scale(${K})">${L.map(x=>`<img class="sh" data-n="${x[0]}" src="../L4/${x[0]}.png">`).join('')}</div></div>
+ <div class="frame" style="left:553px;top:98px;width:500px;height:1000px"><div class="in" style="transform:scale(${K})">${phone}</div></div>
+ <div class="cap" id="lc" style="left:30px;top:1112px"></div><div class="cap" id="rc" style="left:556px;top:1112px"></div>
+ <div class="cnt" id="ln" style="left:32px;top:1172px"></div><div class="cnt" id="rn" style="left:558px;top:1172px"></div><div class="tap" id="lt"></div><div class="tap" id="rt"></div>`;
+ await Promise.all($$('img').map(i=>i.decode().catch(()=>0)));await document.fonts.load('20px Gal','가');S=new Stage($('#cv'));S.begin();S.x.drawImage(IM.recap,(0-121)*2.86+195,0,242*2.86,286);S.shade(286,170,.92);S.x.fillStyle='rgba(10,16,41,.25)';S.x.fillRect(0,0,390,286);render(0);await new Promise(r=>setTimeout(r,200));window.READY=1;})();
+const cur=(T,t)=>{let r=T[0];for(const x of T)if(t>=x[0]-1e-6)r=x;return r;};
+function render(t){
+ for(const e of $$('#Lf img.sh')){const x=L.find(v=>v[0]===e.dataset.n);e.style.visibility=t>=x[1]-1e-6&&t<x[2]-1e-6?'visible':'hidden';}
+ $('#lc').textContent=cur(LC,t)[1];$('#rc').textContent=cur(RC,t)[1];
+ const ml=t<1.95?0:t<3.25?1:2,al=t<.95?0:t<1.95?1:t<3.25?2:t<4.65?3:t<5.95?4:t<7.45?5:6,ar=t<.95?0:t<3.1?1:t<4.65?2:t<5.95?3:t<7.45?4:5;$('#ln').innerHTML=`누름 <b>${al}</b> · 이어진 전환 <b>${ml}</b>`;$('#rn').innerHTML=`누름 <b>${ar}</b> · 이어진 전환 <b>${ar}</b>`;
+ tapAt($('#lt'),t,LT.map(x=>[x[0],x[1]*K,x[2]*K]),27,98);const rt=$('#rt');tapAt(rt,t,RT.map(x=>[x[0],x[1]*K,x[2]*K]),553,98);
+ if(t>2.85&&t<3.6){const u=eio(seg(t,3.05,3.35)),a=seg(t,2.85,3.0)*(1-seg(t,3.4,3.6));rt.style.left=553+lerp(300,110,u)*K+'px';rt.style.top=98+560*K+'px';rt.style.opacity=a;rt.style.transform='scale(.85)';}
+ const op=eio(seg(t,.95,1.37)),cl2=eio(seg(t,4.65,5.05)),o=op*(1-cl2),sw=eio(seg(t,3.08,3.42)),tb=eio(seg(t,5.95,6.3)),tb2=eio(seg(t,7.45,7.8));
+ // 명단
+ show($('#pl'),(1-seg(o,.1,.7)),-390*tb,0,1);$$('.pr').forEach((e,i)=>{const id=+e.dataset.id,me=(t<4&&id===438)||(t>=4&&id===427);const k=i-3;e.style.transform=o>0&&!me?`translateY(${(k<0?-22:22)*o}px)`:'none';e.style.background=me&&t>.86&&t<1.2?'#1d2857':'transparent';$('.f',e).style.visibility=me&&o>0?'hidden':'visible';});
+ // 그림 머리
+ const st=$('#st');st.style.height=(286*eo(o)).toFixed(1)+'px';st.style.opacity=seg(o,0,.25);
+ [[438,0],[427,1]].forEach(([id,i])=>{const e=$('#d'+id),x=i?390*(1-sw):-390*sw;const vis=i?sw>0:sw<1;show(e,vis?seg(o,.45,1):0,x,40*(1-o));const f=i?seg(t,3.2,3.75):seg(t,1.25,1.85);$$('.ab i',e).forEach((b,j)=>b.style.width=(+b.dataset.v*eo(cl(f*1.25-j*.05)))+'%');$('.vv',e).textContent=Math.round(D[id].v*eo(f));});
+ // 얼굴
+ [['#bf',3,0],['#bg',4,1]].forEach(([s,row,i])=>{const e=$(s);const y0=108+row*66+7,X=lerp(14,18,o),Y=lerp(y0,286-160,o)-Math.sin(Math.PI*o)*10,W=lerp(52,156,o);let a=0,dx=0;if(i===0){a=t>.93&&t<3.5&&o>0?1:0;dx=-390*sw;}else{a=t>3.05&&t<5.06&&o>0?1:0;dx=390*(1-sw);}css(e,{left:X+dx+'px',top:Y+'px',width:W+'px',height:W+'px',borderRadius:lerp(14,0,o)+'px',background:`rgba(42,55,104,${(1-o).toFixed(2)})`});e.style.opacity=a;e.style.visibility=a?'visible':'hidden';});
+ $('#bk').style.opacity=seg(o,.6,1);$('#bk').style.visibility=o>.55?'visible':'hidden';
+ show($('#gr'),tb>0&&tb2<1?1:0,390*(1-tb)+390*tb2);show($('#hm'),tb2>0?1:0,-390*(1-tb2));
+ const ct=$('#ct');const c1=seg(o,.5,1),c2=seg(tb2,.4,1);ct.textContent=tb2>.3?'7경기 시작':'타순 · 수비';ct.style.opacity=Math.max(c1,c2);ct.style.visibility=Math.max(c1,c2)>0?'visible':'hidden';ct.style.transform=`translateY(${(20*(1-Math.max(c1,c2))).toFixed(1)}px)`;
+ // 아래 메뉴 — 노란 표시가 옮겨 감
+ const p=t<6.8?lerp(1,2,tb):lerp(2,0,tb2);$('#ni').style.left=(p*65+10.5)+'px';$$('#nv div').forEach((e,i)=>e.className=Math.abs(i-p)<.5?'on':'');
+}
+</script></body></html>

@@ -1,0 +1,7 @@
+// 시안에 쓰는 게임 그림을 게임에서 꺼냄 → as/ : 선수 얼굴(구단 색) · 아래 메뉴 · 경기 화면 아이콘
+const {open}=require('./open.js');const fs=require('fs'),path=require('path');const A=path.join(__dirname,'as');fs.mkdirSync(A,{recursive:true});
+const face=async(p,ids,pre)=>{for(const id of ids){const s=await p.evaluate(async id=>{UI.closeModal();UI.openPlayer(id);await new Promise(r=>setTimeout(r,160));const im=[...document.querySelectorAll('.modal img')].find(x=>x.naturalWidth===128);return im?im.src:null;},id);if(s&&s.startsWith('data:'))fs.writeFileSync(`${A}/${pre}_${id}.png`,Buffer.from(s.split(',')[1],'base64'));else console.log('얼굴 없음',id);}await p.evaluate(()=>UI.closeModal());};
+(async()=>{let o=await open({state:'season',dpr:1}),p=o.p;await face(p,[448,435,439,421,440,430,438,425,431,432,417,427,436,413,419,422,428],'f');
+ const nav=await p.evaluate(()=>[...document.querySelectorAll('.nav .in button')].map(b=>({svg:b.querySelector('svg').outerHTML,t:b.innerText.trim()})));fs.writeFileSync(path.join(__dirname,'g/nav.js'),'const NAV='+JSON.stringify(nav)+';');
+ await p.evaluate(()=>UI.startGame());await p.waitForTimeout(500);fs.writeFileSync(A+'/cmbar.json',JSON.stringify(await p.evaluate(()=>[...document.querySelectorAll('.cmbar button')].map(b=>({svg:(b.querySelector('svg')||{outerHTML:''}).outerHTML,t:b.innerText.trim()})))));await o.close();
+ o=await open({state:'title',dpr:1});await face(o.p,[3066],'k');await o.close();console.log('꺼냄',fs.readdirSync(A).length);})();
