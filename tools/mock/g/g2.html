@@ -67,9 +67,9 @@ function render(t){
  S.shade(h,lerp(70,96,z),lerp(.5,.6,z));
  const tt=back(seg(t,E+.08,E+.4));if(tt>0&&t<6.02){x.save();x.translate(195,lerp(470,250,zo));const s=lerp(1.6,1,tt)*lerp(1,.75,zo);x.scale(s,s);S.text('3점 홈런',0,0,66,'#ffca3a',{a:Math.min(1,seg(t,E+.08,E+.18))*(1-seg(t,5.8,6.0))});x.restore();}
  // +1
- [6.35,6.65,6.95].forEach((v,i)=>{const u=seg(t,v,v+.55);if(u>0&&u<1){const [X,Y]=S.P(122,150);S.text('+1',X+48,Y+4-40*eo(u),44,'#6bdc95',{a:1-ei(u)});}});
+ [6.35,6.65,6.95].forEach((v,i)=>{const u=seg(t,v,v+.55);if(u>0&&u<1){const [X,Y]=S.P(122,150);S.text('+1',X+34+i*46,Y+4-40*eo(u),44,'#6bdc95',{a:1-ei(u)});}});
  // 배지
- const a=seg(t,2.6,2.8)*(1-seg(t,E,E+.12));css($('#bdg'),{top:(h-72)+'px'});$('#bdg').style.opacity=a;css($('#fc'),{left:'14px',top:(h-74)+'px',width:'60px',height:'60px',borderRadius:'15px'});$('#fc').style.opacity=a;$('#bd2').textContent=t>C?'가운데 담장 쪽':'무사 1 · 3루';
+ const a=seg(t,2.6,2.8)*(1-seg(t,E,E+.12));css($('#bdg'),{top:(h-72)+'px'});$('#bdg').style.opacity=a;S.plate(h,188,a*z);css($('#fc'),{left:'14px',top:(h-74)+'px',width:'60px',height:'60px',borderRadius:'15px'});$('#fc').style.opacity=a;$('#bd2').textContent=t>C?'가운데 담장 쪽':'무사 1 · 3루';
  // 이닝 띠
  $$('.itile').forEach((e,i)=>{const sp=$$('span',e),c=t>9.05?3:2;let A0='',B0='';if(i<2){A0=IN[i][0];B0=IN[i][1];}if(i===2){A0=1;B0=t<6.35?(t>1.3?0:''):us-2;}sp[0].textContent=A0;sp[1].textContent=B0;$('.ring',e).style.opacity=i===c?1:0;e.style.opacity=i>c?.55:1;const pop=i===2?Math.max(...[6.35,6.65,6.95].map(v=>Math.sin(Math.PI*seg(t,v,v+.22)))):0;e.style.transform=`scale(${1+.12*pop})`;sp[1].style.color=i===2&&t>6.35?'#ffca3a':'#fff';});
  // 타석 줄

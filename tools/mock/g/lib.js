@@ -37,6 +37,7 @@ Stage.prototype.pitcher=function(k,f,s=30){this.shadow(122.5,118,5);this.spr('pi
 Stage.prototype.flight=function(u,x1,y1,x0=127,y0=142){const B=v=>[lerp(x0,x1,v),y0*(1-v)*(1-v)+2*(1-v)*v*-150+y1*v*v,lerp(2.3,.95,Math.min(1,v*1.3))];const x=this.x;for(let i=11;i>0;i--){const v=u-i*.015;if(v<=0)continue;const [a,b,r]=B(v),[X,Y]=this.P(a,b);x.globalAlpha=.6*(1-i/12);x.fillStyle='#ffe7a0';x.beginPath();x.arc(X,Y,r*this.v.sc*(1-i*.075),0,7);x.fill();}x.globalAlpha=1;const [a,b,r]=B(u);this.ball(a,b,r);};
 Stage.prototype.star=function(ax,ay,u,n=8){const [X,Y]=this.P(ax,ay),x=this.x;x.fillStyle='#fff';for(let i=0;i<n;i++){x.save();x.translate(X,Y);x.rotate(i*2*Math.PI/n);x.fillRect(10,-3,26*(1-u)+8,6);x.restore();}};
 Stage.prototype.burst=function(ax,ay,u){const [X,Y]=this.P(ax,ay),x=this.x;x.fillStyle='#fff3cf';for(let i=0;i<12;i++){x.save();x.translate(X,Y);x.rotate(i*Math.PI/6);x.globalAlpha=1-u;x.fillRect(8+30*u,-2.5,16,5);x.restore();}x.globalAlpha=.35*cl(1-u*2.3);x.fillStyle='#fff';x.fillRect(0,0,390,552);x.globalAlpha=1;};
+Stage.prototype.plate=function(h,w,a){if(a<=0)return;const x=this.x;x.save();x.globalAlpha=a;x.fillStyle='rgba(10,16,41,.84)';x.beginPath();x.roundRect(7,h-81,w,74,20);x.fill();x.restore();};
 Stage.prototype.shade=function(h,fh,a){const x=this.x,g=x.createLinearGradient(0,h-fh,0,h);g.addColorStop(0,'rgba(10,16,41,0)');g.addColorStop(1,`rgba(10,16,41,${a.toFixed(2)})`);x.fillStyle=g;x.fillRect(0,h-fh,390,fh);};
 // 주자: 길 위의 점 a→b를 u만큼
 const BS={h:[122,158],1:[221,111],2:[122,91],3:[23,111]};
