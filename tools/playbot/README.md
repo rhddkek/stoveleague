@@ -68,6 +68,16 @@ python3 tools/playbot/taps.py out/playbot/<판>/log.json              # 봇의 �
 - 「내가 고른 것이 결과를 바꾸나」를 재는 도구. 작전 · 경기 규칙 · 능력 효과를 바꾼 버전은 `levers.js` · `clutch.js`를 앞뒤로 돌려 표를 견줌
 - 기준 표 · 통과 기준은 `review/참고/큰틀_보완점_v271.md`. 오차 ±0.6승(저장 셋 × 9,000경기) — 그보다 작은 차이는 없는 것으로 봄
 
+## 진행 화면 재기 (2026-12-24 · v271)
+```
+node tools/playbot/bot.js --lg KR --persona lazy --seasons 1 --seed 47 --w 390 --h 780 --dbl 0 --walk 1 --out out/playbot/walk47
+python3 tools/playbot/walk.py out/playbot/walk47/log.json                 # 누름 갈래(앞으로 · 일 · 알리기만) · 단추 자리 · 보고서 쪽 / 점수 / 결정 · 큰 컷
+node tools/playbot/scenes.js 400 out/playbot/s1.json                       # 진행 방식마다 화면에 나온 득점 · 홈런(저장은 mksave.js로)
+NODE_PATH=$(npm root -g) node tools/playbot/frame.js out/playbot/s1.json   # 경기 화면: 높이마다 단추 자리 · 구장 잘림 · 결과 글자가 뜨는 때
+```
+- `--walk 1`: 누를 때마다 사진(`step/`) · 자리 · 글자 수를 남기고, 자동 검사에서 꺼져 있는 큰 컷도 켜서 적음(`cut/`). 기본은 꺼짐(예전 봇과 같음). 가을야구 · 우승 연출을 고친 버전은 `--seasons 5`로 돌려 「우승 그림 안 뜸」이 없는지 봄
+- 기준 표는 `review/참고/진행_UIUX_v271.md`
+
 ## 평가봇 (독립 평가자)
 만든 쪽과 맥락을 나누지 않는 새 에이전트가 자료만 보고 상세 평가를 씀 — 기준표 `.claude/agents/game-critic.md`.
 ```

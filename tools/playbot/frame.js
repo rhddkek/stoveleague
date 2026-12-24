@@ -1,0 +1,13 @@
+// 휴대폰 경기 화면 틀(2026-12-24 · v271 진행 UI/UX 보고서): 높이마다 노란 단추 높이 · 구장 그림 잘림 · 맨 아래 빈 자리 · 결과 글자가 뜨는 때
+// 쓰임: NODE_PATH=$(npm root -g) node tools/playbot/frame.js <저장.json> [664,700,740,780,812,844]
+const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
+const J=fs.readFileSync(process.argv[2],'utf8');const HS=(process.argv[3]||'664,700,740,780,812,844').split(',').map(Number);
+(async()=>{const b=await chromium.launch();
+ const open=async(w,h)=>{const c=await b.newContext(w<700?{viewport:{width:w,height:h},isMobile:true,hasTouch:true}:{viewport:{width:w,height:h}});const p=await c.newPage();await p.goto('file://'+path.resolve(__dirname,'../../stoveleague.html'));await p.waitForTimeout(500);await p.evaluate(j=>{UI.closeModal();SL.load(j);UI.setTab('home');UI.closeModal();},J);await p.waitForTimeout(400);return [c,p];};
+ for(const h of HS){const [c,p]=await open(390,h);await p.evaluate(()=>{SL.state().rng=28757;UI.startGame();});await p.waitForTimeout(350);
+  const cut=await p.evaluate(()=>{const f=document.querySelector('.cmfield svg');const F=f.getBoundingClientRect();let e=f,b=1e9;while(e&&e!==document.body){if(getComputedStyle(e).overflow!=='visible')b=Math.min(b,e.getBoundingClientRect().bottom);e=e.parentElement;}const bar=document.querySelector('.cmbar').getBoundingClientRect();return [Math.round(F.bottom-b),Math.round(innerHeight-bar.bottom)];});
+  const ys=new Set();for(let i=0;i<24;i++){const y=await p.evaluate(()=>{const lg=SL.state().liveGame;if(!lg||lg.done)return null;const r=document.querySelector('.cmgo .gold').getBoundingClientRect();return Math.round(r.top+r.height/2);});if(y===null)break;ys.add(y);await p.evaluate(()=>UI.step('half'));await p.waitForTimeout(60);}
+  const end=await p.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(e=>e.getClientRects().length&&/다음날/.test(e.innerText));if(!e)return null;const r=e.getBoundingClientRect();return Math.round(r.top+r.height/2);});
+  console.log(`높이 ${h}: 경기 중 단추 y ${[...ys].sort((a,b)=>a-b).join(' / ')} · 끝난 뒤 ${end} · 구장 아래 잘림 ${cut[0]}px · 맨 아래 빈 자리 ${cut[1]}px`);await c.close();}
+ for(const [w,h] of [[390,780],[1280,800]]){const [c,p]=await open(w,h);await p.evaluate(()=>{SL.state().rng=28757;UI.startGame();UI.set('stepMode','pa');});await p.waitForTimeout(350);const t=await p.evaluate(async()=>{UI.step('pa');const t0=performance.now();for(let i=0;i<60;i++){const e=document.querySelector('.cmres');if(e&&+getComputedStyle(e).opacity>.5)return Math.round(performance.now()-t0);await new Promise(r=>setTimeout(r,50));}return -1;});console.log(`${w}×${h}: 결과 글자가 보이기까지 ${t}ms`);await c.close();}
+ await b.close();})();
