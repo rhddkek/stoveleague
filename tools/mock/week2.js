@@ -1,0 +1,32 @@
+// 둘째 시안(v2 · 2026-12-25) 「한 주」: 지금 게임의 한 주를 실제로 눌러 찍고(왼쪽 · 보고서 조각), 같은 판의 기록을 꺼냄(오른쪽 자료)
+// 쓰임: NODE_PATH=$(npm root -g) node tools/mock/week2.js <씨앗 번호>   → W<번호>/ (사진 · man.json · data.json · 얼굴)
+const {open}=require('./open.js');const fs=require('fs'),path=require('path');const K=+process.argv[2]||151;
+const d=path.join(__dirname,'W'+K);fs.rmSync(d,{recursive:true,force:true});fs.mkdirSync(d,{recursive:true});
+(async()=>{const o=await open({state:'season'}),p=o.p;const man={k:K,taps:[],cuts:[],rects:{}};
+ const rects=()=>p.evaluate(()=>{const m=document.querySelector('#modal .modal');if(!m)return null;const R={};const q=(k,s)=>{const e=m.querySelector(s);if(e){const r=e.getBoundingClientRect();R[k]=[r.left,r.top,r.width,r.height].map(v=>Math.round(v*10)/10);}};const mr=m.getBoundingClientRect();R.modal=[mr.left,mr.top,mr.width,mr.height];
+  q('close','button.close');q('hd','.card.report>.hd');q('stat3','.stat3');q('rdec','.rdec');q('rsgain','.rsgain');q('hw','.hooks.hwtop');q('opbar','.opbar');q('shbar','.shbar');q('card','.card.report');R.chips=[...m.querySelectorAll('.rsgain .ggc>span')].map(e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height,e.innerText];});
+  R.kids=[...(m.querySelector('.card.report')||m).children].map(e=>{const r=e.getBoundingClientRect();return [e.className,Math.round(r.top),Math.round(r.height),(e.innerText||'').replace(/\s+/g,' ').slice(0,70)];});R.text=m.innerText.replace(/\s+/g,' ').slice(0,900);return R;});
+ const tap=async re=>{const b=await o.tap(re);man.taps.push([b.t.slice(0,20),b.x,b.y]);return b;};
+ const cuts=async tag=>{let n=0;for(;;){await p.waitForTimeout(n?350:50);const has=n?await p.evaluate(()=>!!document.getElementById('bigcut')):await p.waitForSelector('#bigcut',{timeout:2500}).then(()=>true).catch(()=>false);if(!has)break;const nm=tag+n;await o.film(d,nm+'_cut',9);await o.shot(d,nm+'_end');man.cuts.push([nm,await p.evaluate(()=>document.getElementById('bigcut').innerText.replace(/\s+/g,' ').slice(0,90))]);await p.touchscreen.tap(195,748);n++;if(n>4)break;}return n;};
+ // 기록 걸기: 하루마다 경기 · 순위표
+ await p.evaluate(()=>{window.__g=[];const f=SL.playDayAuto;SL.playDayAuto=function(){const d=SL.state().day;const r=f.apply(this,arguments);if(r&&r.lg){const u=SL.userTeam();window.__g.push({lg:r.lg,d,rk:SL.rankOf(u),T:SL.standings(u.div).map(t=>[t.id,t.name,t.rec.w,t.rec.l])});}return r;};});
+ const snap=()=>p.evaluate(()=>{const S=SL.state(),u=SL.userTeam(),P={};for(const id of u.roster.concat(u.dev||[])){const x=S.players[id];if(x)P[id]={n:x.name,pos:x.pos,age:x.age,ov:+SL.calcOvr(x).toFixed(2)};}return {day:S.day,rk:SL.rankOf(u),rec:[u.rec.w,u.rec.l],cash:u.cash,T:SL.standings(u.div).map(t=>[t.id,t.name,t.rec.w,t.rec.l]),P,next:S.schedule.filter(g=>g.day>=S.day&&(g.home===u.id||g.away===u.id)).sort((a,b)=>a.day-b.day).slice(0,14).map(g=>[g.day,g.home===u.id?1:0,S.teams[g.home===u.id?g.away:g.home].name])};});
+ const A=await snap();await o.shot(d,'a_home');await p.evaluate(v=>{SL.state().rng=v>>>0;},1000+K*7919);
+ await tap(/^7경기 자동/);const nc=await cuts('b');await p.waitForTimeout(450);await o.shot(d,'d_rep');man.rects.rep=await rects();const B=await snap();
+ const G=await p.evaluate(()=>{const S=SL.state(),u=SL.userTeam();return window.__g.map(({lg,d,rk,T})=>{const my=lg.home===u.id?1:0,nm=id=>S.players[id]?S.players[id].name:String(id);
+   const box=[];for(const id in lg.box){const pl=S.players[id];if(!pl||pl.teamId!==u.id)continue;const b=lg.box[id],o={id:+id,n:pl.name,pos:(lg.pos[my]||{})[id]||pl.pos};for(const k in b)if(b[k])o[k]=b[k];
+     let sc=-9,kind='';if((b.pOuts||0)>0){sc=(b.pOuts/3)*0.55+(b.pSO||0)*0.15-(b.pER||0)*0.8-((b.pR||0)-(b.pER||0))*0.3+(b.pW?1.2:0)+(b.pSV?1.6:0)+(b.pHD?0.6:0);kind='p';}if((b.pa||0)>0){const bs=(b.h||0)+(b.d2||0)*0.4+(b.d3||0)*0.7+(b.hr||0)*1.5+(b.rbi||0)*0.8+(b.r||0)*0.4+(b.bb||0)*0.25+(b.sb||0)*0.4-((b.ab||0)-(b.h||0))*0.15;if(bs>sc){sc=bs;kind='b';}}o.sc=+sc.toFixed(2);o.kind=kind;box.push(o);}
+   const pl=lg.log.filter(x=>x.sc1&&x.pid&&(x.sc1[0]!==x.sc0[0]||x.sc1[1]!==x.sc0[1])).map(x=>({inn:x.inn,half:x.half,t:x.type,pid:x.pid,nm:nm(x.pid),pit:x.pit,pn:nm(x.pit),a:x.sc0.slice(),b:x.sc1.slice(),on:x.on,o0:x.o0,x:String(x.text).replace(/<[^>]+>/g,'').slice(0,110)}));
+   return {d,rk,T,my,opp:S.teams[my?lg.away:lg.home].name,oid:my?lg.away:lg.home,us:lg.score[my],them:lg.score[1-my],inn:lg.inn,innS:lg.innScores,lossP:lg.lossP,box,pl};});});
+ fs.writeFileSync(d+'/data.json',JSON.stringify({K,A,B,G},null,0));
+ // 숙제 → 완료 → 7경기 더
+ const hw=(await o.btns()).find(x=>/^숙제/.test(x.t)&&!x.dis);
+ if(hw){await tap(/^숙제/);await o.film(d,'f_hw',8);await o.shot(d,'f_end');man.rects.done=await p.evaluate(()=>{const m=document.querySelector('#modal .modal');const R={};if(!m)return R;const mr=m.getBoundingClientRect();R.modal=[mr.left,mr.top,mr.width,mr.height];R.kids=[...m.querySelectorAll('*')].filter(e=>e.children.length<6).slice(0,60).map(e=>{const r=e.getBoundingClientRect();return [e.tagName+'.'+String(e.className).slice(0,24),Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height),(e.innerText||'').replace(/\s+/g,' ').slice(0,50)];}).filter(x=>x[3]>20&&x[4]>10);return R;});}
+ await p.evaluate(v=>{SL.state().rng=v>>>0;},3000+12*7919);const nb=(await o.btns()).find(x=>/^7경기 더/.test(x.t)&&!x.dis);
+ if(nb){await tap(/^7경기 더/);const n2=await cuts('g');await p.waitForTimeout(700);await o.shot(d,'g_next');man.next=n2;}
+ man.hw=!!hw;man.nc=nc;fs.writeFileSync(d+'/man.json',JSON.stringify(man,null,1));
+ // 얼굴(시안에 쓸 것): 우리 선수 전부
+ await p.evaluate(()=>UI.closeModal());const ids=Object.keys(A.P).map(Number);for(const id of ids){const s=await p.evaluate(async id=>{UI.closeModal();UI.openPlayer(id);await new Promise(r=>setTimeout(r,120));const im=[...document.querySelectorAll('.modal img')].find(x=>x.naturalWidth===128);return im?im.src:null;},id);if(s&&s.startsWith('data:'))fs.writeFileSync(path.join(__dirname,'as',`r_${id}.png`),Buffer.from(s.split(',')[1],'base64'));}
+ console.log('씨앗',K,'컷',nc,man.cuts.map(c=>c[1]).join(' / '),'| 숙제',!!hw,'| 누름',man.taps.map(t=>t[0]).join(' → '));
+ console.log(A.rec.join('-'),A.rk+'위','→',B.rec.join('-'),B.rk+'위');for(const g of G)console.log(`d${g.d} ${g.my?'홈':'원정'} ${g.opp} ${g.us}:${g.them} ${g.rk}위 ${g.inn}회`);
+ console.log(JSON.stringify(man.rects.rep&&man.rects.rep.kids));console.log(man.rects.rep&&man.rects.rep.text);await o.close();})();

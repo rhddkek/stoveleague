@@ -1,0 +1,42 @@
+/* 둘째 시안(v2): 지금 게임 화면 위에 얹는 조각 — 색 · 글자 크기는 게임 값 그대로(화면에서 읽음: 바탕 #0c0d10 · 창 #111317 · 칸 #181a1f · 줄 #2a2d35 · 글 #eceef2 · 흐린 글 #9aa0ad · 노랑 #f2c14e · 초록 #4cd6a4 · 빨강 #f08a82) */
+#ph.v2{background:#0c0d10;color:#eceef2;font-size:13px;--bg:#111317;--pn:#181a1f;--ln:#2a2d35;--tx:#eceef2;--mu:#9aa0ad;--ac:#f2c14e;--gr:#4cd6a4;--rd:#f08a82}
+#ph.v2 .shot{position:absolute;left:0;top:0;width:390px;height:780px}
+#ph.v2 .dim{position:absolute;inset:0;background:rgba(17,18,21,.55)}
+#sheet{position:absolute;left:0;top:50px;width:390px;height:730px;background:#111317;border-radius:16px 16px 0 0;overflow:hidden}
+#sheet .st{position:absolute;left:0;top:0;width:390px;overflow:hidden;background:#0c1536}
+#sheet .st canvas{position:absolute;left:0;top:0;width:390px;height:552px}
+.pill{position:absolute;height:24px;border-radius:12px;background:rgba(17,19,23,.72);color:#eceef2;font-size:11.5px;line-height:24px;padding:0 10px;white-space:nowrap;z-index:4}
+.crop{position:absolute;background-repeat:no-repeat;background-size:390px 780px}
+.s2{position:absolute;left:14px;width:362px;height:61px;z-index:4}
+.t2{position:absolute;top:0;width:48px;height:61px;border-radius:10px;background:#181a1f;border:1px solid #2a2d35;text-align:center;overflow:hidden}
+.t2 img{width:18px;height:18px;display:block;margin:5px auto 0}
+.t2 i{display:block;font-style:normal;font-size:10.6px;line-height:15px;margin-top:2px;color:#eceef2;white-space:nowrap}
+.t2 b{display:block;font-weight:400;font-size:10.6px;line-height:15px;color:#9aa0ad}
+.t2 .sc{font-family:Gal;font-size:15px;line-height:17px;margin-top:2px;letter-spacing:-.5px;color:#c3c8d2}
+.t2.w .sc,.t2.w b{color:#f2c14e}
+.t2.now{border-color:#f2c14e}
+.h2{position:absolute;left:14px;width:362px;height:48px}
+.h2 .f{position:absolute;left:0;top:2px;width:44px;height:44px;border-radius:10px;background:#21242b;overflow:hidden}
+.h2 .f img{width:100%;height:100%;display:block}
+.h2 b{position:absolute;left:54px;top:5px;font-size:14px;font-weight:600;white-space:nowrap}
+.h2 u{position:absolute;left:54px;top:26px;font-size:11.5px;color:#9aa0ad;text-decoration:none;white-space:nowrap}
+.h2 .rk{position:absolute;right:0;top:2px;height:30px;overflow:hidden;font-family:Gal;font-size:24px;line-height:30px;text-align:right}
+.h2 .dl{position:absolute;right:0;top:31px;font-size:11px;line-height:14px;text-align:right;white-space:nowrap}
+.r2{position:absolute;left:14px;width:362px;height:24px;border-radius:7px}
+.r2 .n{position:absolute;left:4px;top:0;width:20px;line-height:24px;font-family:Gal;font-size:13px;text-align:center;color:#9aa0ad}
+.r2 img{position:absolute;left:30px;top:4px;width:16px;height:16px}
+.r2 b{position:absolute;left:54px;top:0;line-height:24px;font-size:12.5px;font-weight:400}
+.r2 em{position:absolute;right:8px;top:0;line-height:24px;font-style:normal;font-size:11.5px;color:#9aa0ad;font-variant-numeric:tabular-nums}
+.r2.me{background:#21242b}.r2.me b{font-weight:600}.r2.me .n{color:#f2c14e}.r2.me em{color:#eceef2}
+.gh{position:absolute;left:14px;top:675px;width:362px;height:44px;border-radius:12px;border:1px solid #2a2d35;color:#eceef2;font-size:14px;font-weight:600;line-height:42px;text-align:center}
+.cd2{position:absolute;left:14.1px;width:361.8px;border-radius:12px;background:#181a1f}
+.bc{position:absolute;left:12px;height:40px;z-index:4;white-space:nowrap}
+.bc .f{position:absolute;left:0;top:0;width:40px;height:40px;border-radius:10px;overflow:hidden;background:#21242b}
+.bc .f img{width:100%;height:100%;display:block}
+.bc b{position:absolute;left:50px;top:2px;font-size:14px;font-weight:600}
+.bc u{position:absolute;left:50px;top:22px;font-size:11.5px;color:#d5d8e0;text-decoration:none}
+.sc2{position:absolute;z-index:4;white-space:nowrap}
+.sc2 b{display:block;font-size:15px;font-weight:600}
+.sc2 span{font-size:12px;color:#e6e0c8}
+.fc2{position:absolute;overflow:hidden;background:#21242b;border-radius:12px;z-index:5}
+.fc2 img{width:100%;height:100%;display:block}

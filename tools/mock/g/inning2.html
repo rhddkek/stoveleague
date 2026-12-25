@@ -1,0 +1,27 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>한 이닝 비교 · 둘째 시안</title><link rel="stylesheet" href="lib.css"><link rel="stylesheet" href="v2.css"></head><body>
+<div id="cmp"></div>
+<script src="lib.js"></script><script src="inn2.js"></script>
+<script>
+// 둘째 시안(v2) 「한 이닝」 — 화면 · 그림은 지금 게임 그대로. 「이닝 끝까지」를 한 번 누르면 타석이 차례로 지나가고, 점수와 결과 줄은 타구가 떨어진 뒤에 바뀜
+const K=500/390,TAP=1.2,T1=TAP+.05;window.CW=1080;window.CH=1236;window.DUR=T1+INN.dur+1.6;
+const L=[['a_before',0,T1],...[...Array(56)].map((_,i)=>['b_'+String(i).padStart(2,'0'),T1+i*.05,i<55?T1+(i+1)*.05:99])];
+const RR=INN.T.map((x,i)=>[x[0],i?T1+x[1]:0,i===INN.T.length-1?99:i?T1+x[2]:T1]);
+const KO={'2b':'2루타','1b':'안타','3b':'3루타',hr:'홈런',fo:'뜬공',go:'땅볼',so:'삼진',walk:'볼넷'};
+const EV=INN.ev.map((e,i)=>({t:T1+e[1],txt:`${e[2]} · ${e[3]==='hr'?(e[4][1]-(i?INN.ev[i-1][4][1]:2))+'점 ':''}${KO[e[3]]||e[3]}`,runs:e[4][1]-2}));
+const LC=[[0,'3회말 시작 전'],[T1,'마지막 땅볼만 보임']],RC=[[0,'3회말 시작 전'],[T1,'타석이 차례로'],...EV.map(e=>[e.t,e.txt])];
+const HR=EV.find(e=>/홈런/.test(e.txt));
+(async()=>{const c=$('#cmp');css(c,{width:CW+'px',height:CH+'px'});
+ c.innerHTML=`<div class="lab l" style="left:27px"><i>지금</i><span>「이닝 끝까지」</span></div><div class="lab r" style="left:553px"><i>시안 2</i><span>같은 화면 · 같은 그림</span></div>
+ <div class="frame" id="Lf" style="left:27px;top:98px;width:500px;height:1000px"><div class="in" style="transform:scale(${K})">${L.map(x=>`<img class="sh" data-n="${x[0]}" src="../L2/${x[0]}.png">`).join('')}</div></div>
+ <div class="frame" id="Rf" style="left:553px;top:98px;width:500px;height:1000px"><div class="in" style="transform:scale(${K})">${RR.map(x=>`<img class="sh" data-n="${x[0]}" src="../R2/${x[0]}.png">`).join('')}<div class="px" id="pl3" style="position:absolute;left:306px;top:112px;font-size:30px;line-height:30px;color:#6bdc95;text-shadow:0 0 0 #000,2px 2px 0 #0b0f1c,-2px 2px 0 #0b0f1c,2px -2px 0 #0b0f1c,-2px -2px 0 #0b0f1c;transform-origin:0 50%"></div></div></div>
+ <div class="cap" id="lc" style="left:30px;top:1112px"></div><div class="cap" id="rc" style="left:556px;top:1112px"></div>
+ <div class="cnt" id="ln" style="left:32px;top:1172px"></div><div class="cnt" id="rn" style="left:558px;top:1172px"></div><div class="tap" id="lt"></div><div class="tap" id="rt"></div>`;
+ await Promise.all($$('img').map(i=>i.decode().catch(()=>0)));await document.fonts.load('20px Gal','가');render(0);await new Promise(r=>setTimeout(r,200));window.READY=1;})();
+const cur=(T,t)=>{let r=T[0];for(const x of T)if(t>=x[0]-1e-6)r=x;return r;};
+function render(t){
+ for(const [id,T] of [['#Lf',L],['#Rf',RR]])for(const e of $$(id+' img.sh')){const x=T.find(v=>v[0]===e.dataset.n);e.style.visibility=t>=x[1]-1e-6&&t<x[2]-1e-6?'visible':'hidden';}
+ $('#lc').textContent=cur(LC,t)[1];$('#rc').textContent=cur(RC,t)[1];const n=t>=TAP?1:0,rs=Math.max(0,...EV.filter(e=>t>=e.t).map(e=>e.runs));
+ $('#ln').innerHTML=`누름 <b>${n}</b> · 보인 득점 <b>0</b> / 3`;$('#rn').innerHTML=`누름 <b>${n}</b> · 보인 득점 <b>${rs}</b> / 3`;
+ tapAt($('#lt'),t,[[TAP,151*K,581*K]],27,98);tapAt($('#rt'),t,[[TAP,151*K,581*K]],553,98);
+ const p=$('#pl3'),u=t-HR.t;p.textContent='+3';p.style.opacity=u<0?0:Math.min(1,u*8)*(1-seg(u,1.3,1.7));p.style.transform=`scale(${lerp(1.8,1,back(seg(u,0,.3)))})`;}
+</script></body></html>

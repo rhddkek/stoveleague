@@ -1,0 +1,79 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>우승 비교 · 둘째 시안</title><link rel="stylesheet" href="lib.css"><link rel="stylesheet" href="v2.css">
+<style>
+.kt{position:absolute;top:0;width:69px;height:66px;border-radius:12px;background:var(--pn);text-align:center;overflow:hidden}
+.kt small{display:block;font-size:12px;line-height:15px;color:#d5daf0;margin-top:7px}.kt .sc{font-family:Gal;font-size:33px;line-height:36px;color:#fff;letter-spacing:-1px}
+.kt.w{background:#1c5a3d}.kt.l{background:#54303a}.kt .ring{position:absolute;inset:0;border:2.5px solid var(--ac);border-radius:12px;opacity:0}
+.pa{position:absolute;left:12px;width:366px;height:52px;border-radius:12px}.pa b{position:absolute;left:14px;top:0;line-height:50px;font-size:18px;font-weight:500}.pa em{position:absolute;right:14px;top:0;line-height:50px;font-style:normal;font-size:18px;font-weight:600;color:#a4aed3}
+.nv.m div{font-size:12px;color:#a4aed3}
+.yr{position:absolute;text-align:center;width:80px;margin-left:-40px;white-space:nowrap}.yr small{display:block;font-size:15px;color:var(--mu);line-height:18px}
+.kid{position:absolute;width:86px;text-align:center}.kid .f{width:52px;height:52px;border-radius:15px;overflow:hidden;background:#2a3768;margin:0 auto}.kid .f img{width:100%;height:100%;display:block}
+.kid b{display:block;font-size:15px;font-weight:600;line-height:20px;margin-top:3px}.kid span{display:block;font-family:Gal;font-size:22px;line-height:24px;color:var(--gr)}.kid span i{font-style:normal;color:var(--mu)}
+/* 둘째 시안(v2): 경기 화면 · 결산은 지금 것(찍은 사진), 그 사이에 우승 장면만 얹음 — 색은 지금 게임 값 */
+#ph{--bg:#111317;--pn:#181a1f;--rs:#21242b;--tx:#eceef2;--mu:#9aa0ad;--ac:#f2c14e;--gr:#4cd6a4;background:#111317;color:#eceef2}
+.kt,.kt.w,.kt.l{background:#181a1f;box-shadow:inset 0 0 0 1px #2a2d35}.kt.w .sc{color:#f2c14e}.kt.l .sc{color:#9aa0ad}.kt small{color:#9aa0ad}.kt .ring{border-color:#f2c14e}
+.cta{top:716px;height:46px;line-height:44px;border-radius:12px;font-size:15px;color:#15171c}.cta.sub{background:transparent;box-shadow:inset 0 0 0 1px #2a2d35;color:#eceef2}
+.kid .f,.ln .f{background:#21242b}.shot2{position:absolute;left:0;top:0;width:390px;height:780px;z-index:20}
+</style></head><body><div id="cmp"></div>
+<script src="nav.js"></script><script src="lib.js"></script>
+<script>
+window.DUR=13.6;const K=500/390;window.CW=1080;window.CH=1236;
+const KS=[['1차전',7,0],['2차전',2,0],['3차전',1,3],['4차전',5,3],['5차전',9,1]];
+const PA=[['이성호','유격수 땅볼','1아웃'],['강재원','유격수 땅볼','2아웃'],['박정훈','3루수 땅볼','3아웃']],PT=[1.6,2.1,5.0];
+const YR=[['2026','9위',9],['2027','5위',5],['2028','3위',3],['2029','우승',1]];
+const KD=[[448,'윤재윤',54.5,75.0],[439,'여성준',51.7,73.6],[430,'안상민',61.5,76.1],[425,'김민규',63.5,74.2]];
+const phone=`<div id="ph"><div class="st" id="st"><canvas id="cv"></canvas></div>
+<div id="bdg" class="ln" style="z-index:3"><div class="f"><img src="../as/k_3066.png"></div><b>훌리오 페레스</b><u>9회말 2아웃 · 8이닝 1실점</u></div>
+<div class="strip" id="sp">${KS.map((k,i)=>`<div class="kt" style="left:${12+i*74.2}px"><small>${k[0]}</small><div class="sc"></div><div class="ring"></div></div>`).join('')}</div>
+<div class="layer" id="ls">${PA.map((q,i)=>`<div class="pa" style="top:${376+i*58}px"><b>${q[0]}</b><em></em></div>`).join('')}</div>
+<div class="layer" id="rd"><svg width="390" height="150" style="position:absolute;left:0;top:368px" fill="none"><polyline id="pl" stroke="#ffca3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>${YR.map((y,i)=>`<div class="yr"><div class="px" style="font-size:${i===3?44:33}px;line-height:${i===3?46:36}px;color:${i===3?'#ffca3a':'#f7f2e5'}">${y[1]}</div></div>`).join('')}${YR.map((y,i)=>`<div class="yr yy"><small>${y[0]}</small></div>`).join('')}
+ <div style="position:absolute;left:14px;top:524px;font-size:15px;color:var(--mu)" id="kh">첫 시즌부터 함께한 선수</div>${KD.map((k,i)=>`<div class="kid" style="left:${14+i*92}px;top:548px"><div class="f">${face(k[0])}</div><b>${k[1]}</b><span></span></div>`).join('')}</div>
+<div class="cta" id="ct">다음 이닝</div><img class="shot2" id="r0" src="../L3/a_before.png"><img class="shot2" id="r1" src="../L3/d_end.png"></div>`;
+const seq=(n,k,t)=>[...Array(k)].map((_,i)=>[n+'_'+String(i).padStart(2,'0'),t+i*.05,t+(i+1)*.05]);
+const B=seq('b',24,1.45);B[23][2]=5.25;const L=[['a_before',0,1.45],...B,...seq('c',10,5.25),['d_end',5.75,99]];
+const LT=[[1.4,151,631],[5.2,195,439]],RT=[[1.4,151,631],[11.9,195,739]];
+const LC=[[0,'우승까지 이닝 하나'],[1.45,'「승리 · 다음날」'],[5.25,'결산 안 작은 그림']],RC=[[0,'우승까지 이닝 하나'],[1.45,'마지막 타자'],[5.05,'우승'],[8.0,'네 시즌의 길'],[9.6,'함께 온 선수'],[11.95,'시즌 결산 · 지금과 같음']];
+let S;
+(async()=>{await loadImg(Object.assign({},BASE,{bat_gj:A+'bat_gj.png',run_gj:A+'run_gj.png',fg:A+'fld_g_r.png',thr:A+'pit_o-7_r.png'}));const c=$('#cmp');css(c,{width:CW+'px',height:CH+'px'});
+ c.innerHTML=`<div class="lab l" style="left:27px"><i>지금</i><span>한국시리즈 5차전</span></div><div class="lab r" style="left:553px"><i>시안 2</i><span>우승 장면만 얹음</span></div>
+ <div class="frame" id="Lf" style="left:27px;top:98px;width:500px;height:1000px"><div class="in" style="transform:scale(${K})">${L.map(x=>`<img class="sh" data-n="${x[0]}" src="../L3/${x[0]}.png">`).join('')}</div></div>
+ <div class="frame" style="left:553px;top:98px;width:500px;height:1000px"><div class="in" style="transform:scale(${K})">${phone}</div></div>
+ <div class="cap" id="lc" style="left:30px;top:1112px"></div><div class="cap" id="rc" style="left:556px;top:1112px"></div>
+ <div class="cnt" id="ln" style="left:32px;top:1172px"></div><div class="cnt" id="rn" style="left:558px;top:1172px"></div><div class="tap" id="lt"></div><div class="tap" id="rt"></div>`;
+ await Promise.all($$('img').map(i=>i.decode().catch(()=>0)));await document.fonts.load('20px Gal','가');S=new Stage($('#cv'));render(0);await new Promise(r=>setTimeout(r,200));window.READY=1;})();
+const cur=(T,t)=>{let r=T[0];for(const x of T)if(t>=x[0]-1e-6)r=x;return r;};
+function render(t){
+ for(const e of $$('#Lf img.sh')){const x=L.find(v=>v[0]===e.dataset.n);e.style.visibility=t>=x[1]-1e-6&&t<x[2]-1e-6?'visible':'hidden';}
+ $('#lc').textContent=cur(LC,t)[1];$('#rc').textContent=cur(RC,t)[1];$('#ln').innerHTML=t<1.45?'4 : 1로 끝낼 차례':t<5.25?'어느 경기에나 나오는 화면':'위에서 내려 읽는 표';$('#rn').innerHTML=t<1.45?'4 : 1로 끝낼 차례':t<5.05?'아웃 하나까지 보고':t<8?'그림과 글자가 한 번에':t<9.6?'9위에서 네 해 만에':t<11.95?'첫 시즌부터 함께한 얼굴':'그 뒤는 지금 결산 그대로';
+ tapAt($('#lt'),t,LT.map(x=>[x[0],x[1]*K,x[2]*K]),27,98);tapAt($('#rt'),t,RT.map(x=>[x[0],x[1]*K,x[2]*K]),553,98);
+ const zi=eio(seg(t,2.5,2.9)),z2=eio(seg(t,5.0,5.35)),zo=eio(seg(t,7.5,7.95));const h=lerp(lerp(lerp(286,424,zi),552,z2),286,zo);$('#st').style.height=h+'px';$('#sp').style.top=(h+8)+'px';
+ S.begin();const x=S.x;
+ if(t<5.4){const sc=lerp(286/163,424/163,zi);S.park(sc*(1+.12*z2),122.5,-8*z2);S.board('9회말','px',9,1,'gj');const Q=3.72,G=4.15,TH=4.38,O=4.72;
+  const F=(ax,ay,s)=>{S.shadow(ax,ay+.4,s*.2);S.spr('fld_px',0,ax,ay,s);};F(122,86,15);F(80,88,15);F(166,88,15);F(97,103,21);F(149,103,21);
+  // 3루수 · 1루수
+  const g3=t<G-.2?0:t<TH?Math.min(4,Math.floor(seg(t,G-.2,G+.05)*5)):0;S.shadow(60,113.4,5);if(t<TH)S.spr('fg',g3,60,113,24);else S.spr('thr',Math.min(6,3+Math.floor(seg(t,TH,TH+.2)*4)),60,113,24,{flip:false});
+  S.shadow(186,113.4,5);S.spr('ff_px',t>TH+.1?Math.min(4,1+Math.floor(seg(t,TH+.1,O)*4)):0,186,113,24,{flip:true});
+  const pf=t<3.1?0:Math.min(6,Math.floor(seg(t,3.1,3.66)*7));S.pitcher('px',pf);
+  if(zi>.1){const bf=t<3.56?0:Math.min(7,Math.floor(seg(t,3.56,3.86)*8)),ba=seg(t,2.7,2.95)*(1-seg(t,3.95,4.2));S.shadow(98,161.4,10*ba);S.spr('bat_gj',bf,98-6*(1-eo(seg(t,2.7,2.95))),162.5,58,{flip:true,a:ba});
+   if(t>4.0){const u=seg(t,4.0,4.95);S.shadow(lerp(112,176,u),lerp(156,118,u)+.6,4);S.spr('run_gj',Math.floor(t*12)%4,lerp(112,176,u),lerp(156,118,u),27);}}
+  if(t>3.52&&t<Q){const u=seg(t,3.52,Q);S.ball(lerp(117,120,u),lerp(95,143,u*u*.55+u*.45),lerp(.8,1.9,u));}
+  if(t>=Q&&t<Q+.12)S.star(118,142,seg(t,Q,Q+.12));
+  if(t>=Q&&t<G){const u=seg(t,Q,G),b=Math.abs(Math.sin(u*Math.PI*2.5))*10*(1-u);S.ball(lerp(118,62,u),lerp(143,111,u)-b,1.5);}
+  if(t>=TH+.08&&t<O){const u=seg(t,TH+.08,O);for(let i=6;i>0;i--){const v=u-i*.05;if(v>0){const [X,Y]=S.P(lerp(63,183,v),lerp(100,101,v)-12*Math.sin(Math.PI*v));x.globalAlpha=.4*(1-i/7);x.fillStyle='#ffe7a0';x.beginPath();x.arc(X,Y,3.2,0,7);x.fill();}}x.globalAlpha=1;S.ball(lerp(63,183,u),lerp(100,101,u)-12*Math.sin(Math.PI*u),1.3);}
+  if(t>=O&&t<O+.35)S.burst(184,98,seg(t,O,O+.35));if(t>3)S.crowd(t,t>O?1:.35);
+  const ot=back(seg(t,O,O+.22));if(ot>0){x.save();x.translate(195,300);const s=lerp(1.5,1,ot);x.scale(s,s);S.text('경기 끝',0,0,55,'#fff',{a:Math.min(1,ot)*(1-z2)});x.restore();}
+  if(t>=O&&t<O+.3){x.globalAlpha=.4*(1-seg(t,O,O+.3));x.fillStyle='#fff';x.fillRect(0,0,390,552);x.globalAlpha=1;}}
+ const ch=seg(t,5.08,5.35);if(ch>0){const s=lerp(3.36,2.84,zo);S.scene('champ',s*(1+.02*seg(t,5.1,8)),121.5,h,ch,'#0c1c50');S.confetti(t-5.0,90,h,ch*(1-.6*seg(t,9,10.5)));}
+ S.shade(h,lerp(60,100,z2),lerp(.45,.72,z2)*(1-0));
+ const u=back(seg(t,5.35,5.75));if(u>0){const s=lerp(1.9,1,u)*lerp(1,.62,zo);x.save();x.translate(195,lerp(172,262,zo));x.scale(s,s);S.text('우승',0,0,110,'#ffca3a',{a:Math.min(1,seg(t,5.35,5.45)),d:7});x.restore();if(zo<1)S.text('2029 한국시리즈',195,212,22,'#fff',{a:seg(t,5.8,6.0)*(1-zo)});}
+ const a=seg(t,2.75,2.95)*(1-seg(t,4.9,5.05));$('#bdg').style.opacity=a;css($('#bdg'),{top:(h+92)+'px'});
+ $$('.kt').forEach((e,i)=>{const k=KS[i],f=8.0,done=i<4||t>=f+.14,u=i===4?seg(t,f,f+.3):1;e.className='kt'+(done?(k[1]>k[2]?' w':' l'):'');$('.sc',e).textContent=done?k[1]+':'+k[2]:'';$('.ring',e).style.opacity=i===4&&t<f+.5?1:0;e.style.transform=`scaleX(${Math.max(.03,u>0&&u<1?Math.abs(u*2-1):1)}) scale(${i===4?1+.1*Math.sin(Math.PI*seg(t,f+.3,f+.5)):1})`;});
+ show($('#ls'),1-seg(t,2.5,2.75),0,140*zi);
+ $$('.pa').forEach((e,i)=>{const q=seg(t,PT[i],PT[i]+.2),em=$('em',e);em.textContent=q>0?PA[i][1]+' · '+PA[i][2]:'';const act=i===0?t>1.4&&t<PT[0]:t>=PT[i-1]+.2&&t<PT[i];e.style.background=act?'#21242b':'transparent';e.style.opacity=q>0||act||t<1.4?1:.5;});
+ // 네 시즌의 길
+ show($('#rd'),seg(t,8.2,8.4));const X=[48,142,236,334],Y=r=>lerp(58,122,(r-1)/8);const P=YR.map((y,i)=>[X[i],Y(y[2])]);const pu=seg(t,8.45,9.55)*3.4;const pts=[];for(let i=0;i<4;i++){if(pu>=i)pts.push(P[i]);else if(pu>i-1&&i>0){const v=pu-(i-1);pts.push([lerp(P[i-1][0],P[i][0],v),lerp(P[i-1][1],P[i][1],v)]);}}$('#pl').setAttribute('points',pts.map(p=>p.map(v=>v.toFixed(1)).join()).join(' '));
+ const yy=$$('.yr:not(.yy)'),y2=$$('.yy');yy.forEach((e,i)=>{const q=back(seg(pu,i-.05,i+.3)),hh=i===3?46:36;css(e,{left:P[i][0]+'px',top:(368+P[i][1]-hh-8)+'px'});e.style.opacity=Math.min(1,q);e.style.transform=`scale(${lerp(1.7,1,q)})`;});y2.forEach((e,i)=>{css(e,{left:P[i][0]+'px',top:(368+P[i][1]+9)+'px'});e.style.opacity=seg(pu,i-.05,i+.3);});
+ $('#kh').style.opacity=seg(t,9.5,9.7);$$('.kid').forEach((e,i)=>{const s=9.6+i*.14,q=eo(seg(t,s,s+.3)),k=KD[i],v=eo(seg(t,s+.2,s+1.3));e.style.opacity=q;e.style.transform=`translateY(${(22*(1-q)).toFixed(1)}px)`;$('span',e).innerHTML=`<i>${Math.round(k[2])}→</i>${Math.round(lerp(k[2],k[3],v))}`;});
+ $('#r0').style.opacity=1-seg(t,1.45,1.75);$('#r0').style.visibility=t<1.75?'visible':'hidden';$('#r1').style.opacity=seg(t,11.95,12.2);$('#r1').style.visibility=t>=11.95?'visible':'hidden';
+ const ct=$('#ct'),lb=t<1.44?'다음 이닝':t<8.1?'건너뛰기':'시즌 결산';ct.textContent=lb;ct.className='cta'+(lb==='건너뛰기'?' sub':'');ct.style.transform=`scale(${1-.04*Math.sin(Math.PI*seg(t,11.85,12.03))})`;
+}
+</script></body></html>

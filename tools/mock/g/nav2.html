@@ -1,0 +1,25 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>화면 사이 비교 · 둘째 시안</title><link rel="stylesheet" href="lib.css"></head><body>
+<div id="cmp"></div>
+<script src="lib.js"></script>
+<script>
+// 둘째 시안(v2) 「화면 사이」 — 오른쪽도 지금 게임을 그대로 찍은 것. 다른 점은 화면을 바꾸는 순간을 브라우저의 화면 전환 기능으로 감싼 것뿐(nav2.js)
+const K=500/390;window.CW=1080;window.CH=1236;window.DUR=9.6;
+const seq=(n,k,t)=>[...Array(k)].map((_,i)=>[n+'_'+String(i).padStart(2,'0'),t+i*.05,t+(i+1)*.05]);
+const L=[['b_end',0,.95],['c_end',.95,1.95],...seq('d',5,1.95),['d_end',2.2,3.25],...seq('n',4,3.25),['n_end',3.45,4.65],['e_end',4.65,5.95],['g_end',5.95,7.45],['h_end',7.45,99]];
+const R=[['a_roster',0,.95],...seq('c',5,.95),['c_end',1.2,1.95],...seq('d',8,1.95),['d_end',2.35,3.25],...seq('n',8,3.25),['n_end',3.65,4.65],...seq('e',8,4.65),['e_end',5.05,5.95],...seq('g',8,5.95),['g_end',6.35,7.45],...seq('h',8,7.45),['h_end',7.85,99]];
+const T=[[.9,195,368],[1.9,331,487],[3.2,97,197],[4.6,353,197],[5.9,163,754],[7.4,33,754]],JUMP=[.9,4.6,5.9,7.4];
+const LC=[[0,'명단'],[.95,'줄이 툭 펼쳐짐'],[1.95,'창이 뜸'],[3.25,'창이 다시 뜸'],[4.65,'툭 사라짐'],[5.95,'툭 바뀜'],[7.45,'툭 바뀜']],RC=[[0,'명단'],[.95,'줄이 펼쳐짐'],[1.95,'얼굴이 카드로 커짐'],[3.25,'옆으로 밀려 다음 선수'],[4.65,'얼굴이 제 줄로'],[5.95,'옆 칸으로 밀림'],[7.45,'왔던 쪽으로 돌아옴']];
+(async()=>{const c=$('#cmp');css(c,{width:CW+'px',height:CH+'px'});
+ c.innerHTML=`<div class="lab l" style="left:27px"><i>지금</i><span>v271 실제 화면</span></div><div class="lab r" style="left:553px"><i>시안 2</i><span>게임 그대로 + 전환</span></div>
+ <div class="frame" id="Lf" style="left:27px;top:98px;width:500px;height:1000px"><div class="in" style="transform:scale(${K})">${L.map(x=>`<img class="sh" data-n="${x[0]}" src="../L4/${x[0]}.png">`).join('')}</div></div>
+ <div class="frame" id="Rf" style="left:553px;top:98px;width:500px;height:1000px"><div class="in" style="transform:scale(${K})">${R.map(x=>`<img class="sh" data-n="${x[0]}" src="../N2/${x[0]}.png">`).join('')}</div></div>
+ <div class="cap" id="lc" style="left:30px;top:1112px"></div><div class="cap" id="rc" style="left:556px;top:1112px"></div>
+ <div class="cnt" id="ln" style="left:32px;top:1172px"></div><div class="cnt" id="rn" style="left:558px;top:1172px"></div><div class="tap" id="lt"></div><div class="tap" id="rt"></div>`;
+ await Promise.all($$('img').map(i=>i.decode().catch(()=>0)));render(0);await new Promise(r=>setTimeout(r,200));window.READY=1;})();
+const cur=(T,t)=>{let r=T[0];for(const x of T)if(t>=x[0]-1e-6)r=x;return r;};
+function render(t){
+ for(const [id,F] of [['#Lf',L],['#Rf',R]])for(const e of $$(id+' img.sh')){const x=F.find(v=>v[0]===e.dataset.n);e.style.visibility=t>=x[1]-1e-6&&t<x[2]-1e-6?'visible':'hidden';}
+ $('#lc').textContent=cur(LC,t)[1];$('#rc').textContent=cur(RC,t)[1];const n=T.filter(x=>t>=x[0]).length;
+ $('#ln').innerHTML=`누름 <b>${n}</b> · 한순간에 바뀜 <b>${JUMP.filter(x=>t>=x).length}</b>`;$('#rn').innerHTML=`누름 <b>${n}</b> · 한순간에 바뀜 <b>0</b>`;
+ tapAt($('#lt'),t,T.map(x=>[x[0],x[1]*K,x[2]*K]),27,98);tapAt($('#rt'),t,T.map(x=>[x[0],x[1]*K,x[2]*K]),553,98);}
+</script></body></html>
