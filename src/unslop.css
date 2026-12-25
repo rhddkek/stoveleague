@@ -2044,3 +2044,25 @@ html.onep .modal>.close+.hf{margin-top:-44px}html.onep .hf .hft{padding-right:84
 @media (max-height:690px){html.onep .facgrid.fpic .fpp{aspect-ratio:5/2}}
 .tsc>.mic{flex:none;width:52px;height:52px;display:grid;place-items:center;border-radius:12px;background:var(--sunk)}.tsc>.mic svg{width:28px;height:28px}
 html.onep .modal.clin:not(.pg2)>.close{top:-6px}
+
+/* ===== v272 (R246): 경기 준비 창 전력 한 줄 · 지친 선발 · 중계 속도 단추 · 주자 이름표 누름 · 화면 사이 전환 ===== */
+.pmvs2 .pmvsw{display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.1}
+.pmpw{font-size:12px;font-weight:500;color:var(--muted);white-space:nowrap;display:flex;flex-direction:column;align-items:center;gap:1px}
+.pmpw i{font-style:normal;font-size:12px;font-weight:600;color:var(--text)}.pmpw.up i{color:#4cd6a4}.pmpw.dn i{color:#f08a82}
+.pmspc.tired small i{color:#f08a82}.pmspc.tired .pbar u{background:#f08a82!important}.pmsp2:has(.pmspc.tired){align-items:stretch}.pmsp2:has(.pmspc.tired)>:not(.pmspc){align-self:center}.pmtired{display:block;color:#f08a82!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;font-size:12px!important;font-weight:600;padding:4px 0!important;margin:0!important;min-height:0!important;height:auto!important;white-space:nowrap;text-align:left}
+.cmgo .cmspd{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:52px;border:1px solid var(--line,#2a2d35)!important;border-radius:12px!important;background:#1a1d24!important;color:var(--text)!important;font-size:15px;font-weight:600;padding:0 8px}
+.cmgo .cmspd small{font-size:11.5px;font-weight:500;color:var(--muted)}
+.ftag.tap{pointer-events:auto;cursor:pointer;border-color:rgba(242,193,78,.8)}.ftag.tap::after{content:"";position:absolute;inset:-12px}
+::view-transition-group(*){animation-duration:.3s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.2s}::view-transition-group(pface){z-index:5}
+@keyframes vOL{to{transform:translateX(-22%);opacity:0}}@keyframes vIR{from{transform:translateX(100%)}}@keyframes vOR{to{transform:translateX(22%);opacity:0}}@keyframes vIL{from{transform:translateX(-100%)}}
+@keyframes vUp{from{transform:translateY(46px);opacity:0}}@keyframes vDn{to{transform:translateY(46px);opacity:0}}
+html.vt-l .nav>.in,html.vt-r .nav>.in{view-transition-name:nav}html.vt-l .club,html.vt-r .club{view-transition-name:hdr}
+html.vt-l::view-transition-old(root){animation:vOL .3s cubic-bezier(.2,.8,.2,1) both}html.vt-l::view-transition-new(root){animation:vIR .3s cubic-bezier(.2,.8,.2,1) both}
+html.vt-r::view-transition-old(root){animation:vOR .3s cubic-bezier(.2,.8,.2,1) both}html.vt-r::view-transition-new(root){animation:vIL .3s cubic-bezier(.2,.8,.2,1) both}
+html.vt-m .modal,html.vt-c .modal,html.vt-cr .modal{animation:none!important;view-transition-name:card}html.vt-m #modal,html.vt-c #modal,html.vt-cr #modal{animation:none!important}
+html.vt-m::view-transition-new(card):only-child{animation:vUp .3s cubic-bezier(.2,.8,.2,1) both}html.vt-m::view-transition-old(card):only-child{animation:vDn .26s cubic-bezier(.4,0,.6,1) both}
+html.vt-c::view-transition-old(card){animation:vOL .28s cubic-bezier(.2,.8,.2,1) both}html.vt-c::view-transition-new(card){animation:vIR .28s cubic-bezier(.2,.8,.2,1) both}
+html.vt-cr::view-transition-old(card){animation:vOR .28s cubic-bezier(.2,.8,.2,1) both}html.vt-cr::view-transition-new(card){animation:vIL .28s cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+.fstl{cursor:pointer;pointer-events:all}.fstlr{pointer-events:none}.fstlr.arm .r{stroke:#f2c14e;stroke-width:2.4;stroke-dasharray:none}.ftag.tap.arm{background:#f2c14e;border-color:#f2c14e}.ftag.tap.arm b,.ftag.tap.arm span,.ftag.tap.arm span::before{color:#14161c}.cmv:not(.gp) .fstl,.cmv:not(.gp) .fstlr{display:none}

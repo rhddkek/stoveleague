@@ -1230,12 +1230,13 @@ function cmField(lg,my,B,P){const fx0=lg.fx;const F=fx0&&fx0.n===(lg.evN||0)&&!(
       if(sp){const pzl=lg.pz&&lg.pz.l&&lg.pz.l.length?lg.pz.l[lg.pz.l.length-1]:null;const sw=fresh&&F&&F.t==='p'&&pzl&&['w','f','x'].includes(pzl[0]);const late=pa&&!stealNow;
         sv+=sprTag('bat',lh?197:163,286,batCol(lg.half),{flip:!lh,hide0:late,play:sw?{dur:.45,begin:.28}:null,inner:late?`<set attributeName="opacity" to="1" begin="${(Math.max(endT,HIT_T)+.15).toFixed(2)}s"/>`:''});}
       sv+=`<circle class="fbat${sp?' sprh':''}" r="7" cx="${lh?196:164}" cy="288" style="fill:${batCol(lg.half)}"${wait?` opacity="0"><animate attributeName="opacity" from="0" to="1" begin="${(endT+.1).toFixed(2)}s" dur=".25s" fill="freeze"/></circle>`:'/>'}`;}}
-  sv+=fLab+`</svg>`;
+  if(lg.half===my&&!lg.done){const sp=SL.stealPlan(lg,my);const fi=endT>.2?` opacity="0"><animate attributeName="opacity" from="0" to="1" begin="${(endT+.1).toFixed(2)}s" dur=".25s" fill="freeze"/>`:'>';lg.bases.forEach((x,i)=>{if(!x)return;const q=fxB(i);const on=sp&&sp.pids.includes(x.pid);if(sp&&!on)return;sv+=`${on?`<g class="fstlr"${fi}<circle cx="${q[0]}" cy="${q[1]+1}" r="10" fill="none" stroke="rgba(0,0,0,.55)" stroke-width="3.2"/><circle class="r" cx="${q[0]}" cy="${q[1]+1}" r="10" fill="none" stroke="#ffe08a" stroke-width="1.6" stroke-dasharray="3.2 2.6"/></g>`:''}<circle class="fstl" cx="${q[0]}" cy="${q[1]-5}" r="19" fill="transparent" onclick="UI.runTap()"><title>도루</title></circle>`;});}   /* v272 (R246-4): 세로 중계는 이름표가 없어 주자 자리를 누름 — 뛸 주자(stealPlan) 발밑에 점선 고리 · 한 번 누르면 예고(고리 실선 + 알림 「성공 n%」) · 한 번 더 누르면 실행 */
+   sv+=fLab+`</svg>`;
   const pct=(p)=>`left:${(p[0]/FX_W*100).toFixed(1)}%;top:${(p[1]/FX_H*100).toFixed(1)}%`;
   let h=`<div class="cmf cmf2"><div class="fld${ui.gp&&artHas('park_night')?' art-park_night':''}">${sv}`;
   // 주자 이름표
   const TP=[[252,262],[180,158],[108,262]];
-  tags.forEach(t=>{const r=S.players[t.pid];if(!r)return;h+=`<div class="ftag f${t.b+1}" style="${pct(TP[t.b])}${t.late?`;animation-delay:${t.late.toFixed(2)}s`:''}"${t.late?' data-late="1"':''}><b>${esc(r.name)}</b><span>${Math.round(r.attrs.speed)}</span></div>`;});
+  tags.forEach(t=>{const r=S.players[t.pid];if(!r)return;h+=`<div class="ftag f${t.b+1}${lg.half===my&&!lg.done?' tap':''}" style="${pct(TP[t.b])}${t.late?`;animation-delay:${t.late.toFixed(2)}s`:''}"${t.late?' data-late="1"':''}${lg.half===my&&!lg.done?' onclick="UI.runTap()" role="button" aria-label="도루"':''}><b>${esc(r.name)}</b><span>${Math.round(r.attrs.speed)}</span></div>`;});
   // 타자 이름표 (왼쪽 아래 파울 지역)
   if(B&&(!F||F.half===lg.half))h+=`<div class="fbt"><b>${esc(B.name)}</b><span>${lg.bat[lg.half]+1}번 · 타격${Math.round((B.attrs.contact+B.attrs.power)/2)} · ${esc(seasonBrief(B,lg).split(' · ')[0])}</span></div>`;
   // 스트라이크 존 (오른쪽 아래): 이번 타석 투구 — 없으면 직전 타석
@@ -1272,7 +1273,7 @@ function cmControls(lg,my,B,P){const off=lg.half===my;const cur=SL.tacNow(lg);co
   if(!off&&P&&bp&&!lg.done){const st=pitSta(lg,P);if(st.pct<=15)h+=`<button class="cmwarn" onclick="UI.pitchMenu()"><b>${esc(P.name)} ${st.pc}구 · 체력 ${st.pct}%</b><span>불펜 보기 ›</span></button>`;}
   if(md==='ud'&&US.length){const nx=un||(()=>{const L=lg.lineup[my];const i0=lg.half===my?lg.bat[my]:lg.bat[my];for(let j=0;j<L.length;j++){const id=L[(i0+j)%L.length];const x=US.find(u=>u.b.id===id);if(x)return x;}return US[0];})();h+=`<div class="cmud">⚡ ${un?'지금':'다음'} 언더독 · ${esc(nx.b.name)} ${SL.gradeOf(SL.calcOvr(nx.b))} ${Math.round(SL.calcOvr(nx.b))} · 장비 vs ${esc(nx.P.name)} ${SL.gradeOf(SL.calcOvr(nx.P))} ${Math.round(SL.calcOvr(nx.P))}</div>`;}   /* v232 (R205) */
   const udEnd=ui.stepMode==='ud'&&!US.length&&!lg.done&&lg.udSeen&&S.udw&&S.udw.pend;   /* v235 (R208): 언더독 기회가 끝나면(상대 선발 강판) 노랑 = 결과만 — 한 경기 누름이 9 ~ 22이던 것 */
-  h+=`<div class="cmgo"><button class="gold big" onclick="${udEnd?`UI.set('stepMode','${esc(ui.dmode&&ui.dmode!=='ud'?ui.dmode:'half')}');UI.step('game')`:`UI.step('${md}')`}">${udEnd?'결과만 ▶':md==='to'?`${toI}회까지 자동 ▶▶`:md==='ud'?'⚡ 언더독 타석 ▶':esc(M[2])+' ▶'}</button><button class="cmmd" onclick="UI.cmSheet('mode')" aria-label="진행 방식 바꾸기"><small>진행 방식</small>${esc(M[1])} ▾</button></div>`;
+  h+=`<div class="cmgo"><button class="gold big" onclick="${udEnd?`UI.set('stepMode','${esc(ui.dmode&&ui.dmode!=='ud'?ui.dmode:'half')}');UI.step('game')`:`UI.step('${md}')`}">${udEnd?'결과만 ▶':md==='to'?`${toI}회까지 자동 ▶▶`:md==='ud'?'⚡ 언더독 타석 ▶':esc(M[2])+' ▶'}</button>${ui.gp&&PREF.motion!==false?`<button class="cmspd" onclick="UI.spdCycle(this)" aria-label="연출 속도 바꾸기"><small>속도</small>×${+PREF.gspd||1}</button>`:''}<button class="cmmd" onclick="UI.cmSheet('mode')" aria-label="진행 방식 바꾸기"><small>진행 방식</small>${esc(M[1])} ▾</button></div>`;
   if(md==='to')h+=`<div class="toinn small">구간 진행: ${toI}회 시작까지 자동 → 그다음부터 <b>${DM_KO[ui.dmode||'half']}</b> <button class="lnk" onclick="UI.cmSheet('mode')">바꾸기</button></div>`;
   const gi=k=>ui.gp?pxSvg(k,20):'';h+=`<div class="cmbar"><button onclick="UI.cmSheet('tac')">${gi(off?'flag':'shield')}${off?'작전지시':'수비 작전'}</button><button onclick="UI.sheet2('detail')">${gi('chart')}대결정보</button><button onclick="UI.cmSheet('sub')" ${bench||bp?'':'disabled'}>${gi('swap')}선수교체</button><button onclick="UI.cmSheet('lineup')">${gi('board')}라인업</button></div>`;
   return h+`</div>`;}
@@ -2198,17 +2199,17 @@ function teamPow(t){const P=id=>S.players[id];const lu=(t.lineup||[]).map(P).fil
   return {bat:Math.round(avg(lu.map(p=>SL.offVal(p)))),pit:Math.round(avg(pit.map(p=>SL.calcOvr(p)))),def:Math.round(avg(lu.filter(p=>t.pos[p.id]&&t.pos[p.id]!=='DH').map(p=>Math.max(10,(p.attrs.defense||50)-SL.posPenalty(p,t.pos[p.id])))))};}
 function prematchHtml(M){const ut=SL.userTeam();const O=S.teams[M.op.id];const P=id=>S.players[id];const nm=id=>esc(P(id).name);const f3=x=>x.toFixed(3).replace(/^0/,'');const n=M.n;const played=M.me.agg.g>0;const art=typeof ASSETS!=='undefined'&&ASSETS.stadiumHome;
   const a=teamPow(ut),b=teamPow(O);const msp=M.me.sp?P(M.me.sp.pid):null,osp=M.op.sp?P(M.op.sp.pid):null;const w5=M.op.last5.filter(x=>x==='W').length,l5=M.op.last5.filter(x=>x==='L').length;const k0=M.key[0];const B=SL.bossInfo(O.id);
-  const spc=(p,sure)=>p?`<div class="pmspc" onclick="UI.closeModal();UI.openPlayer(${p.id})">${face(p,64)}<div><b>${esc(p.name)} <small>${p.pos}</small> <em>${gv(SL.calcOvr(p))}</em></b><small>체력 <i>${condPct(p)}%</i>${sure?'':' · 예상'}</small><span class="pbar"><i><u style="width:${condPct(p)}%"></u></i></span></div></div>`:'<div class="pmspc none">선발 미정</div>';
+  const spc=(p,sure,mine)=>p?`<div class="pmspc${mine&&(p.fatigue||0)>=40?' tired':''}" onclick="UI.closeModal();UI.openPlayer(${p.id})">${face(p,64)}<div><b>${esc(p.name)} <small>${p.pos}</small> <em>${gv(SL.calcOvr(p))}</em></b><small>체력 <i>${condPct(p)}%</i>${sure?'':' · 예상'}${mine&&(p.fatigue||0)>=40?` <button class="lnk pmtired" onclick="event.stopPropagation();UI.closeModal();UI.go('roster','pitch')">선발 바꾸기 ›</button>`:''}</small><span class="pbar"><i><u style="width:${condPct(p)}%"></u></i></span></div></div>`:'<div class="pmspc none">선발 미정</div>';
   const bar=(k,x,y)=>`<div class="pmbar"><span>${k}</span><b class="${x>=y?'hi':''}">${x}</b><i><u style="width:${Math.round(x/(x+y||1)*100)}%"></u></i><b class="r">${y}</b></div>`;
   const pen=(ut.bullpen||[]).map(P).filter(Boolean);const penC=pen.length?Math.round(pen.reduce((s,p)=>s+condPct(p),0)/pen.length):100;const sd=msp&&osp?Math.round(SL.calcOvr(msp))-Math.round(SL.calcOvr(osp)):0;
   const rep=[msp&&osp?(sd>=3?'선발 우세':sd<=-3?'선발 열세':'선발 비슷'):'선발 미정',penC<80?'불펜 체력 주의':'불펜 체력 양호'];const today=M.day===S.day&&S.phase==='season'&&!S.liveGame&&!!SL.userGameToday();
   const row=(k,x,y,ka,kb)=>`<tr><td class="tn">${k}</td><td class="tr"><b>${x}</b> <small class="dim">${ka}위</small></td><td class="tr"><b>${y}</b> <small class="dim">${kb}위</small></td></tr>`;
   const PH=opOn(),low=PH&&innerHeight<740;   /* v271 (R245 — 평가봇 v270 ①: 첫 쪽 30%만 차고 준비 훈련은 넷째 쪽): 휴대폰 = 첫 쪽 맞대결 + 라인업 · 둘째 쪽 준비 훈련부터 / 낮은 화면(740 미만)은 첫 쪽 맞대결 + 준비 훈련 + 전력, 라인업은 둘째 쪽 */
-  const prep=S.phase==='season'&&!M.post?`<div data-op="keep" data-opl="준비 훈련">${prepHtml()}</div>`:'';const lus=pmLineups(ut,O);const box=`<div class="pmbox" data-op="keep"><div class="t">팀 전력 비교 <span><i class="a"></i>${esc(tShort(ut))} <i class="b"></i>${esc(tShort(O))}</span></div>${bar('타격',a.bat,b.bat)}${bar('투수',a.pit,b.pit)}${bar('수비',a.def,b.def)}</div>`;const repo=`<div class="pmrep"><b>경기 보고</b><span><em>${rep[0]}</em> · ${rep[1]}</span></div>`;
+  const prep=S.phase==='season'&&!M.post?`<div data-op="keep" data-opl="준비 훈련">${prepHtml()}</div>`:'';const pwA=Math.round((a.bat+a.pit+a.def)/3),pwB=Math.round((b.bat+b.pit+b.def)/3);const pwV=pwA-pwB>=2?'우세':pwA-pwB<=-2?'열세':'비슷';const pw=`<small class="pmpw ${pwV==='우세'?'up':pwV==='열세'?'dn':''}">전력 ${pwA} : ${pwB}<i>${pwV}</i></small>`;   /* v272 (R246-1): 맞대결 머리에 전력 한 줄 — 아래 막대 세 줄(타격 · 투수 · 수비)의 평균, 차이 2 이상이면 우세/열세 */const lus=pmLineups(ut,O);const box=`<div class="pmbox" data-op="keep"><div class="t">팀 전력 비교 <span><i class="a"></i>${esc(tShort(ut))} <i class="b"></i>${esc(tShort(O))}</span></div>${bar('타격',a.bat,b.bat)}${bar('투수',a.pit,b.pit)}${bar('수비',a.def,b.def)}</div>`;const repo=`<div class="pmrep"><b>경기 보고</b><span><em>${rep[0]}</em> · ${rep[1]}</span></div>`;
   return `<div class="pm2"><h3 class="pmh">경기 준비</h3>
-  <div class="pmvs2">${emblem(ut,48)}<b>${esc(ut.name)}</b><span class="vs">VS</span><b>${esc(O.name)}</b>${emblem(O,48)}</div><div class="pmwhen"><span>${M.home?'홈':'원정'}</span><span>${esc(dayDate(M.day))}</span><span>${esc(M.park)}</span></div>
+  <div class="pmvs2">${emblem(ut,48)}<b>${esc(ut.name)}</b><span class="vs pmvsw">VS${pw}</span><b>${esc(O.name)}</b>${emblem(O,48)}</div><div class="pmwhen"><span>${M.home?'홈':'원정'}</span><span>${esc(dayDate(M.day))}</span><span>${esc(M.park)}</span></div>
   ${art?`<div class="pmart" style="background-image:url(${art})"></div>`:''}
-  <div class="pmsp2">${spc(msp,M.me.sp&&M.me.sp.sure)}<span class="vs">VS</span>${spc(osp,M.op.sp&&M.op.sp.sure)}</div>
+  <div class="pmsp2">${spc(msp,M.me.sp&&M.me.sp.sure,1)}<span class="vs">VS</span>${spc(osp,M.op.sp&&M.op.sp.sure)}</div>
   ${low?'':lus}${PH?prep:''}${low?repo:''}
   ${low?lus:box}
   <div class="pmrow"><b>상대 핵심 정보</b><span><small>최근 ${M.op.last5.length||0}경기</small><em><i class="up">${w5}승</i> <i class="dn">${l5}패</i></em></span><span ${k0?`onclick="UI.closeModal();UI.openPlayer(${k0.pid})"`:''}><small>주의 타자</small><em>${k0?`${nm(k0.pid)} <small>${P(k0.pid).pos}</small> ${gv(k0.ovr)}`:'-'}</em></span></div>
@@ -3733,3 +3734,29 @@ A.cardUp=function(pid){ui.cardUp=pid;A.entryUp(pid);};
 /* 검사 도구용: 고른 칸 · 탭 상태를 통째로 떠 두었다 되돌림(tools/playbot/spend.js — 단추를 수천 번 누를 때 앞 누름이 남긴 칸이 섞이지 않게) */
 A.uiSnap=function(j){if(!j)return JSON.stringify(ui,(k,v)=>typeof v==='function'||(typeof Node!=='undefined'&&v instanceof Node)?undefined:v);for(const k of Object.keys(ui))delete ui[k];Object.assign(ui,JSON.parse(j));};
 A.chk271={toast:(m,t)=>toast(m,t),spare:()=>cashSpare(SL.userTeam())};   /* v271 검사용 */
+
+// ===================== v272 (R246 — 진행 UI/UX 1 · 경기 한 판 + 화면 전환) =====================
+/* 중계 속도 단추: 진행 단추 옆에서 ×1 → ×2 → ×4 (진행 방식 창의 같은 값 PREF.gspd · 다음 장면부터 그 속도) */
+A.spdCycle=function(b){const k=+PREF.gspd||1;const n=k===1?2:k===2?4:1;PREF.gspd=n;prefSave();if(b){const t=b.lastChild;if(t&&t.nodeType===3)t.nodeValue='×'+n;else b.textContent='×'+n;}try{gspdApply();}catch(e){}};
+/* 주자 이름표를 누르면 도루(1 · 2루면 이중 도루) — 못 쓰면 작전 창과 같은 이유 */
+A.runTap=function(){const lg=SL.state().liveGame;if(!lg||lg.done)return;const my=sideOf();if(lg.half!==my)return;const sp=SL.stealPlan(lg,my);
+  if(!sp){const c=SL.tacOk(lg,my,'steal');toast('도루 불가'+(c&&c.why?' · '+c.why:''));return;}
+  const key=[lg.paCount,lg.balls,lg.strikes,lg.outs,sp.k,sp.pid,lg.log.length].join('|');const rings=()=>[...document.querySelectorAll('.cmv .fstlr,.ftag.tap')];
+  if(ui.stArm&&ui.stArm.key===key&&Date.now()-ui.stArm.t<4000){ui.stArm=null;A.tac(sp.k);return;}   /* 같은 상황에서 두 번째 누름 = 실행 */
+  ui.stArm={key,t:Date.now()};rings().forEach(e=>e.classList.add('arm'));setTimeout(()=>{if(ui.stArm&&ui.stArm.key===key&&Date.now()-ui.stArm.t>=3900){ui.stArm=null;rings().forEach(e=>e.classList.remove('arm'));}},4000);
+  const p=S.players[sp.pid];toast(`${sp.k==='dsteal'?'이중 도루':esc(p?p.name:'주자')+' '+(sp.from===0?'2루':'3루')+' 도루'} · 성공 ${Math.round(sp.pr*100)}% · 한 번 더 누르면 실행`);};
+/* 화면 사이 전환(둘째 시안 4): 하단 탭 = 좌우 · 선수 카드 열기/닫기 = 아래에서 + 얼굴이 이어짐 · 다음 선수 = 옆으로.
+   누름을 가로채 같은 누름을 화면 전환 안에서 다시 실행(손댄 함수 없음). 「움직임」 끔 · 경기 중 · 자동 검사(navigator.webdriver, window.__vtTest로 켬) · 지원 안 하는 브라우저 = 예전대로 */
+function vtOn(){try{return typeof document.startViewTransition==='function'&&PREF.motion!==false&&!!S&&!S.liveGame&&(!navigator.webdriver||!!window.__vtTest)&&!document.documentElement.dataset.vt;}catch(e){return false;}}
+function vtPlan(el){const oc=String(el.getAttribute('onclick')||'');const vis=e=>e&&e.getClientRects().length>0;const md=document.querySelector('#modal .modal');const card=md&&md.querySelector('.pck');
+  let m=oc.match(/^UI\.navTap\('(\w+)'\)$/);if(m&&!md){if(m[1]===ui.tab&&!ui.view)return null;const ks=[...document.querySelectorAll('.nav button[onclick^="UI.navTap("]')].map(b=>(b.getAttribute('onclick').match(/'(\w+)'/)||[])[1]);const i=ks.indexOf(ui.tab),j=ks.indexOf(m[1]);return {cls:j>=i?'vt-l':'vt-r'};}
+  if(/^UI\.pcStep\(-?1\)$/.test(oc)&&card)return {cls:oc.includes('-1')?'vt-cr':'vt-c'};
+  if(card&&el.matches('button.close,.modal>.close')){const f=[...md.querySelectorAll('img.av')].filter(vis).sort((x,y)=>y.width-x.width)[0];const pid=ui.pcCur;return {cls:'vt-m',f0:f,f1:()=>[...document.querySelectorAll(`#app img.av[data-pid="${pid}"]`)].filter(vis)[0]};}
+  m=oc.match(/^UI\.(sqTap|openPlayer|pcard)\((\d+)\)$/);if(m&&!md&&mflow()&&cardOn()){const f=[...el.querySelectorAll('img.av')].filter(vis)[0]||(el.matches('img.av')?el:null)||[...document.querySelectorAll(`#app img.av[data-pid="${m[2]}"]`)].filter(vis).sort((x,y)=>y.width-x.width)[0]||null;return {cls:'vt-m',f0:f,f1:()=>{const d=document.querySelector('#modal .modal');return d&&d.querySelector('.pck')?[...d.querySelectorAll('img.av')].filter(vis).sort((x,y)=>y.width-x.width)[0]:null;}};}
+  return null;}
+if(typeof window!=='undefined'&&!window.__slVt){window.__slVt=1;window.addEventListener('click',e=>{try{if(!e.isTrusted||!vtOn())return;const el=e.target&&e.target.closest?e.target.closest('button,[onclick]'):null;if(!el||el.disabled)return;const P=vtPlan(el);if(!P)return;
+    e.preventDefault();e.stopImmediatePropagation();const H=document.documentElement;H.dataset.vt=1;H.classList.add(P.cls);if(P.f0)P.f0.style.viewTransitionName='pface';let f1=null;
+    const done=()=>{H.classList.remove(P.cls);delete H.dataset.vt;if(f1)f1.style.viewTransitionName='';if(P.f0)P.f0.style.viewTransitionName='';};
+    let t;try{t=document.startViewTransition(()=>{if(P.f0)P.f0.style.viewTransitionName='';el.click();try{f1=P.f1?P.f1():null;if(f1)f1.style.viewTransitionName='pface';}catch(x){}});}catch(x){done();el.click();return;}
+    t.finished.then(done,done);}catch(x){}},true);}
+A.chk272={vtPlan:el=>{const P=vtPlan(el);return P?P.cls:null;},vtOn:()=>vtOn()};   /* v272 검사용 */
