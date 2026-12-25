@@ -3048,7 +3048,7 @@ function nextBar(){const B=(c,t,on)=>`<button class="${c}" onclick="UI.closeModa
 {const op=A.openPlayer;A.openPlayerFull=function(pid,tab){closeModal();return op.call(A,pid,tab);};
   A.openPlayer=function(pid,tab){if(cardOn()&&!tab&&!(ui.view&&ui.view.type==='player')&&S.players[pid]){const ids=listIdsOnScreen();ui.pcList=ids.includes(pid)?ids:[pid];A.pcard(pid);return;}return op.call(A,pid,tab);};}
 {const sh=A.sheet;A.sheet=function(k){if(k==='dec'&&mflow()){A.taskNext();return;}if(k==='result'&&mflow()){const h=resultSheetHtml();if(h){modal(h);return;}}return sh.apply(A,arguments);};}
-{const f0=afterDay;afterDay=function(){f0.apply(this,arguments);const live=ui.fromLive;ui.fromLive=0;try{if(mflow()&&S.phase==='season'&&!S.liveGame&&(ui.weekReport||ui.gameResult)&&!ui.noRes)setTimeout(()=>{if(!document.querySelector('#modal')&&!S.liveGame&&!halfDue()){if(live)return;const h=resultSheetHtml();if(h)modal(h);}},260);}catch(e){}};}
+{const f0=afterDay;afterDay=function(){f0.apply(this,arguments);const live=ui.fromLive;ui.fromLive=0;try{if(mflow()&&S.phase==='season'&&!S.liveGame&&(ui.weekReport||ui.gameResult)&&!ui.noRes)setTimeout(()=>{if(!document.querySelector('#modal')&&!S.liveGame&&!halfDue()){if(live)return;if(wkCan()){wkPlay();return;}const h=resultSheetHtml();if(h)modal(h);}},260);}catch(e){}};}
 {const eg=A.endGame;A.endGame=function(){ui.fromLive=1;ui.lastRun=0;return eg.apply(A,arguments);};const ar=A.autoRun;A.autoRun=function(n){ui.lastRun=n>=60&&S.post?0:n;return ar.apply(A,arguments);};const sg=A.startGame;A.startGame=function(){ui.lastRun=0;return sg.apply(A,arguments);};}
 {const hs=A.halfStart;A.halfStart=function(){const lr=ui.lastRun||0;hs.apply(A,arguments);if(mflow()&&lr>=7&&S.phase==='season'&&!S.liveGame){toast(lr>=999?'후반기 — 시즌 끝까지 계속':'후반기 — 7경기 자동 계속',1800);setTimeout(()=>A.autoRun(lr>=999?999:7),60);}};}   /* 올스타 브레이크 뒤에도 고른 진행 방식 그대로 */
 {const r0=render;render=function(){r0.apply(this,arguments);try{chainPill();}catch(e){}};}
@@ -3301,7 +3301,7 @@ function cutState(){const c=S.cuts;if(!c||c.s!==S.season)S.cuts={s:S.season,n:0,
 function udRows(q,x){const ut=SL.userTeam();const U=(S.ud||[]).filter(u=>u.s===x.s);const mine=U.filter(u=>u.pid===q.id).length;const R=[['이번 시즌 언더독',`${q.name} ${mine}번 · 팀 ${U.filter(u=>S.players[u.pid]&&S.players[u.pid].teamId===ut.id).length}번`]];
   try{const a=SL.actResults().find(r=>r.p.id===q.id&&r.k==='eq');if(a)R.push([a.head,a.line]);}catch(e){}
   const v=S.players[x.vp];if(v)R.push(['상대',`${v.name} ${x.g1} ${Math.round(x.o1)} · 우리 ${x.g0} ${Math.round(x.o0)}`]);return R;}
-function bigCut(key,o){if(!S||!o)return false;const C=cutState();if(C.seen.includes(key))return false;C.seen.push(key);if(C.n>=CUT_MAX)return false;C.n++;if(!cutOn())return false;CUTQ.push(o);if(!document.getElementById('bigcut'))cutShow();return true;}
+function bigCut(key,o){if(!S||!o)return false;const C=cutState();if(C.seen.includes(key))return false;C.seen.push(key);if(C.n>=CUT_MAX)return false;C.n++;if(!cutOn())return false;if(ui.cutHold){ui.cutHold.push({o,i:(ui.wkDays||[]).length});return true;}   /* v273: 7경기 보기 중이면 그날 차례에 */CUTQ.push(o);if(!document.getElementById('bigcut'))cutShow();return true;}
 function cutShow(){const o=CUTQ.shift();if(!o)return;const p=o.pid!=null?S.players[o.pid]:null;const ut=SL.userTeam();
   const d=document.createElement('div');d.id='bigcut';d.className='bigcut';d.setAttribute('role','dialog');d.setAttribute('aria-label',o.t);
   d.innerHTML=`<div class="bcart ${artHas(o.art)?'art-'+o.art:''}"></div><div class="bcb"><small>${esc(o.top||'')}</small><b class="pxf">${esc(o.t)}</b><span>${esc(o.sub||'')}</span>${p?`<div class="bcp">${face(p,128)}<div><small>${esc(o.pl||'')}</small><b>${esc(p.name)}</b><span>${esc(o.line||'')}</span></div></div>`:`<div class="bce">${emblem(ut,128)}</div>`}${o.spark?`<div class="bcg">${o.spark}${o.why?`<span>${esc(o.why)}</span>`:''}</div>`:''}${o.rows&&o.rows.length?`<div class="bcr">${o.rows.map(r=>`<div><small>${esc(r[0])}</small><b>${esc(r[1])}</b></div>`).join('')}</div>`:''}</div><i class="bchint">누르면 닫힘</i>`;
@@ -3760,3 +3760,44 @@ if(typeof window!=='undefined'&&!window.__slVt){window.__slVt=1;window.addEventL
     let t;try{t=document.startViewTransition(()=>{if(P.f0)P.f0.style.viewTransitionName='';el.click();try{f1=P.f1?P.f1():null;if(f1)f1.style.viewTransitionName='pface';}catch(x){}});}catch(x){done();el.click();return;}
     t.finished.then(done,done);}catch(x){}},true);}
 A.chk272={vtPlan:el=>{const P=vtPlan(el);return P?P.cls:null;},vtOn:()=>vtOn()};   /* v272 검사용 */
+
+/* ===================== v273 (R247 — 진행 UI/UX 2 · 한 주): 7경기 자동 = 보기(하루씩 점수 · 그날 한 줄 · 순위) → 같은 창이 보고서로 =====================
+   계산은 그대로(7일을 한 번에 돌린 뒤 날마다 떠 둔 값을 차례로 보여 줌 · 저장 안 함). 휴대폰 흐름(mflow)만 · 멈춘 진행 · 「움직임」 끔 · 자동 검사(window.__wkTest로 켬)는 바로 보고서.
+   그 주에 생긴 경기 큰 컷(끝내기 · 대기록 · 첫 승)은 미리 띄우지 않고 그날 차례에(ui.cutHold → ui.wkCuts) — 건너뛰거나 창이 닫히면 남은 컷을 바로 예전처럼 */
+function wkAuto(){try{return typeof navigator!=='undefined'&&!!navigator.webdriver&&!window.__wkTest;}catch(e){return false;}}
+function wkOn(){return PREF.wkView!==false&&PREF.motion!==false&&!wkAuto();}
+function wkBegin(n){wkFlush();ui.wkDays=[];ui.wkRep=null;ui.wkN=n;ui.wkSeen=0;ui.wkCuts=null;ui.cutHold=(mflow()&&n>=2&&n<=7&&wkOn())?[]:null;}
+function wkPush(lg){try{if(!lg||!lg.done)return;const ut=SL.userTeam();const sd=lg.home===ut.id?1:0;const opp=S.teams[sd?lg.away:lg.home];const my=lg.score[sd],op=lg.score[1-sd];let line='',pid=null;
+    if(my>op){const m=gameMvp(lg);if(m&&m.p.teamId===ut.id){line=`${m.p.name} ${mvpLine(m)}`;pid=m.p.id;}}
+    else if(my<op){const lp=Object.keys(lg.box).map(Number).find(id=>lg.box[id].pL&&S.players[id]&&S.players[id].teamId===ut.id);if(lp!=null){const b=lg.box[lp];line=`패전 ${S.players[lp].name} ${Math.floor(b.pOuts/3)}${b.pOuts%3?'.'+b.pOuts%3:''}이닝 ${b.pR||0}실점`;pid=lp;}}
+    let km=null;try{km=SL.keyMoment(lg);}catch(e){}
+    const ds=S.schedule.filter(x=>x.res&&x.home===lg.home&&x.away===lg.away).map(x=>x.day);
+    (ui.wkDays=ui.wkDays||[]).push({d:ds.length?Math.max.apply(null,ds):S.day-1,opp:tShort(opp),home:sd===1,my,op,line,pid,rank:S.phase==='season'?SL.rankOf(ut):null,km:km&&km.ours?{k:km.k,t:km.t,pid:km.pid,pr:km.pr}:null});}catch(e){}}
+function wkFlush(){const H=(ui.cutHold||[]).concat(ui.wkCuts||[]);ui.cutHold=null;ui.wkCuts=null;if(H.length){for(const x of H)CUTQ.push(x.o);if(!document.getElementById('bigcut'))cutShow();}}
+function wkCan(){return !!(ui.wkRep&&ui.wkRep===ui.weekReport&&!ui.wkSeen&&ui.wkDays&&ui.wkDays.length>=3&&ui.wkN>=2&&ui.wkN<=7&&!ui.autoStop&&!ui.wkRep.stop&&mflow()&&wkOn()&&S.phase==='season'&&!S.liveGame);}
+function wkEnd(rp){ui.wkRep=rp||null;if(rp&&wkCan()){ui.wkCuts=ui.cutHold||[];ui.cutHold=null;setTimeout(()=>{if(!ui.wkT&&ui.wkCuts)wkFlush();},1500);   /* 다른 창이 먼저 떠서 보기가 시작되지 못하면 컷은 예전처럼 */}else wkFlush();}
+function wkTiles(D,all,sm){return `<div class="wkt${sm?' sm':''} n${D.length}"${sm?' data-opl="경기"':''}>${D.map(x=>{const c=x.my>x.op?'w':x.my<x.op?'l':'t';return `<div class="wkc ${c}${all?'':' off'}"><small>${x.home?'':'@'}${esc(x.opp)}</small><b>${x.my}:${x.op}</b>${sm?'':`<i>${x.rank?x.rank+'위':''}</i>`}</div>`;}).join('')}</div>`;}
+function wkStrip(r){try{return ui.wkRep===r&&ui.wkDays&&ui.wkDays.length>=2&&ui.wkDays.length<=8?wkTiles(ui.wkDays,1,1):'';}catch(e){return '';}}
+function wkOthers(r){try{if(!(ui.wkRep===r&&ui.wkDays&&ui.wkDays.length))return '';const ut=SL.userTeam();const d=ui.wkDays[ui.wkDays.length-1].d;const ids=new Set(SL.compTeams(SL.compOf(ut)).map(t=>t.id));const G=S.schedule.filter(g=>g.res&&!g.post&&g.day===d&&g.home!==ut.id&&g.away!==ut.id&&ids.has(g.home)&&ids.has(g.away));if(!G.length)return '';
+    return `<div class="wko"><div class="wkoh"><b>다른 경기</b><span>${dayDate(d)} · 원정 : 홈</span></div>${G.map(g=>`<div class="wkor"><span>${esc(tShort(S.teams[g.away]))}</span><b>${g.res.as} : ${g.res.hs}</b><span>${esc(tShort(S.teams[g.home]))}</span></div>`).join('')}</div>`;}catch(e){return '';}}
+function wkScene(){const D=ui.wkDays||[];const C=D.map((x,i)=>x.km?Object.assign({i,opp:x.opp},x.km):null).filter(Boolean).sort((a,b)=>b.pr-a.pr||b.i-a.i)[0];if(!C)return '';const p=C.pid!=null?S.players[C.pid]:null;
+  return `<div class="wks">${p?face(p,64):''}<div><small>이번 주 장면 · ${esc(C.opp)}전</small><b>${esc(C.k)}</b><span>${esc(String(C.t||''))}</span></div></div>`;}
+function wkPlay(){const D=ui.wkDays,R=ui.wkRep;const sp=()=>Math.max(1,+PREF.gspd||1);ui.wkSeen=1;const sc=wkScene();
+  modal(`<div class="rsheet wkv"><div class="wkh"><span class="k">한 주 · ${D.length}경기</span><b class="wkrec">0승 0패</b><em class="wkrk">${R.rankFrom?R.rankFrom+'위':''}</em></div>${wkTiles(D,0)}<div class="wkl" aria-live="polite">&nbsp;</div>${sc}<div class="shbar n2"><button class="ghost" onclick="UI.wkOff()">보기 끄기</button><button class="ghost" onclick="UI.wkSkip()">건너뛰기 ▶▶</button></div></div>`);
+  const T=ui.wkT={on:1,i:0,sc:0};const q=s=>document.querySelector('#modal .wkv '+s);
+  const reveal=i=>{const x=D[i];const cs=document.querySelectorAll('#modal .wkv .wkc');cs.forEach(e=>e.classList.remove('now'));if(cs[i]){cs[i].classList.remove('off');cs[i].classList.add('now');}
+    const A=D.slice(0,i+1);const w=A.filter(y=>y.my>y.op).length,l=A.filter(y=>y.my<y.op).length,t=A.length-w-l;const e1=q('.wkrec');if(e1)e1.textContent=`${w}승 ${l}패${t?` ${t}무`:''}`;
+    const pr=i?D[i-1].rank:R.rankFrom;const e2=q('.wkrk');if(e2&&x.rank){e2.textContent=x.rank+'위';e2.className='wkrk'+(pr&&x.rank<pr?' up':pr&&x.rank>pr?' dn':'');}
+    const e3=q('.wkl');if(e3){e3.classList.remove('in');e3.innerHTML=`<b class="${x.my>x.op?'w':x.my<x.op?'l':''}">${x.home?'':'@'}${esc(x.opp)} ${x.my}:${x.op}</b><span>${esc(x.line||(x.my===x.op?'무승부':''))}</span>`;void e3.offsetWidth;e3.classList.add('in');}};
+  const step=()=>{if(!T.on)return;if(!document.querySelector('#modal .wkv')){T.on=0;if(ui.wkT===T)ui.wkT=null;wkFlush();return;}   /* 창이 닫힘 — 남은 컷은 예전처럼 */
+    if(document.getElementById('bigcut')){T.t=setTimeout(step,180);return;}
+    if(T.i<D.length){const i=T.i++;reveal(i);const cuts=(ui.wkCuts||[]).filter(x=>x.i===i);if(cuts.length){ui.wkCuts=ui.wkCuts.filter(x=>x.i!==i);for(const x of cuts)CUTQ.push(x.o);setTimeout(()=>{if(T.on&&!document.getElementById('bigcut'))cutShow();},Math.round(320/sp()));}
+      T.t=setTimeout(step,Math.round(700/sp()));return;}
+    if(sc&&!T.sc){T.sc=1;const e=q('.wks');if(e){void e.offsetWidth;e.classList.add('in');}T.t=setTimeout(step,Math.round(1400/sp()));return;}
+    T.t=setTimeout(wkDone,Math.round((sc?0:450)/sp()));};
+  T.t=setTimeout(step,380);}
+function wkDone(){const T=ui.wkT;if(T){T.on=0;clearTimeout(T.t);}ui.wkT=null;const H=document.documentElement;H.classList.add('wkswap');setTimeout(()=>H.classList.remove('wkswap'),450);
+  let h='';try{h=resultSheetHtml();}catch(e){}if(h)modal(h);else closeModal();wkFlush();}
+A.wkSkip=function(){if(ui.wkT)wkDone();};
+A.wkOff=function(){PREF.wkView=false;prefSave();if(ui.wkT)wkDone();toast('하루씩 보기 끔 · 자동 ▾에서 다시 켬',2600);};
+A.chk273={days:()=>JSON.parse(JSON.stringify(ui.wkDays||[])),can:()=>wkCan(),on:()=>wkOn(),held:()=>[(ui.cutHold||[]).length,(ui.wkCuts||[]).length],playing:()=>!!ui.wkT};   /* v273 검사용 */
