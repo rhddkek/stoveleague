@@ -2106,3 +2106,54 @@ html.wkswap .modal-bg,html.wkswap .modal{animation:none!important;transition:non
 .cmv.tps .cmtoday .td{padding:4px 6px}.cmv.tps .tdf img{width:40px!important;height:40px!important}
 .cmv.tps .tdg{gap:2px}.cmv.tps .tdg span{line-height:1.2}.cmv.tps .tdg b{font-size:13px;line-height:1.1}
 .cmv.tps .cmgo .gold.big{min-height:46px;padding-top:11px;padding-bottom:11px}.cmv.tps .cmbar{margin-top:6px;padding:2px 4px}.cmv.tps .cmbar button{min-height:38px}
+
+/* ===================== v276 (R250): 선수 줄 한 모양(휴대폰 목록) — 글자 13 · 16 · 20, 줄 약 46px(보이는 크기), 얼굴 40 ===================== */
+.pll{display:block}
+body:not(.ingame) .plr{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:5px 2px;margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;color:var(--text);text-align:left;font-weight:400;cursor:pointer;box-sizing:border-box}
+body:not(.ingame) .plr:active{background:var(--card)}
+.plr>.av{border-radius:8px!important;flex:none;width:40px!important;height:40px!important}
+.plr .plx{flex:1;min-width:0;line-height:1.32;overflow:hidden}
+.plr .plnm{display:flex;align-items:baseline;min-width:0;white-space:nowrap;overflow:hidden}
+.plr .plnm>b{font-size:16px;font-weight:600;color:var(--text);min-width:0;overflow:hidden;text-overflow:ellipsis}
+.plr .plnm>em{flex:none;font-style:normal;font-size:13px;color:var(--muted);margin-left:6px}
+.plr .plnm>*:not(b):not(em){flex:none;margin-left:4px}.plr .plnm>:is(img,svg,.nfl){align-self:center}
+.plr .plnm .pin{font-style:normal;color:var(--acc,#f2c14e);font-size:13px;vertical-align:0}
+.plr .plnm .plus{font-style:normal;font-size:12px;color:var(--green-ink);vertical-align:0}
+.plr small{display:block;font-size:13px;line-height:1.35;color:var(--muted);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plr small .ok,.plr b .ok,.plr .plv .up{color:var(--green-ink)}.plr small .bad,.plr b .bad{color:var(--red-ink)}.plr small .due,.plr b .due{color:var(--orange-ink)}
+.plr .plv{flex:none;min-width:72px;max-width:112px;text-align:right;line-height:1.32}
+.plr .plv>b{display:block;font-size:16px;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+.plr .plo{flex:none;min-width:74px;text-align:right;line-height:1.2}
+.plr .plo>b{display:block;font-size:20px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--text)}
+.plr .plo>b .gl2.gq{font-size:16px;font-weight:600;margin-right:4px}
+.plr .plo>b .ov.rng{font-size:16px;font-weight:600;background:none;padding:0;color:var(--text)}
+.plr .plo small{text-overflow:clip}
+body:not(.ingame) .plr button.pla{flex:none;width:auto;min-height:36px;padding:0 10px;font-size:13px}
+.plr .plspk{flex:none;display:flex;align-items:center}
+.plr .ck{flex:none;width:22px;height:22px;border:2px solid var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:14px;color:var(--acc-ink,#15171c)}
+.plr.on .ck{background:var(--acc,#f2c14e);border-color:var(--acc,#f2c14e)}
+.plr .plr0{flex:none;width:20px;font-size:16px;font-weight:600;text-align:center;color:var(--muted)}
+body:not(.ingame) .plr.on{background:var(--card);box-shadow:-4px 0 0 var(--acc,#f2c14e)}
+body:not(.ingame) .plr.mine{box-shadow:-4px 0 0 var(--green)}
+.plr .plbar{display:inline-block;vertical-align:middle;width:64px;height:4px;border-radius:2px;background:var(--sunk);margin-left:8px;overflow:hidden}.plr .plbar u{display:block;height:100%;border-radius:2px;background:var(--muted)}
+.plr .plbdg{display:inline-flex;gap:2px;height:14px;vertical-align:-3px}.plr .plbdg img{width:14px;height:14px}.plr .plw{font-size:13px;white-space:nowrap}
+.plr .tg.raw{display:inline;padding:0;border:0;background:none;font-size:13px;color:var(--green-ink)}
+.pl0{padding:24px 0;text-align:center;font-size:14px;color:var(--muted)}
+/* 목록 머리 한 줄: 몇 명 · 정렬 · 표로 보기 */
+.plh{display:flex;align-items:center;gap:8px;margin:2px 0 2px;font-size:14px;color:var(--muted)}.plh>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.plh b{color:var(--text);font-weight:600}
+body:not(.ingame) .plh select{width:auto;min-height:36px;font-size:14px;padding:0 4px;border:0;background:transparent;color:var(--text);font-weight:500;text-align:right}
+body:not(.ingame) .plh .lmbtn{width:auto;min-height:32px;padding:0 10px}
+.sqc .sqx{border-bottom:1px solid var(--line)}
+body:not(.ingame) .plr:is(.sqr,.mlr){padding:5px 2px;min-height:52px;border-radius:0}
+body:not(.ingame) .sqc .plr.sqr.on{width:calc(100% + 8px);margin:0 -4px;padding:3px 4px 5px;border:2px solid #f2c14e;border-bottom:0;border-radius:12px 12px 0 0;background:rgba(242,193,78,.06);box-shadow:none}
+.sqc .plr.sqr.on+.sqx{margin:0 -4px 4px}
+.plr.mlr{gap:8px}
+/* 매물 목록은 화면 여백이 두 겹이었음(양쪽 32px) — 다른 목록과 같은 폭으로 */
+body:not(.ingame) .stv .mlv:has(.plr){padding-left:0;padding-right:0;padding-top:4px}
+/* 밝은 색: 머리줄은 남색인데 「▶ 경기」 글자가 검정이라 안 보이던 것 · 명단 펼침 안 노란 글자(바탕이 밝음) — v276에서 찾음 */
+:root:root:root.ea[data-theme="light"] body:not(.ingame) .club .nextb:not(.must){color:#f2c14e!important;border-color:#f2c14e!important}
+:root.ea[data-theme="light"] body:not(.ingame) .sqc :is(.sqxb1,.sqxg){color:#1e2a5c;border-color:#1e2a5c}
+/* 목록 전체가 한 쪽에 들어갈 때만 낮춘 줄(--plh 48 · 44 · 40 · 36) */
+body:not(.ingame) .opsm .plr.plr{min-height:var(--plh);height:var(--plh);padding-top:0;padding-bottom:0}
+.opsm .plr.plr>.av{width:calc(var(--plh) - 6px)!important;height:calc(var(--plh) - 6px)!important}
+.opsm .plr .plx,.opsm .plr .plv{line-height:1.2}.opsm .plr small{font-size:12px;line-height:1.25}.opsm .plr .plo>b{font-size:18px}.opsm .plr .plnm>b,.opsm .plr .plv>b{font-size:15px}

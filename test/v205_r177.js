@@ -23,7 +23,7 @@ const F='file://'+path.resolve(__dirname,'../stoveleague.html');
   await p.evaluate(()=>{const ut=SL.userTeam();UI.openPlayer(ut.lineup[1]);});await p.waitForTimeout(450);await p.screenshot({path:'/tmp/v205_card.png'});await p.evaluate(()=>UI.closeModal());
   // 5. 명단(휴대폰): 우리가 키운 선수 줄에만 새싹 표시
   {const r=await p.evaluate(()=>{const S=SL.state();const ut=SL.userTeam();UI.go('roster','list');const rows=[...document.querySelectorAll('.sqr')];const hg=ut.roster.filter(id=>SL.homegrown(S.players[id]));
-      const marked=rows.filter(x=>x.querySelector('.hgm')).map(x=>x.querySelector('.sqn b').textContent);const want=hg.map(id=>S.players[id].name);return {rows:rows.length,marked,ok:marked.every(n=>want.includes(n)),hg:hg.length};});
+      const marked=rows.filter(x=>x.querySelector('.hgm')).map(x=>x.querySelector('.plnm b').textContent);const want=hg.map(id=>S.players[id].name);return {rows:rows.length,marked,ok:marked.every(n=>want.includes(n)),hg:hg.length};});
     await p.screenshot({path:'/tmp/v205_roster.png'});
     r.rows>0&&r.ok&&(r.hg===0||r.marked.length>0)?ok(`명단 새싹 ${r.marked.length}명 = 우리가 키운 선수(${r.hg}명 중 보이는 줄)`):bad('새싹 '+JSON.stringify(r));}
   // 6. 시즌 결산 「등급 오름 n명」 칸: 그 시즌 우리 선수 등급 오름 = S.gup

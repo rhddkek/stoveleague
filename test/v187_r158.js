@@ -19,13 +19,13 @@ const ROOT=path.resolve(__dirname,'..');
   // 2. 위 탭 = 밑줄(바탕 없음 · 노랑 글자 · 안쪽 밑줄)
   {await p.evaluate(()=>UI.setTab('roster'));await p.waitForTimeout(300);const r=await p.evaluate(()=>{const b=document.querySelector('.htabs button.on');if(!b)return {on:false};const s=getComputedStyle(b);return {on:true,bg:s.backgroundColor,col:s.color,sh:s.boxShadow};});
     r.on&&/rgba\(0, 0, 0, 0\)|transparent/.test(r.bg)&&/242, 193, 78/.test(r.col)&&/inset/.test(r.sh)?ok('위 탭: 바탕 없음 · 노랑 글자 · 밑줄'):bad('탭 '+JSON.stringify(r));}
-  // 3. 명단 3칸: 선수 · 종합 · 상태 · 종합 = 실제 값 · 누르면 펼침(선수 카드 ›) · 「자세히」 = 예전 전체 표 · 「간단히」로 돌아옴
-  {const r=await p.evaluate(async()=>{const S=SL.state();const ut=SL.userTeam();const h=[...document.querySelectorAll('.sqc .sqh span')].map(x=>x.textContent);const rows=[...document.querySelectorAll('.sqc .sqr')];
-      const ovrOk=rows.every(x=>{const id=+x.getAttribute('onclick').match(/\d+/)[0];const o=x.querySelector('.sqo');const v=Math.round(SL.calcOvr(S.players[id]));return +o.dataset.v===v&&o.textContent.trim()===SL.gradeOf(v)+v&&getComputedStyle(o).fontFamily.indexOf('SLPixel')<0;});const chb=rows.filter(x=>x.querySelector('.sqn .av')).length;
+  // 3. 명단(v276부터 새 줄): 얼굴 · 이름 · 나이 · 기용 │ 이번 시즌 기록 │ 종합 · 잠재 — 종합 = 실제 값 · 누르면 펼침(선수 카드 ›) · 「자세히」 = 예전 전체 표 · 「간단히」로 돌아옴
+  {const r=await p.evaluate(async()=>{const S=SL.state();const ut=SL.userTeam();const rows=[...document.querySelectorAll('.sqc .sqr')];
+      const ovrOk=rows.every(x=>{const id=+x.getAttribute('onclick').match(/\d+/)[0];const o=x.querySelector('.plo>b');const v=Math.round(SL.calcOvr(S.players[id]));return o.textContent.trim()===SL.gradeOf(v)+v&&x.querySelector('.plo small').textContent==='잠재 '+SL.potText(S.players[id])&&/^\d+세 · ./.test(x.querySelector('.plx small').textContent)&&getComputedStyle(o).fontFamily.indexOf('SLPixel')<0;});const chb=rows.filter(x=>x.querySelector('.av')).length;
       rows[0].click();await new Promise(r=>setTimeout(r,150));const x=document.querySelector('.sqx');const card=!!(x&&x.querySelector('[onclick^="UI.openPlayer("]'));
       document.querySelector('.sqfull').click();await new Promise(r=>setTimeout(r,150));const full=!!document.querySelector('table.rosterq2');const back=[...document.querySelectorAll('button')].find(b=>/간단히/.test(b.textContent));back&&back.click();await new Promise(r=>setTimeout(r,150));
-      return {h,n:rows.length,entry:ut.entry.length,ovrOk,chb,x:!!x,card,full,back:!!document.querySelector('.sqc')};});
-    r.h.join()==='선수,종합,상태'&&r.n===r.entry&&r.ovrOk&&r.chb===r.n&&r.x&&r.card&&r.full&&r.back?ok(`명단 3칸: ${r.n}명 = 1군 · 종합 = 등급 + 실제 값(보통 글꼴) · 얼굴 ${r.chb} · 펼침 → 선수 카드 › · 자세히 ↔ 간단히`):bad('명단 '+JSON.stringify(r));}
+      return {n:rows.length,entry:ut.entry.length,ovrOk,chb,x:!!x,card,full,back:!!document.querySelector('.sqc')};});
+    r.n===r.entry&&r.ovrOk&&r.chb===r.n&&r.x&&r.card&&r.full&&r.back?ok(`명단: ${r.n}명 = 1군 · 종합 = 등급 + 실제 값(보통 글꼴) · 얼굴 ${r.chb} · 펼침 → 선수 카드 › · 자세히 ↔ 간단히`):bad('명단 '+JSON.stringify(r));}
   // 4. 중계 세로: 구장 이름 머리 · 큰 점수 = 실제 · 뒤쪽 시점(기울인 판 + 밤 구장) · 투수/타자 줄 = 오늘 칸과 같은 선수 · 아이콘 단추 4 · 한 화면 안
   {await p.evaluate(()=>{UI.setTab('home');UI.startGame();});await p.waitForTimeout(1200);
     const r=await p.evaluate(()=>{const v=document.querySelector('.cmv.gp');if(!v)return {gp:false};const S=SL.state();const lg=S.liveGame;const sc=[...v.querySelectorAll('.cmsb .tm b')].map(x=>+x.textContent);
