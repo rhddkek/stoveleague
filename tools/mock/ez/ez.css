@@ -1,0 +1,7 @@
+.ezr{display:flex;gap:8px;align-items:center;margin:4px 0 4px;height:40px}
+.ezr button{min-height:40px;height:40px;white-space:nowrap}
+.ezg{display:flex;flex:1 1 auto;background:var(--card);border-radius:8px;padding:2px;border:1px solid var(--line)}
+.ezg button{flex:1;min-height:34px!important;height:34px!important;background:none!important;border:0!important;color:var(--dim)!important;font-size:14px;padding:0 6px!important;border-radius:6px}
+.ezg button.on{background:#4a4b50!important;color:#fff!important}
+.ezs,.ezf{background:var(--card)!important;border:1px solid var(--line)!important;border-radius:8px;color:var(--text)!important;font-size:14px;padding:0 12px!important;flex:none}
+.ezs i{font-style:normal;margin-left:6px;font-size:12px;color:var(--dim)}.ezf b{color:#f2c14e;font-weight:600}.ezi{padding:0 11px!important;display:inline-flex;align-items:center}.ezn{margin-left:auto;font-size:14px;color:var(--dim)}
