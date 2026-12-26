@@ -1,0 +1,120 @@
+/* 셋째 시안 (2026-12-26) — 글자 13 · 15 · 18 · 24, 줄 52, 그림 하나 · 노랑 하나 */
+html.sz1 #app .content{background:#0c0d10}
+html.sz1 body:not(.ingame) .sz{--c1:#eceef2;--c2:#a9afbb;--ln:#23262d;font-size:16px}
+.sz u{text-decoration:none}.sz u.up{color:#6fd6a0}.sz u.bad{color:#f08a82}
+.sz i{font-style:normal}
+html.szin #app .content.gut{padding-top:0!important}
+html.szin #app{background:#0c0d10}
+/* 머리 */
+.szh{position:relative;margin:0 -16px 10px;height:132px;background-size:cover;background-position:center 42%;image-rendering:pixelated;display:flex;flex-direction:column;justify-content:flex-end}
+.szh::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,13,16,.05),rgba(12,13,16,.2) 26%,rgba(12,13,16,.66) 56%,rgba(12,13,16,.92) 80%,#0c0d10)}
+.szh>*{position:relative}
+.szt{display:flex;align-items:baseline;justify-content:space-between;padding:0 16px 2px}
+.szt b{font-size:24px;font-weight:600;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.55)}
+.szt span{font-size:13px;color:#e3e6ec;text-shadow:0 1px 0 rgba(0,0,0,.7)}
+body:not(.ingame) .szh .htabs{margin:0 16px!important;padding:0!important;background:transparent!important;border:0!important;border-bottom:1px solid rgba(236,238,242,.16)!important;display:flex}
+body:not(.ingame) .szh .htabs button{flex:1;font-size:16px!important;letter-spacing:-.2px;min-height:44px;padding:0!important;color:#c3c8d2!important;background:transparent!important;white-space:nowrap}
+body:not(.ingame) .szh .htabs button.on{color:#f2c14e!important;border-bottom:3px solid #f2c14e!important}
+/* 고르기 한 줄 */
+body:not(.ingame) .sz .htabs2{margin:0 0 8px!important}
+.szf{display:flex;gap:8px;align-items:center;margin:0 0 4px;justify-content:space-between}
+.szf .seg{flex:1;margin:0!important}
+.szg{display:flex;gap:6px}
+body:not(.ingame) .szg button{min-height:36px;width:auto;padding:0 12px;border-radius:8px;border:1px solid var(--ln);background:transparent;color:#a9afbb;font-size:14px;font-weight:500;white-space:nowrap}
+body:not(.ingame) .szg button.on{color:#eceef2;border-color:#7c818d;background:#21242b}
+body:not(.ingame) .szf select{width:auto;min-height:36px;font-size:14px;border:0;background:transparent;color:#eceef2;padding:0 4px;text-align:right;font-weight:500}
+/* 선수 줄 한 모양 */
+.szl{display:block}
+body:not(.ingame) .szp{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:5px 2px;margin:0;border:0;border-bottom:1px solid var(--ln);border-radius:0;background:transparent;color:#eceef2;text-align:left;font-weight:400}
+body:not(.ingame) .szp:active,body:not(.ingame) .szr:active,body:not(.ingame) .szgr:active{background:#181a1f}
+.szp .av{border-radius:8px!important;flex:none}
+.szp .x{flex:1;min-width:0;line-height:1.32;white-space:nowrap;overflow:hidden}
+.szp .x>b{font-size:16px;font-weight:600}
+.szp em{font-style:normal;font-size:13px;color:#a9afbb;margin-left:6px}
+.szp small{display:block;font-size:13px;color:#a9afbb;font-weight:400;overflow:hidden;text-overflow:ellipsis}
+.szp .v{flex:none;width:84px;white-space:nowrap;text-align:right;line-height:1.32}
+.szp .v b{font-size:16px;font-weight:500}
+.szp .ov1{flex:none;width:76px;white-space:nowrap;text-align:right;line-height:1.32}
+.szp .ov1 b{font-size:20px;line-height:1.1;font-weight:600;color:#eceef2;font-variant-numeric:tabular-nums}
+.sz .gl2.gq{font-size:16px;font-weight:600;margin-right:4px}
+.szp .hgm{margin-left:4px}.szp .hgm svg,.szgr .hgm svg{vertical-align:-2px}
+.szp .tg.raw{display:inline;font-size:12px;padding:0 4px;color:#6fd6a0}
+.szck{flex:none;width:22px;height:22px;border:2px solid #4b505b;border-radius:6px}.szck.on{background:#f2c14e;border-color:#f2c14e;box-shadow:inset 0 0 0 4px #0c0d10}
+body:not(.ingame) .szp.sel{background:#1e1b13}
+.szbar{display:inline-block;vertical-align:middle;width:70px;height:4px;border-radius:2px;background:#21242b}.szbar u{display:block;height:100%;border-radius:2px;background:#7c818d}
+.szn{padding:32px 0;text-align:center;color:#a9afbb}
+/* 작은 제목 */
+.szhd{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 4px}.szhd b{font-size:20px;font-weight:600}.szhd small{font-size:13px;color:#a9afbb}
+/* 협상 걸음 */
+.szst{display:flex;align-items:center;margin:4px 0 0}.szst>i{color:#4b505b;font-size:20px;padding:0 2px}
+body:not(.ingame) .szs{text-align:center;flex:1;min-height:64px;padding:8px 0;background:#181a1f;border:1px solid transparent;border-radius:10px;color:#a9afbb;display:flex;flex-direction:column;align-items:center;gap:0;font-weight:400}
+.szs b{font-size:24px;font-weight:600;line-height:1.2;color:#7c818d}.szs.has b{color:#f2c14e}.szs small{font-size:13px}
+.szgo{display:flex!important;gap:8px}
+body:not(.ingame) .szgo button{min-height:52px!important;font-size:16px!important}
+body:not(.ingame) .szgo .primary{flex:1.9!important}body:not(.ingame) .szgo .ghost{flex:1!important}
+.szsel{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%}.szsel button{flex:0 0 58%;min-height:52px;font-size:16px}
+/* 키우는 선수 */
+body:not(.ingame) .szgr{display:flex;align-items:center;gap:14px;width:100%;min-height:92px;padding:8px 2px;border:0;border-bottom:1px solid var(--ln);border-radius:0;background:transparent;color:#eceef2;text-align:left;font-weight:400}
+.szgr .av{border-radius:10px!important;flex:none}
+.szgr .x{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;line-height:1.25}
+.szgr .l1{display:flex;align-items:baseline;gap:6px}.szgr .l1>b{font-size:20px;font-weight:600}.szgr em{font-style:normal;font-size:13px;color:#a9afbb}.szgr small{font-size:13px;color:#a9afbb;font-weight:400}
+.szgr .d{margin-left:auto;font-size:20px;font-weight:600;color:#6fd6a0}.szgr .d small{margin-left:4px}
+.szgr .l2{display:flex;align-items:center;gap:8px}.szgr .l2 .gl2.gq{margin:0;font-size:20px;width:16px;text-align:center}
+.sz .bar{flex:1;height:10px;border-radius:5px;background:#21242b;overflow:hidden;display:block}.sz .bar u{display:block;height:100%;border-radius:5px;background:#f2c14e}
+.szgr .l3{display:flex;justify-content:space-between;font-size:13px;color:#a9afbb}.szgr .l3 b{font-weight:600;color:#eceef2}.szgr .l3 b.up{color:#6fd6a0}
+.szrow{display:flex;align-items:center;gap:14px;margin:12px 0 0;font-size:16px;white-space:nowrap}.szrow .seg{flex:1;margin:0!important}
+/* 재정 */
+.szm{display:flex;align-items:center;gap:14px;padding:14px 2px;border-bottom:1px solid var(--ln)}
+.szm .x{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}.szm .x small{flex:0 0 100%;font-size:13px;color:#a9afbb}.szm .x b{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}.szm .x em{font-style:normal;font-size:13px;color:#a9afbb}
+.szm .bar{flex:0 0 100%;margin-top:8px;height:8px}
+body:not(.ingame) .szm button{flex:none;width:88px;min-height:44px;font-size:16px}
+/* 한 줄 목록 */
+body:not(.ingame) .szr{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:4px 2px;border:0;border-bottom:1px solid var(--ln);border-radius:0;background:transparent;color:#eceef2;text-align:left;font-weight:400;font-size:16px}
+.szr>span:first-child:not(.ic){flex:1}.szr>b{font-weight:500;font-size:13px;color:#a9afbb}.szr>i{color:#7c818d;font-size:18px}
+.szr>small{flex:none;font-size:13px;color:#a9afbb}.szr .ic{flex:none;width:32px;height:32px;display:flex;align-items:center;justify-content:center;color:#a9afbb}.szr .ic .av{border-radius:8px!important}
+.szr .t{flex:1;min-width:0;line-height:1.3;white-space:nowrap;overflow:hidden}.szr .t b{display:block;font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis}.szr .t small{font-size:13px;color:#a9afbb}
+.szr.hot .n{color:#f2c14e}
+/* 감독실 */
+html.szhome #app .club{border-bottom:0!important}
+html.szhome #app .ticker,html.szhome #app .tick,html.szhome #app .tkr{display:none!important}
+.szhero{position:relative;margin:0 -16px;height:270px;background-size:cover;background-position:center;image-rendering:pixelated;display:flex;flex-direction:column;justify-content:space-between}
+.szhero::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,13,16,.55),rgba(12,13,16,.05) 30%,rgba(12,13,16,.55) 68%,#0c0d10)}
+.szhero>*{position:relative}
+.szhero .top{display:flex;justify-content:space-between;align-items:center;padding:8px 16px 0;font-size:13px;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.7)}
+body:not(.ingame) .szhero .top button{width:auto;min-height:28px;padding:0 4px;background:transparent;border:0;color:#e3e6ec;font-size:13px;font-weight:400}
+.szhero .vs{display:flex;align-items:center;justify-content:center;gap:10px;padding:0 16px}
+.szhero .sd{flex:1;display:flex;flex-direction:column;align-items:center;line-height:1.3;cursor:pointer}
+.szhero .sd>b{font-size:24px;font-weight:600;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.6);margin-bottom:4px}
+.szhero .sd .av{width:80px!important;height:80px!important;border-radius:12px!important;border:2px solid rgba(255,255,255,.22);box-sizing:border-box}
+.szhero .sd span{font-size:16px;font-weight:600;color:#fff;margin-top:6px}.szhero .sd small{font-size:13px;color:#d3d7df}
+.szhero .vs>i{flex:none;width:72px;text-align:center;font-size:20px;color:#fff;cursor:pointer}.szhero .vs>i small{display:block;font-size:13px;color:#f2c14e;margin-top:2px}
+body:not(.ingame) .szgx{display:flex;margin:0 16px 4px;border-radius:12px;overflow:hidden;background:#f2c14e;flex:none}
+body:not(.ingame) .szgx>button.gold{flex:1;border-radius:0!important;min-height:56px;font-size:20px}
+body:not(.ingame) .szgx .btns3{display:flex;margin:0!important;border-left:1px solid rgba(20,22,27,.25)}
+body:not(.ingame) .szgx .btns3 button{min-height:56px;border:0!important;background:#f2c14e!important;color:#14161b!important;border-radius:0!important;padding:0 12px;font-size:16px;font-weight:600;width:auto}
+body:not(.ingame) .szgx .btns3 button.more{padding:0 14px 0 0}
+.szsc{display:flex;justify-content:space-between;margin:10px 0 0;padding:0 2px 10px;border-bottom:1px solid var(--ln)}
+.szsc span{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:13px;line-height:1.3;color:#a9afbb}.szsc em{font-style:normal;color:#eceef2;white-space:nowrap}.szsc b{font-weight:500}.szsc .w b{color:#6fd6a0}.szsc .l b{color:#f08a82}.szsc .now b{color:#f2c14e;font-weight:600}
+.szgoal{padding:10px 0 8px;border-bottom:1px solid var(--ln)}
+body:not(.ingame) .szgoal .ggx{margin:0!important;padding:0 2px!important;border:0!important}
+.szgoal .ggh b{font-size:16px!important}.szgoal .ggh .v,.szgoal .ggh .r{font-size:13px!important}
+.szgoal .ggbar i{height:12px!important}
+.szgoal{position:relative}.szg2{position:absolute;right:2px;bottom:12px;display:flex;gap:12px;font-size:13px;color:#a9afbb}.szg2 b{color:#eceef2;font-weight:600}
+body:not(.ingame) .szhl .szr{min-height:44px}.szhl .szr .n{min-width:34px;text-align:right}
+body:not(.ingame) .sz-market-buy .htabs2 button,body:not(.ingame) .sz-market-fa .htabs2 button{padding:0 11px!important}
+body:not(.ingame) .sz .htabs2{gap:5px}
+/* 지금 │ 시안 */
+#szpill{position:fixed;left:0;right:0;top:0;height:34px;z-index:60;display:flex;justify-content:center;align-items:center;gap:0;background:#000;border-bottom:1px solid #2a2d35}
+body:not(.ingame):has(#szpill:not([style*="none"])) #app{margin-top:34px}
+body:not(.ingame):has(#szpill:not([style*="none"])) .toast{margin-top:34px}
+body:not(.ingame) #szpill button{min-height:26px;width:92px;padding:0;font-size:13px;border:1px solid #4b505b;border-radius:0;background:transparent;color:#a9afbb;font-weight:600}
+body:not(.ingame) #szpill button.on{background:#eceef2;color:#14161b}
+/* 타일 → 머리 */
+html.sz-vt::view-transition-group(szpic){animation-duration:.36s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+html.sz-vt::view-transition-old(szpic),html.sz-vt::view-transition-new(szpic){height:100%;width:100%;object-fit:cover;overflow:clip}
+html.sz-vt::view-transition-old(root),html.sz-vt::view-transition-new(root){animation-duration:.22s}
+html.sz-vt .nav>.in{view-transition-name:nav}html.sz-vt .club{view-transition-name:club}
+
+body:not(.ingame) .sz .gobar,body:not(.ingame) .sz .selwrap{background:#0c0d10!important;border:0!important;box-shadow:none!important}
+@media (max-height:740px){.szh{height:104px;margin-bottom:6px}.szt b{font-size:22px}body:not(.ingame) .szgr{min-height:74px;padding:5px 2px}.szgr .x{gap:1px}.szgr .av{width:60px!important;height:60px!important}.szgr .l1>b{font-size:16px}.szgr .d{font-size:16px}.szhd{margin:8px 0 0}body:not(.ingame) .szs{text-align:center;min-height:52px;padding:4px 0}.szs b{font-size:20px}body:not(.ingame) .szp{min-height:48px;padding:3px 2px}.szrow{margin:6px 0 0}.szm{padding:9px 2px}}
+@media (max-width:379px){body:not(.ingame) .sz-market-buy .htabs2 button,body:not(.ingame) .sz-market-fa .htabs2 button{padding:0 8px!important}body:not(.ingame) .szg button{padding:0 8px}body:not(.ingame) .szh .htabs button{font-size:15px!important}}

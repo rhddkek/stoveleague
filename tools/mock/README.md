@@ -32,3 +32,7 @@ NODE_PATH=$(npm root -g) node tools/mock/cap.js "week2.html?k=11" out --name w11
 - `g/title2.html` = 지금 경기 화면(사진) → 우승 장면 → 지금 결산(사진). 장면 부분은 첫 시안(`g3.html`)을 게임 색으로
 - `g/nav2.html` = 오른쪽도 게임을 찍은 것. `nav2.js` 머리의 CSS 한 덩어리 + `startViewTransition`으로 감싸기가 전부(게임 파일은 안 고침). 움직이는 얼굴은 `::view-transition-group(pface){z-index:5}`가 있어야 카드 위에 보임
 - 얼굴: 둘째 시안은 게임의 실제 얼굴(`as/r_<id>.png`, `week2.js`가 꺼냄)을 씀 — 첫 시안의 `f_435` · `f_432`(겹침을 고친 것으로 친 그림)는 그대로 둠
+
+## 셋째 시안 (2026-12-26) — 게임 사본에 시안 화면을 끼워 넣음(눌러 볼 수 있음)
+
+기록은 `review/참고/UIUX_점검_v274.md`. `ui3/sian.js` · `sian.css` = 시안 화면 11개(게임 함수 · 실제 값 그대로), `make.js`가 `stoveleague.html` 사본의 UI 안에 끼움 — 게임 파일은 안 고침. `UI.szFlip(true|false)` = 시안 │ 지금. `shots.js` 같은 화면 찍기 · `flow.js` 같은 누름으로 흐름 찍기.
