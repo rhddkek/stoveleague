@@ -1,0 +1,43 @@
+// v274 (R248 — 광우: 「186버전 중계화면이 젤 나음 저걸로 해서 보완」): 세워 든 휴대폰 중계 기본 = 위에서 본 구장(이닝표 · TODAY 카드) + 보완(큰 점수 · B S O · 속도 단추 · 주자 이름표 누름 · 어느 높이에서도 한 화면) · 뒤에서 보기는 설정
+const {chromium}=require('playwright');const path=require('path');const F='file://'+path.resolve(__dirname,'../stoveleague.html');
+let fail=0;const ok=m=>console.log('  OK '+m),bad=m=>{fail++;console.log('  ✘ '+m);};
+(async()=>{const b=await chromium.launch();const er=[];
+  const open=async(w,h,mob)=>{const c=await b.newContext({viewport:{width:w,height:h},isMobile:!!mob,hasTouch:!!mob});const p=await c.newPage();p.on('pageerror',e=>er.push(e.message));await p.goto(F);await p.waitForTimeout(400);
+    await p.evaluate(()=>{try{localStorage.removeItem('stoveleague_prefs');}catch(e){}UI.setSeed(24680);UI.pickLg('KR');UI.newGame();SL.state().tutorialDone=true;UI.closeModal();if(UI.tourEnd)UI.tourEnd();for(let i=0;i<20;i++)SL.playDayAuto();UI.closeModal();UI.go('home');});return p;};
+  const p=await open(390,780,1);const wait=t=>p.waitForTimeout(t);
+  const save=await p.evaluate(()=>JSON.stringify(SL.state()));const load=(q)=>(q||p).evaluate(j=>{UI.closeModal();SL.setState(JSON.parse(j));UI.setTab('home');UI.closeModal();},save);
+  const tap=async(q,w=350)=>{if(!q)return false;await p.touchscreen.tap(q.x,q.y);await wait(w);return true;};
+  const at=sel=>p.evaluate(s=>{const e=[...document.querySelectorAll(s)].filter(e=>e.getClientRects().length&&!e.disabled)[0];if(!e)return null;const r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};},sel);
+  const play=(q,n)=>(q||p).evaluate(n=>{UI.startGame();const lg=()=>SL.state().liveGame;for(let i=0;i<n;i++){UI.closeModal();UI.step('pa');if(lg()&&!lg().done&&lg().bases.filter(Boolean).length&&i>=7)break;}UI.closeModal();},n||14);
+  // 1. 기본 = 위에서 본 구장: 이닝표 · TODAY 두 칸 · 기울이지 않은 구장 · 구단 이름 전체 · 점수 = 기록(픽셀 글꼴) · B S O 10px
+  {await load();await play();await wait(700);const r=await p.evaluate(()=>{const v=document.querySelector('.cmv');const lg=SL.state().liveGame;const vis=s=>{const e=v.querySelector(s);return !!(e&&e.getClientRects().length);};const sv=v.querySelector('.fld svg');const b=[...v.querySelectorAll('.cmsb .tm b')];const H=SL.state().teams[lg.home],A=SL.state().teams[lg.away];
+      return {cls:v.className,ls:vis('.cmlsw .cmls'),td:v.querySelectorAll('.cmtoday .td').length,tdv:vis('.cmtoday'),duo:!!v.querySelector('.cmduo'),tf:getComputedStyle(sv).transform,nm:[...v.querySelectorAll('.cmsb .tnm')].map(e=>e.textContent),full:[A.name,H.name],sc:b.map(e=>+e.textContent),exp:lg.score,ff:getComputedStyle(b[0]).fontFamily,fs:getComputedStyle(b[0]).fontSize,dot:getComputedStyle(v.querySelector('.cmsb .bs i')).width,tags:[...v.querySelectorAll('.fsv text')].filter(e=>e.getClientRects().length).length};});
+    /\btp\b/.test(r.cls)&&!/\bgp\b/.test(r.cls)&&r.ls&&r.tdv&&r.td===2&&!r.duo&&(r.tf==='none'||!/matrix3d/.test(r.tf))&&r.nm.join()===r.full.join()&&r.sc.join()===r.exp.join()&&/SLPixel/.test(r.ff)&&parseFloat(r.fs)>=22&&r.dot==='10px'&&r.tags>=9
+      ?ok(`휴대폰 세로 기본 = 위에서 본 구장 — 이닝표 · TODAY 2칸 · 이름표 ${r.tags} · 구단 이름 전체 · 점수 ${r.sc.join(':')}(픽셀 글꼴 ${r.fs}) · B S O ${r.dot}`):bad('기본 화면 '+JSON.stringify(r));}
+  // 2. 어느 높이에서도 한 화면(아래 단추 줄이 화면 안) — 작전 줄이 생겨도
+  {const out=[];for(const [w,h] of [[390,844],[390,780],[390,664],[360,640],[360,700],[412,915]]){const q=await open(w,h,1);await play(q);await q.waitForTimeout(500);const m=()=>q.evaluate(()=>{const bar=document.querySelector('.cmbar').getBoundingClientRect();const f=document.querySelector('.cmf2 .fld').getBoundingClientRect();return {sh:document.documentElement.scrollHeight,ih:innerHeight,bar:Math.round(bar.bottom),fw:Math.round(f.width),tps:/tps/.test(document.querySelector('.cmv').className)};});
+      const a=await m();const t=await q.evaluate(()=>{const lg=SL.state().liveGame;const my=lg.home===SL.userTeam().id?1:0;for(let i=0;i<60&&!(lg.half===my&&SL.tacOk(lg,my,'wait').ok);i++){UI.closeModal();UI.step('pa');}if(lg.done||lg.half!==my)return 0;UI.tac('wait');return document.querySelectorAll('.cmctl .tacinfo').length;});await q.waitForTimeout(400);const c=await m();
+      out.push({w,h,a,t,c});await q.context().close();}
+    const badS=out.filter(o=>o.a.sh>o.h+1||o.a.bar>o.h||o.a.fw<240||(o.t&&o.c.fw<240)||(o.t&&(o.c.sh>o.h+1||o.c.bar>o.h))||o.a.tps!==(o.h<740));
+    !badS.length&&out.some(o=>o.t)?ok(`한 화면 — ${out.map(o=>`${o.w}×${o.h} 구장 ${o.a.fw}${o.t?` → 작전 줄 ${o.c.fw}`:''}`).join(' · ')} · 아래 단추 줄 모두 화면 안`):bad('한 화면 '+JSON.stringify(badS.length?badS:out).slice(0,700));}
+  // 3. 속도 단추: 진행 단추와 한 줄 · ×1 → ×2 → ×4 → ×1
+  {await load();await p.evaluate(()=>{UI.setPref('gspd',1);});await play();await wait(400);const seq=[];for(let i=0;i<4;i++){const q=await at('.cmgo .cmspd');if(!q)break;seq.push(await p.evaluate(()=>document.querySelector('.cmgo .cmspd').textContent.replace(/\s+/g,'')));await tap(q,450);}
+    const row=await p.evaluate(()=>{const t=[...document.querySelectorAll('.cmgo>button')].map(e=>Math.round(e.getBoundingClientRect().top));return {n:t.length,one:new Set(t).size===1,pref:+JSON.parse(localStorage.getItem('stoveleague_prefs')||'{}').gspd};});
+    seq.join()==='속도×1,속도×2,속도×4,속도×1'&&row.n===3&&row.one&&row.pref===2?ok(`속도 단추 ${seq.join(' → ')} · 진행 단추 줄 셋이 한 줄`):bad('속도 단추 '+JSON.stringify([seq,row]));}
+  // 4. 주자 이름표: 뛸 주자만 노란 테두리 · 첫 누름 = 예고 · 한 번 더 = 도루 · 수비 때 없음 · 발밑 고리는 안 씀
+  {await load();await p.evaluate(()=>UI.startGame());await wait(500);let got=null,defTap=null;for(let i=0;i<160&&!got;i++){const st=await p.evaluate(()=>{const lg=SL.state().liveGame;if(!lg||lg.done)return {end:1};const my=lg.home===SL.userTeam().id?1:0;const sp=lg.half===my?SL.stealPlan(lg,my):null;const tg=[...document.querySelectorAll('.cmv .ftag.tap')].filter(e=>e.getClientRects().length);return {off:lg.half===my,on:lg.bases.filter(Boolean).length,tap:tg.length,ring:[...document.querySelectorAll('.cmv .fstlr,.cmv .fstl')].filter(e=>e.getClientRects().length).length,sp:sp&&{k:sp.k,n:sp.pids.length,pr:Math.round(sp.pr*100)},log:lg.log.length};});
+      if(st.end)break;if(!st.off&&st.on&&defTap==null)defTap=st.tap;
+      if(st.off&&st.sp&&st.sp.k==='steal'&&st.tap){await wait(1600);const q=await at('.cmv .ftag.tap');await tap(q,450);const one=await p.evaluate(n0=>({L:SL.state().liveGame.log.length-n0,toast:(document.querySelector('.toast')||{}).innerText||'',arm:document.querySelectorAll('.cmv .ftag.tap.arm').length}),st.log);
+        await tap(await at('.cmv .ftag.tap')||q,500);const two=await p.evaluate(n0=>SL.state().liveGame.log.slice(n0).map(x=>x.text||'').join(' / '),st.log);got={st,one,two};break;}
+      await p.evaluate(()=>{UI.closeModal();UI.step('pa');});await wait(60);}
+    const g=got;g&&g.st.ring===0&&g.one.L===0&&new RegExp('도루 · 성공 '+g.st.sp.pr+'% · 한 번 더 누르면 실행').test(g.one.toast)&&g.one.arm>=1&&/도루 (성공|실패)/.test(g.two)&&(defTap===0||defTap==null)
+      ?ok(`주자 이름표 — 노란 테두리 ${g.st.tap} · 첫 누름 예고 「${g.one.toast.replace(/\s+/g,' ')}」(기록 0) · 한 번 더 = ${(g.two.match(/도루 (성공|실패)/)||[''])[0]} · 발밑 고리 0 · 수비 때 ${defTap==null?'(장면 없음)':defTap}`):bad('주자 이름표 '+JSON.stringify([got,defTap]).slice(0,600));}
+  // 5. 설정 「중계 구장 뒤에서 보기」 = 기울인 구장(v187) · 끄면 다시 위에서
+  {await load();const r=await p.evaluate(()=>{UI.go('club','data');const row=!!document.querySelector('#cmvset');const chk0=row&&document.querySelector('#cmvset').checked;UI.setPref('cmView','back');UI.startGame();const a=document.querySelector('.cmv').className;const duo=!!document.querySelector('.cmduo');UI.setPref('cmView','top');const c=document.querySelector('.cmv').className;return {row,chk0,a,duo,c};});
+    r.row&&r.chk0===false&&/\bgp\b/.test(r.a)&&!/\btp\b/.test(r.a)&&r.duo&&/\btp\b/.test(r.c)&&!/\bgp\b/.test(r.c)?ok('설정 「중계 구장 뒤에서 보기」 — 기본 꺼짐 · 켜면 기울인 구장(투수/타자 줄) · 끄면 위에서 본 구장'):bad('설정 '+JSON.stringify(r));}
+  // 6. 가로 · PC는 그대로(위/뒤 구분 없음 · 속도 단추 없음)
+  {const L=await open(844,390,1);await play(L);await L.waitForTimeout(400);const l=await L.evaluate(()=>({cls:document.querySelector('.cmv').className,spd:!!document.querySelector('.cmgo .cmspd')}));await L.context().close();
+    const P=await open(1280,800,0);await play(P);await P.waitForTimeout(400);const c=await P.evaluate(()=>({cls:document.querySelector('.cmv').className,spd:!!document.querySelector('.cmgo .cmspd')}));await P.context().close();
+    !/tp|gp/.test(l.cls)&&!l.spd&&!/tp|gp/.test(c.cls)&&!c.spd?ok('가로 · PC 중계는 그대로'):bad('가로 · PC '+JSON.stringify([l,c]));}
+  er.length?bad('화면 오류 '+er.slice(0,3).join(' | ')):ok('화면 오류 없음');
+  await b.close();console.log(fail?`\nv274_r248: ${fail}개 실패`:'\nv274_r248: 전부 통과');process.exit(fail?1:0);})();

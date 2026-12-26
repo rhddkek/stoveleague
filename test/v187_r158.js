@@ -6,7 +6,7 @@ const ROOT=path.resolve(__dirname,'..');
 (async()=>{const {chromium}=require('playwright');const b=await chromium.launch();const errs=[];
   const mk=async(w,h,mob)=>{const p=await (await b.newContext({viewport:{width:w,height:h},isMobile:mob,hasTouch:mob})).newPage();p.on('pageerror',e=>errs.push(e.message));
     await p.goto('file://'+ROOT+'/stoveleague.html?test=1');await p.waitForTimeout(600);
-    await p.evaluate(()=>{UI.pickLg('KR');UI.pickTeam(2);UI.newGame();});await p.waitForTimeout(300);
+    await p.evaluate(()=>{UI.setPref('cmView','back');   /* v274: 세로 기본은 위에서 본 구장 — 이 검사는 설정 「중계 구장 뒤에서 보기」를 켜고 v187 화면을 봄 */UI.pickLg('KR');UI.pickTeam(2);UI.newGame();});await p.waitForTimeout(300);
     await p.evaluate(()=>{UI.tutSkip&&UI.tutSkip();UI.closeModal();UI.setTab('home');});await p.waitForTimeout(300);
     await p.evaluate(()=>{let k=0;while(SL.state().phase!=='season'&&k++<12){UI.startSeason?UI.startSeason():UI.advanceWeek();UI.closeModal();}let j=0;while(!SL.userGameToday()&&j++<5){UI.autoDays(1);UI.closeModal();}UI.closeModal();UI.setTab('home');});
     await p.evaluate(()=>UI.setTab('home'));await p.waitForTimeout(300);return p;};

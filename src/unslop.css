@@ -2090,3 +2090,19 @@ html.vt-cr::view-transition-old(card){animation:vOR .28s cubic-bezier(.2,.8,.2,1
 .wkor{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;padding:4px 0;font-size:13px;border-top:1px solid var(--line)}.wkor span:first-child{text-align:right}.wkor b{font-weight:600;font-variant-numeric:tabular-nums}
 html.wkswap .modal-bg,html.wkswap .modal{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){.wkc.now{animation:none}}
+
+/* ===== v274 (R248): 세워 든 휴대폰 중계 = 위에서 본 구장(v186 모습) + 보완 — 큰 점수 · 또렷한 B S O · 속도 단추 · 짧은 화면에서도 한 화면 ===== */
+.cmv.tp{--tpk:466px;padding-bottom:8px}
+.cmv.tp .cmsb .tm b{font-family:"SLPixel",var(--f-body);font-weight:400;font-size:26px;line-height:1;margin-left:4px}
+.cmv.tp .cmsb .bs i{width:10px;height:10px}.cmv.tp .cmsb .bs small{font-size:11.5px}
+.cmv.tp .cmf2 .fld{width:min(100%,380px,max(240px,calc((100svh - var(--tpk)) * 1.1465)))}
+.cmv.tp .cmgo .cmspd{min-width:52px}
+.cmv.tp .ftag span{font-size:11.5px}
+.cmv.tps{--tpk:404px;padding-bottom:6px}
+.cmv.tps .cmtop{padding-top:6px;padding-bottom:2px;min-height:24px}
+.cmv.tps .cmsb{padding-top:4px;padding-bottom:4px}.cmv.tps .cmsb .tm b{font-size:22px}
+.cmv.tps .cmlsw .cmls{margin-top:4px}.cmv.tps .cmlsw .cmls th,.cmv.tps .cmlsw .cmls td{padding-top:1px!important;padding-bottom:1px!important}
+.cmv.tps .cmfield,.cmv.tps .cmtoday,.cmv.tps .cmctl{margin-top:6px}
+.cmv.tps .cmtoday .td{padding:4px 6px}.cmv.tps .tdf img{width:40px!important;height:40px!important}
+.cmv.tps .tdg{gap:2px}.cmv.tps .tdg span{line-height:1.2}.cmv.tps .tdg b{font-size:13px;line-height:1.1}
+.cmv.tps .cmgo .gold.big{min-height:46px;padding-top:11px;padding-bottom:11px}.cmv.tps .cmbar{margin-top:6px;padding:2px 4px}.cmv.tps .cmbar button{min-height:38px}

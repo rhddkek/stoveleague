@@ -5,7 +5,7 @@ let fail=0;const ok=m=>console.log('  OK '+m),bad=m=>{fail++;console.log('  ✘ 
   const wait=t=>p.waitForTimeout(t);
   const at=sel=>p.evaluate(s=>{const e=[...document.querySelectorAll(s)].filter(e=>e.getClientRects().length&&!e.disabled)[0];if(!e)return null;const r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,t:(e.innerText||'').replace(/\s+/g,' ')};},sel);
   const tap=async(q,w=350)=>{if(!q)return false;await p.touchscreen.tap(q.x,q.y);await wait(w);return true;};
-  await p.evaluate(()=>{UI.setSeed(24680);UI.pickLg('KR');UI.newGame();SL.state().tutorialDone=true;UI.closeModal();if(UI.tourEnd)UI.tourEnd();for(let i=0;i<20;i++)SL.playDayAuto();UI.closeModal();UI.go('home');});
+  await p.evaluate(()=>{UI.setPref('cmView','back');   /* v274: 속도 단추 · 주자 고리의 뒤에서 보기 쪽 — 기본(위에서 보기)은 v274_r248이 봄 */UI.setSeed(24680);UI.pickLg('KR');UI.newGame();SL.state().tutorialDone=true;UI.closeModal();if(UI.tourEnd)UI.tourEnd();for(let i=0;i<20;i++)SL.playDayAuto();UI.closeModal();UI.go('home');});
   const save=await p.evaluate(()=>JSON.stringify(SL.state()));const load=()=>p.evaluate(j=>{UI.closeModal();SL.setState(JSON.parse(j));UI.setTab('home');UI.closeModal();},save);
 
   // 1. 경기 준비 창: 전력 한 줄 = 막대 세 줄의 평균 · 차이 2 이상이면 우세/열세
@@ -19,7 +19,7 @@ let fail=0;const ok=m=>console.log('  OK '+m),bad=m=>{fail++;console.log('  ✘ 
     await wait(450);await tap(await at('#modal .pmtired'),400);const to=await p.evaluate(()=>({tab:UI.chk272&&document.querySelector('#modal')?'창':'',t:[...document.querySelectorAll('.htabs .on,.htabs button.on')].map(e=>e.innerText).join()}));const here=await p.evaluate(()=>!document.querySelector('#modal')&&/투수진/.test((document.querySelector('.htabs')||{}).innerText||'')&&!!document.querySelector('.pfv,.pfg,.pfc'));
     !r0&&r&&r.t==='선발 바꾸기 ›'&&/체력 67%/.test(r.card)&&!/피로/.test(r.card)&&/rgba\(0, 0, 0, 0\)|transparent/.test(r.bg)&&here?ok(`지친 선발 — 평소엔 없음 · 피로 55면 「체력 67%」 빨강 + 「${r.t}」(바탕 없음 · 높이 ${r.h}px · 숫자 하나) → 투수진 화면`):bad('지친 선발 '+JSON.stringify([r0,r,to,here]));}
   // 3. 중계 속도 단추: ×1 → ×2 → ×4 → ×1 · 설정값(PREF.gspd)과 같음 · 가로 화면엔 없음
-  {await load();await p.evaluate(()=>{try{localStorage.removeItem('stoveleague_prefs');}catch(e){}UI.setPref('gspd',1);UI.startGame();});await wait(500);const seq=[];for(let i=0;i<4;i++){const q=await at('.cmgo .cmspd');seq.push(q?q.t:null);await tap(q,200);}
+  {await load();await p.evaluate(()=>{UI.setPref('gspd',1);UI.startGame();});await wait(500);const seq=[];for(let i=0;i<4;i++){const q=await at('.cmgo .cmspd');seq.push(q?q.t:null);await tap(q,200);}
     const pref=await p.evaluate(()=>JSON.parse(localStorage.getItem('stoveleague_prefs')||'{}').gspd);const row=await p.evaluate(()=>{const g=document.querySelector('.cmgo');const B=[...g.children].map(e=>e.getBoundingClientRect());return {n:B.length,oneRow:B.every(r=>Math.abs(r.top-B[0].top)<3),inW:B.every(r=>r.right<=innerWidth+1),gold:Math.round(B[0].width)};});
     await p.setViewportSize({width:844,height:390});await wait(350);await p.evaluate(()=>UI.set('zz272',1));await wait(150);const land=await p.evaluate(()=>!!document.querySelector('.cmgo .cmspd'));await p.setViewportSize({width:390,height:780});await wait(300);await p.evaluate(()=>UI.set('zz272',2));
     /×1/.test(seq[0])&&/×2/.test(seq[1])&&/×4/.test(seq[2])&&/×1/.test(seq[3])&&pref===2&&row.oneRow&&row.inW&&row.gold>=150&&!land?ok(`속도 단추 ${seq.map(x=>x.replace('속도 ','')).join(' → ')} · 한 줄 세 단추(노란 단추 ${row.gold}px) · 가로 화면엔 없음`):bad('속도 단추 '+JSON.stringify([seq,pref,row,land]));}

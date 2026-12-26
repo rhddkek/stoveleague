@@ -1084,8 +1084,8 @@ function offseasonSteps(){if(S.phase!=='offseason')return '';const w=S.week;cons
 function renderGame(){if(['pitch','pa','hl','half'].includes(ui.stepMode))ui.dmode=ui.stepMode;if(PREF.gview==='classic')return renderGame0();const lg=S.liveGame;if(!lg)return renderGame0();const H=S.teams[lg.home],A=S.teams[lg.away];const ut=SL.userTeam();const my=lg.home===ut.id?1:0;
   const g0=SL.userGameToday();const pi=g0&&SL.postInfo(g0);const nm=t=>esc(cmPort()?tShort(t):t.name);
   const ck=chgKey(lg);const chgNow=!!ck&&ui.chgShow===ck&&ui.chgSeen!==ck;
-  const gp=cmPort();ui.gp=gp;   /* v187 (R158): 휴대폰 세로 = GPT 시안 (뒤쪽 시점 구장 · 투수/타자 줄 · 갈라진 진행 단추) — 가로 화면은 그대로 */
-  let h=`<div class="cmv${lg.done?' done':''}${chgNow?' int':''}${gp?' gp':''}">`;
+  const gp=cmPort();ui.gp=gp;const tp=!gp&&cmTop();ui.tp=tp;   /* v187 (R158): 휴대폰 세로 = GPT 시안 (뒤쪽 시점 구장 · 투수/타자 줄 · 갈라진 진행 단추) — 가로 화면은 그대로 */
+  let h=`<div class="cmv${lg.done?' done':''}${chgNow?' int':''}${gp?' gp':''}${tp?' tp':''}${tp&&innerHeight<740?' tps':''}">`;
   h+=`<div class="cmtop gut">${lg.done?`<b class="cmt">${lg.score[my]>lg.score[1-my]?'승리':lg.score[my]<lg.score[1-my]?'패배':'무승부'}</b><small class="cme">경기 종료</small>`:chgNow?`<b class="cmt cmt2">${pi?esc(pi.title):`시즌 ${h2hNo(lg)}차전`}</b><small class="cme">공수교대</small>`:''}<span class="cmmeta">${chgNow?'':`${pi?esc(pi.title):`시즌 ${h2hNo(lg)}차전`} · `}${esc(SL.parkOf(H).name)}</span></div>`;
   h+=`<div class="cmsb gut"><span class="tm ${lg.half===0&&!lg.done?'atk':''}"><i class="em" style="background:${A.color}">${embIn(A,22)}</i><span class="tnm">${nm(A)}</span>${my===0?'<em>MY</em>':''}<b>${lg.score[0]}</b></span><span class="tm ${lg.half===1&&!lg.done?'atk':''}"><i class="em" style="background:${H.color}">${embIn(H,22)}</i><span class="tnm">${nm(H)}</span>${my===1?'<em>MY</em>':''}<b>${lg.score[1]}</b></span>${lg.done?'':`<span class="inn">${lg.inn}회${lg.half===0?'초':'말'}</span><span class="bs"><small>B</small>${dots(lg.balls,3,'g')}<small>S</small>${dots(lg.strikes,2,'y')}<small>O</small>${dots(lg.outs,2,'r')}</span>`}</div>`;
   if(lg.done)return h+cmDone(lg,my)+`</div>`;
@@ -1273,7 +1273,7 @@ function cmControls(lg,my,B,P){const off=lg.half===my;const cur=SL.tacNow(lg);co
   if(!off&&P&&bp&&!lg.done){const st=pitSta(lg,P);if(st.pct<=15)h+=`<button class="cmwarn" onclick="UI.pitchMenu()"><b>${esc(P.name)} ${st.pc}구 · 체력 ${st.pct}%</b><span>불펜 보기 ›</span></button>`;}
   if(md==='ud'&&US.length){const nx=un||(()=>{const L=lg.lineup[my];const i0=lg.half===my?lg.bat[my]:lg.bat[my];for(let j=0;j<L.length;j++){const id=L[(i0+j)%L.length];const x=US.find(u=>u.b.id===id);if(x)return x;}return US[0];})();h+=`<div class="cmud">⚡ ${un?'지금':'다음'} 언더독 · ${esc(nx.b.name)} ${SL.gradeOf(SL.calcOvr(nx.b))} ${Math.round(SL.calcOvr(nx.b))} · 장비 vs ${esc(nx.P.name)} ${SL.gradeOf(SL.calcOvr(nx.P))} ${Math.round(SL.calcOvr(nx.P))}</div>`;}   /* v232 (R205) */
   const udEnd=ui.stepMode==='ud'&&!US.length&&!lg.done&&lg.udSeen&&S.udw&&S.udw.pend;   /* v235 (R208): 언더독 기회가 끝나면(상대 선발 강판) 노랑 = 결과만 — 한 경기 누름이 9 ~ 22이던 것 */
-  h+=`<div class="cmgo"><button class="gold big" onclick="${udEnd?`UI.set('stepMode','${esc(ui.dmode&&ui.dmode!=='ud'?ui.dmode:'half')}');UI.step('game')`:`UI.step('${md}')`}">${udEnd?'결과만 ▶':md==='to'?`${toI}회까지 자동 ▶▶`:md==='ud'?'⚡ 언더독 타석 ▶':esc(M[2])+' ▶'}</button>${ui.gp&&PREF.motion!==false?`<button class="cmspd" onclick="UI.spdCycle(this)" aria-label="연출 속도 바꾸기"><small>속도</small>×${+PREF.gspd||1}</button>`:''}<button class="cmmd" onclick="UI.cmSheet('mode')" aria-label="진행 방식 바꾸기"><small>진행 방식</small>${esc(M[1])} ▾</button></div>`;
+  h+=`<div class="cmgo"><button class="gold big" onclick="${udEnd?`UI.set('stepMode','${esc(ui.dmode&&ui.dmode!=='ud'?ui.dmode:'half')}');UI.step('game')`:`UI.step('${md}')`}">${udEnd?'결과만 ▶':md==='to'?`${toI}회까지 자동 ▶▶`:md==='ud'?'⚡ 언더독 타석 ▶':esc(M[2])+' ▶'}</button>${(ui.gp||ui.tp)&&PREF.motion!==false?`<button class="cmspd" onclick="UI.spdCycle(this)" aria-label="연출 속도 바꾸기"><small>속도</small>×${+PREF.gspd||1}</button>`:''}<button class="cmmd" onclick="UI.cmSheet('mode')" aria-label="진행 방식 바꾸기"><small>진행 방식</small>${esc(M[1])} ▾</button></div>`;
   if(md==='to')h+=`<div class="toinn small">구간 진행: ${toI}회 시작까지 자동 → 그다음부터 <b>${DM_KO[ui.dmode||'half']}</b> <button class="lnk" onclick="UI.cmSheet('mode')">바꾸기</button></div>`;
   const gi=k=>ui.gp?pxSvg(k,20):'';h+=`<div class="cmbar"><button onclick="UI.cmSheet('tac')">${gi(off?'flag':'shield')}${off?'작전지시':'수비 작전'}</button><button onclick="UI.sheet2('detail')">${gi('chart')}대결정보</button><button onclick="UI.cmSheet('sub')" ${bench||bp?'':'disabled'}>${gi('swap')}선수교체</button><button onclick="UI.cmSheet('lineup')">${gi('board')}라인업</button></div>`;
   return h+`</div>`;}
@@ -3355,7 +3355,10 @@ A._cut=(k,o)=>bigCut(k,o);A._cutGame=lg=>cutGame(lg);   /* 검사용 */
 /* v187 (R160 · 광우: 「초상화 넣을 거면 선수 정보 안의 얼굴로 통일」): 2등신 그림은 뺌 — 목록 · 감독실 · 중계도 face() 하나 */
 A.sqOpen=function(id){ui.sqOpen=ui.sqOpen===id?null:id;render();};A.sqFull=function(v){ui.sqFull=!!v;render();};
 // v187 (R158): 휴대폰 세로 중계 판정 · 투수/타자 줄
-function cmPort(){try{return !isWide()&&innerWidth<700&&innerHeight>innerWidth;}catch(e){return false;}}
+function cmPhone(){try{return !isWide()&&innerWidth<700&&innerHeight>innerWidth;}catch(e){return false;}}
+/* v274 (R248 — 광우, 2026-12-26: 「186버전 중계화면이 젤 나음 저걸로 해서 보완」): 세워 든 휴대폰 중계 기본 = 위에서 본 구장(이닝표 · TODAY 카드) `.cmv.tp` · 뒤에서 본 기울인 구장(v187 `.cmv.gp`)은 설정 「중계 구장 뒤에서 보기」(PREF.cmView='back')를 켰을 때만 */
+function cmPort(){return PREF.cmView==='back'&&cmPhone();}
+function cmTop(){return PREF.cmView!=='back'&&cmPhone();}
 /* v205 (R177): 우리가 지명 · 유소년 계약한 선수 = 새싹 표시(명단 · 중계) */
 function rawTag(p){try{if(!SL.rawOf(p))return '';if(p.teamId!=null&&SL.knOf(p)<40)return '';const e=p.scout?p.scout.est:p.pot;return `<small class="tg raw" title="잠재 ${SL.gradeOf(e)} · 지금 ${SL.gradeOf(SL.calcOvr(p))}">원석 ${SL.gradeOf(SL.calcOvr(p))}→${SL.gradeOf(e)}</small>`;}catch(e){return '';}}   /* v209 (R181) */
 function gemTag(p){try{if(SL.gemOf(p))return `<i class="gemt" onclick="event.stopPropagation();UI.gemWhy(${p.id})">${pxSvg('gem',12)}보석</i>`;return gemHints().includes(p.id)?`<i class="gemt hint" onclick="event.stopPropagation();UI.gemWhy(${p.id})">보석? ${p.scout.lo}~${p.scout.hi}</i>`:'';}catch(e){return '';}}   /* v219 (R192): 「보석?」은 관찰 칸 수(5명)까지 · 범위로 — 관찰 전 평가는 높게 나오기 쉬움(평가봇 v217: 87명 평균 +11.4) */
@@ -3801,3 +3804,8 @@ function wkDone(){const T=ui.wkT;if(T){T.on=0;clearTimeout(T.t);}ui.wkT=null;con
 A.wkSkip=function(){if(ui.wkT)wkDone();};
 A.wkOff=function(){PREF.wkView=false;prefSave();if(ui.wkT)wkDone();toast('하루씩 보기 끔 · 자동 ▾에서 다시 켬',2600);};
 A.chk273={days:()=>JSON.parse(JSON.stringify(ui.wkDays||[])),can:()=>wkCan(),on:()=>wkOn(),held:()=>[(ui.cutHold||[]).length,(ui.wkCuts||[]).length],playing:()=>!!ui.wkT};   /* v273 검사용 */
+
+/* v274 (R248): 위에서 본 중계(휴대폰 세로)는 한 화면 — 구장 밖 칸들의 높이를 재서 구장이 남는 자리만큼(작전 줄 · 체력 경고 · 언더독 띠가 생겨도 아래 단추 줄이 화면 밖으로 안 나감) */
+function cmFit(){const v=document.querySelector('.cmv.tp');if(!v)return;const f=v.querySelector('.cmf2 .fld');if(!f||!f.getClientRects().length)return;const kids=[...v.children].filter(e=>e.getClientRects().length);if(!kids.length)return;
+  const pb=parseFloat(getComputedStyle(v).paddingBottom)||0;const total=kids[kids.length-1].getBoundingClientRect().bottom-v.getBoundingClientRect().top+pb;const others=total-f.getBoundingClientRect().height;v.style.setProperty('--tpk',(Math.ceil(others)+1)+'px');}
+A.chk274={phone:()=>cmPhone(),top:()=>cmTop(),back:()=>cmPort()};   /* v274 검사용 */
